@@ -51,8 +51,10 @@ class _ReferralScreenState extends State<ReferralScreen> {
                 // ==== Description ====
                 Text(
                   'Bienvenue dans notre nouveau programme de parrainage. Déjà 31500,00€ ont été reversés à nos fidèles clients. Une connaissance nous dépose son camping-car et nous le vendons ? Une prime de 500,00€ vous sera reversée. Vous pouvez parrainer autant de fois que vous le désirez.',
-                  style: CustomTextStyles.font16GreyRegular,
-                  textAlign: TextAlign.justify,
+                  style: CustomTextStyles.font16GreyRegular.copyWith(
+                    fontSize: 16.sp,
+                  ),
+                  textAlign: TextAlign.start,
                 ),
 
                 verticalSpace(20),
