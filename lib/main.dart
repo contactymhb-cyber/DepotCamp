@@ -1,4 +1,4 @@
-import 'package:depotcamp/vehicle_management/vehicle_management_screen.dart';
+import 'package:depotcamp/referral/referral_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -15,10 +15,7 @@ class MyApp extends StatelessWidget {
       designSize: const Size(430, 932),
       minTextAdapt: true,
       splitScreenMode: true,
-      child: MaterialApp(
-        title: 'CampingCar',
-        home: const VehicleManagementScreen(),
-      ),
+      child: MaterialApp(title: 'CampingCar', home: const ReferralScreen()),
     );
   }
 }
