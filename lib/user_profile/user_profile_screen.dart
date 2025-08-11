@@ -12,9 +12,7 @@ class UserProfileScreen extends StatelessWidget {
         elevation: 0,
         title: Row(
           mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Image.asset('assets/logo/logo_horizontal.png', height: 30),
-          ],
+          children: [Image.asset('assets/icons/logo.png', height: 30)],
         ),
         actions: [
           IconButton(
@@ -42,45 +40,28 @@ class UserProfileScreen extends StatelessWidget {
                   const SizedBox(height: 16),
                   const Text(
                     'Jean Dupont',
-                    style: TextStyle(
-                      fontSize: 24,
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 4),
                   Text(
                     'Vendeur vérifié',
-                    style: TextStyle(
-                      color: Colors.grey[600],
-                      fontSize: 14,
-                    ),
+                    style: TextStyle(color: Colors.grey[600], fontSize: 14),
                   ),
                   const SizedBox(height: 20),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                     children: [
                       _buildStatItem('3', 'Véhicules'),
-                      Container(
-                        height: 40,
-                        width: 1,
-                        color: Colors.grey[300],
-                      ),
+                      Container(height: 40, width: 1, color: Colors.grey[300]),
                       _buildStatItem('12', 'Ventes'),
-                      Container(
-                        height: 40,
-                        width: 1,
-                        color: Colors.grey[300],
-                      ),
+                      Container(height: 40, width: 1, color: Colors.grey[300]),
                       _buildStatItem('4.8', 'Note'),
                     ],
                   ),
                 ],
               ),
             ),
-            Container(
-              height: 8,
-              color: Colors.grey[100],
-            ),
+            Container(height: 8, color: Colors.grey[100]),
             Padding(
               padding: const EdgeInsets.all(20),
               child: Column(
@@ -88,10 +69,7 @@ class UserProfileScreen extends StatelessWidget {
                 children: [
                   const Text(
                     'Offre de parrainage',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 16),
                   Container(
@@ -124,14 +102,14 @@ class UserProfileScreen extends StatelessWidget {
                         const SizedBox(height: 8),
                         const Text(
                           'Pour chaque nouveau vendeur parrainé',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 14,
-                          ),
+                          style: TextStyle(color: Colors.white, fontSize: 14),
                         ),
                         const SizedBox(height: 16),
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 8,
+                          ),
                           decoration: BoxDecoration(
                             color: Colors.white.withOpacity(0.2),
                             borderRadius: BorderRadius.circular(8),
@@ -185,10 +163,7 @@ class UserProfileScreen extends StatelessWidget {
                       onPressed: () {},
                       child: const Text(
                         'Se déconnecter',
-                        style: TextStyle(
-                          color: Colors.red,
-                          fontSize: 16,
-                        ),
+                        style: TextStyle(color: Colors.red, fontSize: 16),
                       ),
                     ),
                   ),
@@ -206,19 +181,10 @@ class UserProfileScreen extends StatelessWidget {
       children: [
         Text(
           value,
-          style: const TextStyle(
-            fontSize: 20,
-            fontWeight: FontWeight.bold,
-          ),
+          style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
         ),
         const SizedBox(height: 4),
-        Text(
-          label,
-          style: TextStyle(
-            color: Colors.grey[600],
-            fontSize: 12,
-          ),
-        ),
+        Text(label, style: TextStyle(color: Colors.grey[600], fontSize: 12)),
       ],
     );
   }
@@ -257,10 +223,7 @@ class UserProfileScreen extends StatelessWidget {
                   ),
                   Text(
                     subtitle,
-                    style: TextStyle(
-                      color: Colors.grey[600],
-                      fontSize: 13,
-                    ),
+                    style: TextStyle(color: Colors.grey[600], fontSize: 13),
                   ),
                 ],
               ),

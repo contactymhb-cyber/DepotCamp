@@ -1,6 +1,6 @@
+import 'package:depotcamp/vehicle_management/vehicle_management_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'home/home_screen.dart';
 
 void main() {
   runApp(const MyApp());
@@ -17,7 +17,7 @@ class MyApp extends StatelessWidget {
       splitScreenMode: true,
       child: MaterialApp(
         title: 'CampingCar',
-        home: const HomeScreen(),
+        home: const VehicleManagementScreen(),
       ),
     );
   }

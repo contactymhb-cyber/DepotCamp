@@ -19,9 +19,7 @@ class _VehiclePriceScreenState extends State<VehiclePriceScreen> {
         elevation: 0,
         title: Row(
           mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Image.asset('assets/logo/logo_horizontal.png', height: 30),
-          ],
+          children: [Image.asset('assets/icons/logo.png', height: 30)],
         ),
       ),
       body: SingleChildScrollView(
@@ -32,18 +30,12 @@ class _VehiclePriceScreenState extends State<VehiclePriceScreen> {
             children: [
               const Text(
                 'Mon prix souhaité',
-                style: TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
-                ),
+                style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 8),
               const Text(
                 'Prix net vendeur',
-                style: TextStyle(
-                  color: Colors.grey,
-                  fontSize: 14,
-                ),
+                style: TextStyle(color: Colors.grey, fontSize: 14),
               ),
               const SizedBox(height: 30),
               Container(
@@ -65,7 +57,10 @@ class _VehiclePriceScreenState extends State<VehiclePriceScreen> {
                     ),
                     const SizedBox(height: 20),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 8,
+                      ),
                       decoration: BoxDecoration(
                         color: Colors.green[50],
                         borderRadius: BorderRadius.circular(20),
@@ -125,10 +120,7 @@ class _VehiclePriceScreenState extends State<VehiclePriceScreen> {
               const SizedBox(height: 30),
               const Text(
                 'Rachat immédiat',
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                ),
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 12),
               Container(
@@ -142,10 +134,7 @@ class _VehiclePriceScreenState extends State<VehiclePriceScreen> {
                   children: [
                     const Text(
                       'Prix de rachat proposé',
-                      style: TextStyle(
-                        fontSize: 14,
-                        color: Colors.grey,
-                      ),
+                      style: TextStyle(fontSize: 14, color: Colors.grey),
                     ),
                     const SizedBox(height: 8),
                     const Text(

@@ -33,11 +33,7 @@ class _HomeScreenState extends State<HomeScreen> {
             child: Column(
               children: [
                 // ==== Logo ====
-                Image.asset(
-                  'assets/logo/logo_horizontal.png',
-
-                  fit: BoxFit.contain,
-                ),
+                Image.asset('assets/icons/logo.png', fit: BoxFit.contain),
 
                 verticalSpace(10),
 

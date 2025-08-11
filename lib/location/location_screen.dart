@@ -14,9 +14,7 @@ class LocationScreen extends StatelessWidget {
         elevation: 0,
         title: Row(
           mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Image.asset('assets/logo/logo_horizontal.png', height: 30),
-          ],
+          children: [Image.asset('assets/icons/logo.png', height: 30)],
         ),
       ),
       body: Column(

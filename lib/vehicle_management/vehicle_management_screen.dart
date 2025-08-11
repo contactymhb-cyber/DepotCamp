@@ -1,16 +1,21 @@
+import 'package:depotcamp/app/ui/theme/colors_manager.dart';
+import 'package:depotcamp/app/ui/theme/custom_text_styles.dart';
+import 'package:depotcamp/core/ui/helpers/spacing.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class VehicleManagementScreen extends StatefulWidget {
   const VehicleManagementScreen({super.key});
 
   @override
-  State<VehicleManagementScreen> createState() => _VehicleManagementScreenState();
+  State<VehicleManagementScreen> createState() =>
+      _VehicleManagementScreenState();
 }
 
 class _VehicleManagementScreenState extends State<VehicleManagementScreen> {
-  bool winterMode = false;
-  bool chargingMode = false;
-  bool waterproofTest = false;
+  bool _modeHivernage = true;
+  bool _chargeComplete = false;
+  bool _testEtancheite = false;
 
   @override
   Widget build(BuildContext context) {
@@ -19,242 +24,187 @@ class _VehicleManagementScreenState extends State<VehicleManagementScreen> {
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0,
-        title: Row(
-          children: [
-            Image.asset('assets/logo.png', height: 30),
-            const SizedBox(width: 8),
-            const Text(
-              'Dépôt Camp',
-              style: TextStyle(
-                color: Colors.red,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-          ],
+        leading: IconButton(
+          icon: const Icon(Icons.menu, color: Colors.black, size: 28),
+          onPressed: () {},
         ),
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              'Gérer mon véhicule',
-              style: TextStyle(
-                fontSize: 22,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            const SizedBox(height: 8),
-            const Text(
-              'Options et paramètres',
-              style: TextStyle(
-                color: Colors.grey,
-                fontSize: 14,
-              ),
-            ),
-            const SizedBox(height: 30),
-            _buildOptionCard(
-              title: 'Mode hivernage',
-              subtitle: 'Protection longue durée',
-              icon: Icons.ac_unit,
-              iconColor: Colors.blue,
-              value: winterMode,
-              onChanged: (value) {
-                setState(() {
-                  winterMode = value;
-                });
-              },
-            ),
-            const SizedBox(height: 16),
-            _buildOptionCard(
-              title: 'Mode charge',
-              subtitle: 'Maintien de la batterie',
-              icon: Icons.battery_charging_full,
-              iconColor: Colors.orange,
-              value: chargingMode,
-              onChanged: (value) {
-                setState(() {
-                  chargingMode = value;
-                });
-              },
-            ),
-            const SizedBox(height: 16),
-            _buildOptionCard(
-              title: 'Test étanchéité',
-              subtitle: 'Vérification 48h',
-              icon: Icons.water_drop,
-              iconColor: Colors.cyan,
-              value: waterproofTest,
-              onChanged: (value) {
-                setState(() {
-                  waterproofTest = value;
-                });
-              },
-            ),
-            const SizedBox(height: 30),
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: Colors.grey[50],
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: Colors.grey[300]!),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                    'Informations véhicule',
-                    style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 16,
-                    ),
+      body: SafeArea(
+        child: SingleChildScrollView(
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: 16.w),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                // ==== Logo ====
+                Image.asset('assets/icons/logo.png', fit: BoxFit.contain),
+
+                verticalSpace(20),
+
+                // ==== Title ====
+                Text(
+                  'Gestionnaire de cellule',
+                  style: CustomTextStyles.font30MainBlueBold,
+                  textAlign: TextAlign.center,
+                ),
+                verticalSpace(6),
+                Text(
+                  'Alertez nos techniciens et gérez votre cellule comme si vous y étiez !',
+                  style: CustomTextStyles.font15MainBlueBold.copyWith(
+                    fontSize: 18.sp,
+                    color: ColorsManager.lightBlueColor,
                   ),
-                  const SizedBox(height: 16),
-                  _buildInfoRow('Marque', 'BMW'),
-                  _buildInfoRow('Modèle', 'Série 3'),
-                  _buildInfoRow('Immatriculation', 'AB-123-CD'),
-                  _buildInfoRow('Année', '2021'),
-                ],
-              ),
-            ),
-            const SizedBox(height: 30),
-            ElevatedButton(
-              onPressed: () {
-                _showConfirmationDialog(context);
-              },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF2ECC71),
-                minimumSize: const Size(double.infinity, 50),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(25),
+                  textAlign: TextAlign.center,
                 ),
-              ),
-              child: const Text(
-                'Enregistrer les modifications',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.white,
+
+                verticalSpace(20),
+
+                // ==== Mode hivernage ====
+                _buildToggleTile(
+                  icon: 'assets/icons/snowflake.png',
+                  title: 'Mode hivernage*',
+                  description:
+                      'Ce mode vous permet de solliciter nos techniciens à mettre votre véhicule en hivernage.',
+                  value: _modeHivernage,
+                  onChanged: (val) {
+                    setState(() {
+                      _modeHivernage = val;
+                    });
+                  },
                 ),
-              ),
+
+                verticalSpace(16),
+
+                // ==== Charge complète ====
+                _buildToggleTile(
+                  icon: 'assets/icons/charge.png',
+                  title: 'Charge complète*',
+                  description:
+                      'Ce mode vous permet de solliciter nos techniciens à mettre vos batteries cellule en charge.',
+                  value: _chargeComplete,
+                  onChanged: (val) {
+                    setState(() {
+                      _chargeComplete = val;
+                    });
+                  },
+                ),
+
+                verticalSpace(16),
+
+                // ==== Test étanchéité ====
+                _buildToggleTile(
+                  icon: 'assets/icons/drops.png',
+                  title: 'Test étanchéité*',
+                  description:
+                      'Des forts orages ? Un doute ? Demandez à nos techniciens de se rendre dans votre camping-car afin d’effectuer un rapide contrôle.',
+                  value: _testEtancheite,
+                  onChanged: (val) {
+                    setState(() {
+                      _testEtancheite = val;
+                    });
+                  },
+                ),
+
+                verticalSpace(20),
+
+                // ==== Footer note ====
+                Text(
+                  '*Une fois cochée, la demande est aussitôt à nos techniciens qui s’occuperont de votre demande dans les plus brefs délais. Nous vous garantissons la bonne exécution de votre demande sous un délai maximum de 5 jours ouvrés.',
+                  style: CustomTextStyles.font16GreyRegular,
+                  textAlign: TextAlign.start,
+                ),
+
+                verticalSpace(20),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );
   }
 
-  Widget _buildOptionCard({
+  Widget _buildToggleTile({
+    required String icon,
     required String title,
-    required String subtitle,
-    required IconData icon,
-    required Color iconColor,
+    required String description,
     required bool value,
     required Function(bool) onChanged,
+    Color activeColor = ColorsManager.mainGreenColor,
   }) {
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: EdgeInsets.all(14.w),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.grey[300]!),
+        borderRadius: BorderRadius.circular(12.r),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: Colors.grey.withOpacity(0.15),
             blurRadius: 5,
             offset: const Offset(0, 2),
           ),
         ],
       ),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(
-              color: iconColor.withOpacity(0.1),
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Icon(icon, color: iconColor, size: 24),
-          ),
-          const SizedBox(width: 16),
+          // Icon
+          Image.asset(icon, width: 40.w, height: 40.w, fit: BoxFit.contain),
+
+          horizontalSpace(12),
+
+          // Title + Description
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  title,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 16,
-                  ),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Expanded(
+                      child: Text(
+                        title,
+                        style: CustomTextStyles.font18GreyMedium.copyWith(
+                          fontWeight: FontWeight.bold,
+                          color: ColorsManager.darkGreyColor,
+                        ),
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    Switch(
+                      value: value,
+                      onChanged: onChanged,
+                      activeColor: Colors.white, // Thumb color when ON
+                      inactiveThumbColor: Colors.white, // Thumb color when OFF
+                      activeTrackColor: activeColor, // Track color when ON
+                      inactiveTrackColor: ColorsManager.greyColor.withOpacity(
+                        0.3,
+                      ), // Track when OFF
+                      trackOutlineColor: WidgetStateProperty.all(
+                        Colors.transparent,
+                      ),
+                      thumbIcon: WidgetStateProperty.resolveWith<Icon?>((
+                        states,
+                      ) {
+                        if (states.contains(WidgetState.selected)) {
+                          return const Icon(
+                            Icons.check,
+                            color: ColorsManager.mainGreenColor,
+                          );
+                        }
+                        return const Icon(
+                          Icons.close,
+                          color: ColorsManager.greyColor,
+                        );
+                      }),
+                    ),
+                  ],
                 ),
-                Text(
-                  subtitle,
-                  style: TextStyle(
-                    color: Colors.grey[600],
-                    fontSize: 13,
-                  ),
-                ),
+                Text(description, style: CustomTextStyles.font16GreyRegular),
               ],
             ),
           ),
-          Switch(
-            value: value,
-            onChanged: onChanged,
-            activeColor: const Color(0xFF2ECC71),
-          ),
         ],
       ),
-    );
-  }
-
-  Widget _buildInfoRow(String label, String value) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(
-            label,
-            style: TextStyle(
-              color: Colors.grey[600],
-              fontSize: 14,
-            ),
-          ),
-          Text(
-            value,
-            style: const TextStyle(
-              fontWeight: FontWeight.w500,
-              fontSize: 14,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  void _showConfirmationDialog(BuildContext context) {
-    showDialog(
-      context: context,
-      builder: (BuildContext context) {
-        return AlertDialog(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(15),
-          ),
-          title: const Text('Confirmation'),
-          content: const Text('Les modifications ont été enregistrées avec succès.'),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: const Text(
-                'OK',
-                style: TextStyle(color: Color(0xFF2ECC71)),
-              ),
-            ),
-          ],
-        );
-      },
     );
   }
 }
