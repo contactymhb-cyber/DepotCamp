@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'app/app_theme.dart';
 import 'home/home_screen.dart';
 
 void main() {
@@ -18,7 +17,6 @@ class MyApp extends StatelessWidget {
       splitScreenMode: true,
       child: MaterialApp(
         title: 'CampingCar',
-        theme: AppTheme.lightTheme,
         home: const HomeScreen(),
       ),
     );

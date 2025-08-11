@@ -90,7 +90,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
                 // Instruction text
                 Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 16),
+                  padding: EdgeInsets.symmetric(horizontal: 16.w),
                   child: Text(
                     'A tout moment, utilisez ce curseur pour ajuster votre prix net vendeur si nécessaire.\n*prix net vendeur, vous revenant.',
                     textAlign: TextAlign.start,
@@ -136,7 +136,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ),
 
-                verticalSpace(12),
+                verticalSpace(20),
 
                 // Footer note
                 Padding(
