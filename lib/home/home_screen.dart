@@ -1,8 +1,8 @@
+import 'package:depotcamp/app/ui/theme/custom_text_styles.dart';
 import 'package:depotcamp/app/ui/widgets/depot_camp_text_button.dart';
 import 'package:depotcamp/core/ui/helpers/spacing.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -34,7 +34,7 @@ class _HomeScreenState extends State<HomeScreen> {
               children: [
                 // ==== Logo ====
                 Image.asset(
-                  'assets/logo/logo_horizontal.png', // Replace with your actual logo asset
+                  'assets/logo/logo_horizontal.png',
 
                   fit: BoxFit.contain,
                 ),
@@ -44,20 +44,12 @@ class _HomeScreenState extends State<HomeScreen> {
                 // ==== Mon prix souhaité ====
                 Text(
                   'Mon prix souhaité',
-                  style: GoogleFonts.poppins(
-                    fontSize: 30.sp,
-                    fontWeight: FontWeight.bold,
-                    color: Color(0xFF0F4792), // dark blue
-                  ),
+                  style: CustomTextStyles.font30MainBlueBold,
                 ),
                 verticalSpace(10),
                 Text(
                   '${_currentPrice.toStringAsFixed(0)},00€*',
-                  style: GoogleFonts.poppins(
-                    fontSize: 40.sp,
-                    fontWeight: FontWeight.bold,
-                    color: Color(0xFF0F4792), // dark blue
-                  ),
+                  style: CustomTextStyles.font40MainBlueBold,
                 ),
                 verticalSpace(8),
 
@@ -102,11 +94,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   child: Text(
                     'A tout moment, utilisez ce curseur pour ajuster votre prix net vendeur si nécessaire.\n*prix net vendeur, vous revenant.',
                     textAlign: TextAlign.start,
-                    style: GoogleFonts.poppins(
-                      fontSize: 15.sp,
-                      fontWeight: FontWeight.bold,
-                      color: Color(0xFF0F4792),
-                    ),
+                    style: CustomTextStyles.font15MainBlueBold,
                   ),
                 ),
 
@@ -132,21 +120,10 @@ class _HomeScreenState extends State<HomeScreen> {
                     children: [
                       Text(
                         'Rachat immédiat',
-                        style: GoogleFonts.poppins(
-                          fontSize: 30.sp,
-                          fontWeight: FontWeight.bold,
-                          color: Color(0xFF0F4792), // dark blue
-                        ),
+                        style: CustomTextStyles.font30GreenBold,
                       ),
                       verticalSpace(10),
-                      Text(
-                        '34,500€*',
-                        style: GoogleFonts.poppins(
-                          fontSize: 40,
-                          fontWeight: FontWeight.bold,
-                          color: Color(0xFF0F4792),
-                        ),
-                      ),
+                      Text('34,500€*', style: CustomTextStyles.font40GreyBold),
                       verticalSpace(10),
                       DepotCampTextButton(
                         buttonText: "ACTUALISER",
@@ -167,11 +144,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   child: Text(
                     'Attention, votre paiement sera effectué en instantané dans les 24h sur votre compte bancaire.\n*prix net vendeur, vous revenant.',
                     textAlign: TextAlign.start,
-                    style: GoogleFonts.poppins(
-                      fontSize: 15.sp,
-                      fontWeight: FontWeight.bold,
-                      color: Color(0xFF3BC142),
-                    ),
+                    style: CustomTextStyles.font15MainGreenBold,
                   ),
                 ),
               ],
