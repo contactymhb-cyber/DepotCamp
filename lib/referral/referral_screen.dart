@@ -94,8 +94,6 @@ class _ReferralScreenState extends State<ReferralScreen> {
                           child: _buildPlateInput(controller),
                         ),
 
-                      verticalSpace(10),
-
                       // ==== Disclaimer ====
                       Align(
                         alignment: Alignment.centerLeft,
