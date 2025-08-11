@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 class AppTheme {
-
   static const Color primaryRed = Color(0xFFE74C3C);
   static const Color successGreen = Color(0xFF2ECC71);
   static const Color warningOrange = Color(0xFFF39C12);
@@ -43,10 +42,7 @@ class AppTheme {
         fontSize: 18,
         fontWeight: FontWeight.w600,
       ),
-      iconTheme: IconThemeData(
-        color: darkGrey,
-        size: 24,
-      ),
+      iconTheme: IconThemeData(color: darkGrey, size: 24),
     ),
 
     // Elevated Button
@@ -57,13 +53,8 @@ class AppTheme {
         elevation: 0,
         padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
         minimumSize: const Size(100, 48),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(25),
-        ),
-        textStyle: const TextStyle(
-          fontSize: 16,
-          fontWeight: FontWeight.w600,
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(25)),
+        textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
       ),
     ),
 
@@ -74,13 +65,8 @@ class AppTheme {
         side: const BorderSide(color: primaryRed, width: 1.5),
         padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
         minimumSize: const Size(100, 48),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(25),
-        ),
-        textStyle: const TextStyle(
-          fontSize: 16,
-          fontWeight: FontWeight.w600,
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(25)),
+        textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
       ),
     ),
 
@@ -88,10 +74,7 @@ class AppTheme {
     textButtonTheme: TextButtonThemeData(
       style: TextButton.styleFrom(
         foregroundColor: primaryRed,
-        textStyle: const TextStyle(
-          fontSize: 14,
-          fontWeight: FontWeight.w500,
-        ),
+        textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
       ),
     ),
 
@@ -100,9 +83,7 @@ class AppTheme {
       color: Colors.white,
       elevation: 2,
       shadowColor: Colors.black.withOpacity(0.1),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       margin: const EdgeInsets.symmetric(vertical: 8),
     ),
 
@@ -127,14 +108,8 @@ class AppTheme {
         borderRadius: BorderRadius.circular(12),
         borderSide: const BorderSide(color: Color(0xFFE74C3C), width: 1),
       ),
-      labelStyle: const TextStyle(
-        color: mediumGrey,
-        fontSize: 14,
-      ),
-      hintStyle: TextStyle(
-        color: mediumGrey.withOpacity(0.7),
-        fontSize: 14,
-      ),
+      labelStyle: const TextStyle(color: mediumGrey, fontSize: 14),
+      hintStyle: TextStyle(color: mediumGrey.withOpacity(0.7), fontSize: 14),
     ),
 
     // Switch Theme
@@ -162,10 +137,7 @@ class AppTheme {
       showUnselectedLabels: true,
       type: BottomNavigationBarType.fixed,
       elevation: 8,
-      selectedLabelStyle: TextStyle(
-        fontSize: 12,
-        fontWeight: FontWeight.w600,
-      ),
+      selectedLabelStyle: TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
       unselectedLabelStyle: TextStyle(
         fontSize: 12,
         fontWeight: FontWeight.w400,
@@ -180,10 +152,7 @@ class AppTheme {
     ),
 
     // Icon Theme
-    iconTheme: const IconThemeData(
-      color: darkGrey,
-      size: 24,
-    ),
+    iconTheme: const IconThemeData(color: darkGrey, size: 24),
 
     // Text Theme
     textTheme: const TextTheme(
@@ -269,18 +238,14 @@ class AppTheme {
         color: darkGrey,
       ),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
     ),
 
     // Dialog Theme
     dialogTheme: DialogThemeData(
       backgroundColor: Colors.white,
       elevation: 8,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       titleTextStyle: const TextStyle(
         fontSize: 20,
         fontWeight: FontWeight.w600,
@@ -302,13 +267,8 @@ class AppTheme {
     // Snackbar
     snackBarTheme: SnackBarThemeData(
       backgroundColor: darkGrey,
-      contentTextStyle: const TextStyle(
-        color: Colors.white,
-        fontSize: 14,
-      ),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(8),
-      ),
+      contentTextStyle: const TextStyle(color: Colors.white, fontSize: 14),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
       behavior: SnackBarBehavior.floating,
       elevation: 4,
     ),

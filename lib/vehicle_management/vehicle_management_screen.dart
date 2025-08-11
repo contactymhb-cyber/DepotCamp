@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 class VehicleManagementScreen extends StatefulWidget {
-  const VehicleManagementScreen({Key? key}) : super(key: key);
+  const VehicleManagementScreen({super.key});
 
   @override
   State<VehicleManagementScreen> createState() => _VehicleManagementScreenState();
