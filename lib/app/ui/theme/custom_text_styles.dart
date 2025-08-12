@@ -133,4 +133,5 @@ class CustomTextStyles {
     fontWeight: FontWeightHelper.bold,
     color: Colors.white,
   );
+
 }
