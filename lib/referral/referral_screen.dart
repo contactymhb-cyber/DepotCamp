@@ -130,8 +130,9 @@ class _ReferralScreenState extends State<ReferralScreen> {
 
   Widget _buildPlateInput(TextEditingController controller) {
     return Container(
+      height: 60.h,
       decoration: BoxDecoration(
-        color: ColorsManager.greyColor.withOpacity(0.1),
+        color: ColorsManager.greyColor.withOpacity(0.07),
         border: Border.all(
           color: Colors.black.withOpacity(0.8), // Dark border
           width: 2, // Thicker border
@@ -149,8 +150,8 @@ class _ReferralScreenState extends State<ReferralScreen> {
         children: [
           Container(
             width: 40.w,
-            height: 70.h,
-            decoration: BoxDecoration(color: Color(0xFF002DB9)),
+            height: 60.h,
+            color: Color(0xFF002DB9),
             alignment: Alignment.center,
             child: Image.asset(
               'assets/icons/eu_stars.png',
