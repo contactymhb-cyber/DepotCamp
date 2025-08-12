@@ -20,17 +20,21 @@ class LoginScreen extends StatelessWidget {
         child: SingleChildScrollView(
           padding: EdgeInsets.symmetric(horizontal: 24.w),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               verticalSpace(30),
 
               // ==== Logo ====
               Image.asset('assets/icons/logo.png', fit: BoxFit.contain),
 
-              verticalSpace(20),
+              verticalSpace(60),
 
               // ==== Title ====
-              Text("Connexion", style: CustomTextStyles.font30MainBlueBold),
+              Text(
+                "Connexion",
+                style: CustomTextStyles.font40MainBlueBold,
+                textAlign: TextAlign.start,
+              ),
 
               verticalSpace(10),
 
@@ -38,7 +42,7 @@ class LoginScreen extends StatelessWidget {
               Text(
                 "Veuillez entrer vos informations pour continuer",
                 style: CustomTextStyles.font16GreyMedium,
-                textAlign: TextAlign.center,
+                textAlign: TextAlign.start,
               ),
 
               verticalSpace(30),

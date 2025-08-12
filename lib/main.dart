@@ -1,4 +1,5 @@
-import 'package:depotcamp/chat/ui/screens/chat_screen.dart';
+
+import 'package:depotcamp/login/ui/screens/login_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -15,7 +16,7 @@ class MyApp extends StatelessWidget {
       designSize: const Size(430, 932),
       minTextAdapt: true,
       splitScreenMode: true,
-      child: MaterialApp(title: 'CampingCar', home: const ChatScreen()),
+      child: MaterialApp(title: 'CampingCar', home: const LoginScreen()),
     );
   }
 }
