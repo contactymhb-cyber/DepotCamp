@@ -131,22 +131,31 @@ class _ReferralScreenState extends State<ReferralScreen> {
   Widget _buildPlateInput(TextEditingController controller) {
     return Container(
       decoration: BoxDecoration(
+        color: ColorsManager.greyColor.withOpacity(0.1),
+        border: Border.all(
+          color: Colors.black.withOpacity(0.8), // Dark border
+          width: 2, // Thicker border
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.1),
+            blurRadius: 6,
+            offset: const Offset(0, 3),
+          ),
+        ],
         borderRadius: BorderRadius.circular(8.r),
-        border: Border.all(color: ColorsManager.greyColor.withOpacity(0.5)),
       ),
       child: Row(
         children: [
           Container(
             width: 40.w,
-            height: 50.h,
-            decoration: BoxDecoration(
-              color: ColorsManager.mainBlueColor,
-              borderRadius: BorderRadius.only(
-                topLeft: Radius.circular(8.r),
-                bottomLeft: Radius.circular(8.r),
-              ),
+            height: 70.h,
+            decoration: BoxDecoration(color: Color(0xFF002DB9)),
+            alignment: Alignment.center,
+            child: Image.asset(
+              'assets/icons/eu_stars.png',
+              fit: BoxFit.contain,
             ),
-            child: const Icon(Icons.directions_car, color: Colors.white),
           ),
           Expanded(
             child: Padding(
