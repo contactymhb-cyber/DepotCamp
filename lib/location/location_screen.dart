@@ -1,3 +1,4 @@
+import 'package:auto_route/annotations.dart';
 import 'package:depotcamp/app/ui/theme/colors_manager.dart';
 import 'package:depotcamp/app/ui/theme/custom_text_styles.dart';
 import 'package:depotcamp/core/ui/helpers/spacing.dart';
@@ -6,6 +7,7 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:latlong2/latlong.dart';
 
+@RoutePage()
 class LocationScreen extends StatelessWidget {
   const LocationScreen({super.key});
 
@@ -15,14 +17,6 @@ class LocationScreen extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: Colors.white,
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.menu, color: Colors.black, size: 28),
-          onPressed: () {},
-        ),
-      ),
       body: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.center,

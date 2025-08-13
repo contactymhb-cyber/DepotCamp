@@ -1,9 +1,11 @@
+import 'package:auto_route/annotations.dart';
 import 'package:depotcamp/app/ui/theme/custom_text_styles.dart';
 import 'package:depotcamp/app/ui/theme/colors_manager.dart';
 import 'package:depotcamp/core/ui/helpers/spacing.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+@RoutePage()
 class ChatScreen extends StatelessWidget {
   const ChatScreen({super.key});
 
@@ -11,14 +13,6 @@ class ChatScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.menu, color: Colors.black, size: 28),
-          onPressed: () {},
-        ),
-      ),
       body: Stack(
         children: [
           // ==== Background pattern ====

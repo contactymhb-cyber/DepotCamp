@@ -1,3 +1,4 @@
+import 'package:auto_route/auto_route.dart';
 import 'package:depotcamp/app/ui/widgets/depot_camp_text_button.dart';
 import 'package:depotcamp/app/ui/widgets/depot_camp_text_form_field.dart';
 import 'package:flutter/material.dart';
@@ -6,6 +7,9 @@ import 'package:depotcamp/app/ui/theme/colors_manager.dart';
 import 'package:depotcamp/app/ui/theme/custom_text_styles.dart';
 import 'package:depotcamp/core/ui/helpers/spacing.dart';
 
+import '../../../app/ui/router/app_router.gr.dart';
+
+@RoutePage()
 class LoginScreen extends StatelessWidget {
   const LoginScreen({super.key});
 
@@ -108,7 +112,7 @@ class LoginScreen extends StatelessWidget {
                 buttonText: "Se connecter",
                 backgroundColor: ColorsManager.mainBlueColor,
 
-                onPressed: () {},
+                onPressed: () => context.pushRoute(AppHostRoute()),
                 textStyle: CustomTextStyles.font20WhiteMedium,
               ),
 

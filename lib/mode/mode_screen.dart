@@ -1,18 +1,20 @@
+import 'package:auto_route/annotations.dart';
 import 'package:depotcamp/app/ui/theme/colors_manager.dart';
 import 'package:depotcamp/app/ui/theme/custom_text_styles.dart';
 import 'package:depotcamp/core/ui/helpers/spacing.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-class VehicleManagementScreen extends StatefulWidget {
-  const VehicleManagementScreen({super.key});
+@RoutePage()
+class ModeScreen extends StatefulWidget {
+  const ModeScreen({super.key});
 
   @override
-  State<VehicleManagementScreen> createState() =>
-      _VehicleManagementScreenState();
+  State<ModeScreen> createState() =>
+      _ModeScreenState();
 }
 
-class _VehicleManagementScreenState extends State<VehicleManagementScreen> {
+class _ModeScreenState extends State<ModeScreen> {
   bool _modeHivernage = true;
   bool _chargeComplete = false;
   bool _testEtancheite = false;
@@ -21,14 +23,6 @@ class _VehicleManagementScreenState extends State<VehicleManagementScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.menu, color: Colors.black, size: 28),
-          onPressed: () {},
-        ),
-      ),
       body: SafeArea(
         child: SingleChildScrollView(
           child: Padding(
@@ -64,7 +58,7 @@ class _VehicleManagementScreenState extends State<VehicleManagementScreen> {
                   icon: 'assets/icons/snowflake.png',
                   title: 'Mode hivernage*',
                   description:
-                      'Ce mode vous permet de solliciter nos techniciens à mettre votre véhicule en hivernage.',
+                  'Ce mode vous permet de solliciter nos techniciens à mettre votre véhicule en hivernage.',
                   value: _modeHivernage,
                   onChanged: (val) {
                     setState(() {
@@ -80,7 +74,7 @@ class _VehicleManagementScreenState extends State<VehicleManagementScreen> {
                   icon: 'assets/icons/charge.png',
                   title: 'Charge complète*',
                   description:
-                      'Ce mode vous permet de solliciter nos techniciens à mettre vos batteries cellule en charge.',
+                  'Ce mode vous permet de solliciter nos techniciens à mettre vos batteries cellule en charge.',
                   value: _chargeComplete,
                   onChanged: (val) {
                     setState(() {
@@ -96,7 +90,7 @@ class _VehicleManagementScreenState extends State<VehicleManagementScreen> {
                   icon: 'assets/icons/drops.png',
                   title: 'Test étanchéité*',
                   description:
-                      'Des forts orages ? Un doute ? Demandez à nos techniciens de se rendre dans votre camping-car afin d’effectuer un rapide contrôle.',
+                  'Des forts orages ? Un doute ? Demandez à nos techniciens de se rendre dans votre camping-car afin d’effectuer un rapide contrôle.',
                   value: _testEtancheite,
                   onChanged: (val) {
                     setState(() {
@@ -183,8 +177,8 @@ class _VehicleManagementScreenState extends State<VehicleManagementScreen> {
                         Colors.transparent,
                       ),
                       thumbIcon: WidgetStateProperty.resolveWith<Icon?>((
-                        states,
-                      ) {
+                          states,
+                          ) {
                         if (states.contains(WidgetState.selected)) {
                           return const Icon(
                             Icons.check,

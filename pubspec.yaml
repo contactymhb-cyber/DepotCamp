@@ -15,11 +15,13 @@ dependencies:
   flutter_screenutil: ^5.9.3
   google_fonts: ^6.3.0
   latlong2: ^0.9.1
+  auto_route: ^10.1.0+1
 
 dev_dependencies:
   flutter_lints: ^5.0.0
   flutter_test:
     sdk: flutter
+  auto_route_generator: ^10.2.3
 
 flutter:
 

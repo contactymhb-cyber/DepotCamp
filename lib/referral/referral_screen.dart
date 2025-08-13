@@ -1,3 +1,4 @@
+import 'package:auto_route/annotations.dart';
 import 'package:depotcamp/app/ui/theme/custom_text_styles.dart';
 import 'package:depotcamp/app/ui/theme/colors_manager.dart';
 import 'package:depotcamp/core/ui/helpers/spacing.dart';
@@ -5,6 +6,7 @@ import 'package:depotcamp/app/ui/widgets/depot_camp_text_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+@RoutePage()
 class ReferralScreen extends StatefulWidget {
   const ReferralScreen({super.key});
 
@@ -19,14 +21,6 @@ class _ReferralScreenState extends State<ReferralScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.menu, color: Colors.black, size: 28),
-          onPressed: () {},
-        ),
-      ),
       body: SafeArea(
         child: SingleChildScrollView(
           child: Padding(
