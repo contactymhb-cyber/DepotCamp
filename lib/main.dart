@@ -1,9 +1,6 @@
-import 'package:depotcamp/user_profile/user_profile_screen.dart';
-import 'package:depotcamp/vehicle_price/vehicle_price_screen.dart';
+import 'package:depotcamp/app/ui/screens/app_widget.dart';
 import 'package:flutter/material.dart';
-
-import 'app/app_theme.dart';
-import 'home/home_screen.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 void main() {
   runApp(const MyApp());
@@ -14,10 +11,11 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'CampingCar',
-      theme: AppTheme.lightTheme,
-      home: const HomeScreen(),
+    return ScreenUtilInit(
+      designSize: const Size(430, 932),
+      minTextAdapt: true,
+      splitScreenMode: true,
+      child: AppWidget(),
     );
   }
 }

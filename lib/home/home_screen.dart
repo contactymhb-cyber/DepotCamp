@@ -1,294 +1,144 @@
+import 'package:auto_route/annotations.dart';
+import 'package:depotcamp/app/ui/theme/custom_text_styles.dart';
+import 'package:depotcamp/app/ui/widgets/depot_camp_text_button.dart';
+import 'package:depotcamp/core/ui/helpers/spacing.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../app/app_theme.dart';
+@RoutePage()
+class HomeScreen extends StatefulWidget {
+  const HomeScreen({super.key});
 
-class HomeScreen extends StatelessWidget {
-  const HomeScreen({Key? key}) : super(key: key);
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  double _currentPrice = 39000;
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppTheme.backgroundGrey,
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.menu, color: AppTheme.darkGrey),
-          onPressed: () {},
-        ),
-        title: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Image.asset('assets/logo/logo_horizontal.png', height: 32),
-          ],
-        ),
-      ),
-      body: SingleChildScrollView(
-        child: Padding(
-          padding: const EdgeInsets.all(20.0),
-          child: Column(
-            children: [
-              // Price Display Card
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(24),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(20),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.08),
-                      blurRadius: 10,
-                      offset: const Offset(0, 2),
-                    ),
-                  ],
-                ),
-                child: Column(
-                  children: [
-                    const Text(
-                      'Mon prix souhaité',
-                      style: TextStyle(
-                        fontSize: 16,
-                        color: AppTheme.mediumGrey,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    const Text(
-                      '39,000€*',
-                      style: TextStyle(
-                        fontSize: 42,
-                        fontWeight: FontWeight.bold,
-                        color: AppTheme.darkGrey,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                      decoration: BoxDecoration(
-                        color: AppTheme.successGreen.withOpacity(0.1),
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Container(
-                            width: 8,
-                            height: 8,
-                            decoration: const BoxDecoration(
-                              color: AppTheme.successGreen,
-                              shape: BoxShape.circle,
-                            ),
-                          ),
-                          const SizedBox(width: 6),
-                          const Text(
-                            'Prix actualisé',
-                            style: TextStyle(
-                              color: AppTheme.successGreen,
-                              fontWeight: FontWeight.w600,
-                              fontSize: 13,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 20),
-                    ElevatedButton(
-                      onPressed: () {},
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppTheme.successGreen,
-                        minimumSize: const Size(double.infinity, 52),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(26),
-                        ),
-                      ),
-                      child: const Text(
-                        'Actualiser',
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.white,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 20),
+      backgroundColor: Colors.white,
+      body: SafeArea(
+        child: SingleChildScrollView(
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: 16.w),
+            child: Column(
+              children: [
+                // ==== Logo ====
+                Image.asset('assets/icons/logo.png', fit: BoxFit.contain),
 
-              // Success Message
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: AppTheme.successGreen.withOpacity(0.1),
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(
-                    color: AppTheme.successGreen.withOpacity(0.3),
-                    width: 1,
+                verticalSpace(10),
+
+                // ==== Mon prix souhaité ====
+                Text(
+                  'Mon prix souhaité',
+                  style: CustomTextStyles.font30MainBlueBold,
+                ),
+                verticalSpace(10),
+                Text(
+                  '${_currentPrice.toStringAsFixed(0)},00€*',
+                  style: CustomTextStyles.font40MainBlueBold,
+                ),
+                verticalSpace(8),
+
+                // Slider
+                Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 10.w),
+                  child: SliderTheme(
+                    data: SliderTheme.of(context).copyWith(
+                      activeTrackColor: const Color(0xFF003366),
+                      inactiveTrackColor: Colors.grey[300],
+                      thumbColor: const Color(0xFF003366),
+                      overlayColor: const Color(0x33003366),
+                    ),
+                    child: Slider(
+                      value: _currentPrice,
+                      min: 20000,
+                      max: 50000,
+                      divisions: 300,
+                      onChanged: (value) {
+                        setState(() {
+                          _currentPrice = value;
+                        });
+                      },
+                    ),
                   ),
                 ),
-                child: Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(8),
-                      decoration: BoxDecoration(
-                        color: AppTheme.successGreen.withOpacity(0.2),
-                        shape: BoxShape.circle,
-                      ),
-                      child: const Icon(
-                        Icons.check,
-                        color: AppTheme.successGreen,
-                        size: 20,
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    const Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Prix confirmé',
-                            style: TextStyle(
-                              fontWeight: FontWeight.bold,
-                              color: AppTheme.darkGrey,
-                              fontSize: 14,
-                            ),
-                          ),
-                          SizedBox(height: 2),
-                          Text(
-                            'Votre prix a été mis à jour avec succès',
-                            style: TextStyle(
-                              color: AppTheme.mediumGrey,
-                              fontSize: 13,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
+                verticalSpace(10),
+                // Actualiser button
+                DepotCampTextButton(
+                  buttonText: "ACTUALISER",
+                  onPressed: () {},
+                  borderRadius: 50.r,
+                  buttonWidth: MediaQuery.of(context).size.width * 0.5,
+                  buttonHeight: 50.h,
                 ),
-              ),
-              const SizedBox(height: 20),
 
-              // Instant Buy Card
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(20),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(20),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.08),
-                      blurRadius: 10,
-                      offset: const Offset(0, 2),
-                    ),
-                  ],
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.all(8),
-                          decoration: BoxDecoration(
-                            color: AppTheme.warningOrange.withOpacity(0.1),
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: const Icon(
-                            Icons.flash_on,
-                            color: AppTheme.warningOrange,
-                            size: 20,
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        const Text(
-                          'Rachat immédiat',
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                            color: AppTheme.darkGrey,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 16),
-                    const Text(
-                      '34,500€*',
-                      style: TextStyle(
-                        fontSize: 32,
-                        fontWeight: FontWeight.bold,
-                        color: AppTheme.darkGrey,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    const Text(
-                      'Vendez votre véhicule maintenant',
-                      style: TextStyle(
-                        color: AppTheme.mediumGrey,
-                        fontSize: 14,
-                      ),
-                    ),
-                    const SizedBox(height: 20),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: OutlinedButton(
-                            onPressed: () {},
-                            style: OutlinedButton.styleFrom(
-                              side: const BorderSide(color: AppTheme.primaryRed),
-                              minimumSize: const Size(double.infinity, 44),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(22),
-                              ),
-                            ),
-                            child: const Text(
-                              'Refuser',
-                              style: TextStyle(
-                                color: AppTheme.primaryRed,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: ElevatedButton(
-                            onPressed: () {},
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: AppTheme.successGreen,
-                              minimumSize: const Size(double.infinity, 44),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(22),
-                              ),
-                            ),
-                            child: const Text(
-                              'Accepter',
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 16),
+                verticalSpace(20),
 
-              // Footer note
-              const Text(
-                '* Prix net vendeur, frais inclus',
-                style: TextStyle(
-                  color: AppTheme.mediumGrey,
-                  fontSize: 12,
+                // Instruction text
+                Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 16.w),
+                  child: Text(
+                    'A tout moment, utilisez ce curseur pour ajuster votre prix net vendeur si nécessaire.\n*prix net vendeur, vous revenant.',
+                    textAlign: TextAlign.start,
+                    style: CustomTextStyles.font15MainBlueBold,
+                  ),
                 ),
-              ),
-            ],
+
+                verticalSpace(20),
+
+                // ==== Rachat immédiat box ====
+                Container(
+                  width: double.infinity,
+                  margin: EdgeInsets.symmetric(horizontal: 16.w),
+                  padding: EdgeInsets.all(20.w),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(12),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.grey.withOpacity(0.3),
+                        blurRadius: 5,
+                        offset: const Offset(0, 2),
+                      ),
+                    ],
+                  ),
+                  child: Column(
+                    children: [
+                      Text(
+                        'Rachat immédiat',
+                        style: CustomTextStyles.font30GreenBold,
+                      ),
+                      verticalSpace(10),
+                      Text('34,500€*', style: CustomTextStyles.font40GreyBold),
+                      verticalSpace(10),
+                      DepotCampTextButton(
+                        buttonText: "ACTUALISER",
+                        onPressed: () {},
+                        borderRadius: 50.r,
+                        buttonWidth: MediaQuery.of(context).size.width * 0.5,
+                        buttonHeight: 50.h,
+                      ),
+                    ],
+                  ),
+                ),
+
+                verticalSpace(20),
+
+                // Footer note
+                Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 16.w),
+                  child: Text(
+                    'Attention, votre paiement sera effectué en instantané dans les 24h sur votre compte bancaire.\n*prix net vendeur, vous revenant.',
+                    textAlign: TextAlign.start,
+                    style: CustomTextStyles.font15MainGreenBold,
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
