@@ -134,7 +134,7 @@ class _AppHostScreenState extends State<AppHostScreen> {
 
                       // Subtitle with better styling
                       Text(
-                        'Your Logistics Partner',
+                        'Votre partenaire logistique',
                         style: CustomTextStyles.font18WhiteRegular.copyWith(
                           fontWeight: FontWeightHelper.medium,
                           letterSpacing: 0.5,
