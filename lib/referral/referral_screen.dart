@@ -29,7 +29,11 @@ class _ReferralScreenState extends State<ReferralScreen> {
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 // ==== Logo ====
-                Image.asset('assets/icons/logo.png', fit: BoxFit.contain),
+                Image.asset(
+                  'assets/icons/logo.png',
+                  fit: BoxFit.contain,
+                  height: 150.h,
+                ),
 
                 verticalSpace(20),
 

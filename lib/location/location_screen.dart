@@ -24,7 +24,11 @@ class LocationScreen extends StatelessWidget {
             // ==== Logo ====
             Padding(
               padding: EdgeInsets.symmetric(horizontal: 24.w),
-              child: Image.asset('assets/icons/logo.png', fit: BoxFit.contain),
+              child: Image.asset(
+                'assets/icons/logo.png',
+                fit: BoxFit.contain,
+                height: 150.h,
+              ),
             ),
 
             verticalSpace(10),
