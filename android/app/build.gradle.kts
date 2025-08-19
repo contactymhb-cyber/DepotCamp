@@ -1,12 +1,13 @@
 plugins {
     id("com.android.application")
     id("kotlin-android")
-    // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
+    id("com.android.application")
+    id("com.google.gms.google-services")
 }
 
 android {
-    namespace = "com.example.depotcamp"
+    namespace = "com.depotcamp.app"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = "27.0.12077973"
 
@@ -20,15 +21,37 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.example.depotcamp"
+        applicationId = "com.depotcamp.app"
         minSdk = 21
         targetSdk = flutter.targetSdkVersion
         versionCode = 1
         versionName = "1.0.0"
     }
 
+    flavorDimensions "environment"
+    productFlavors {
+        dev {
+            applicationId "com.depotcamp.app.dev"
+            resValue "string", "app_name", "DepotCamp DEV"
+            dimension "environment"
+            versionNameSuffix "-dev"
+        }
+        prod {
+            applicationId "com.depotcamp.app"
+            resValue "string", "app_name", "DepotCamp"
+            dimension "environment"
+        }
+    }
+
     buildTypes {
+        debug {
+            minifyEnabled false
+            shrinkResources false
+            debuggable true
+        }
         release {
+            minifyEnabled true
+            shrinkResources true
             signingConfig = signingConfigs.getByName("debug")
         }
     }
@@ -36,4 +59,12 @@ android {
 
 flutter {
     source = "../.."
+}
+
+dependencies {
+    implementation 'androidx.core:core-splashscreen:1.0.1'
+    implementation "androidx.multidex:multidex:2.0.1"
+    implementation(platform("com.google.firebase:firebase-bom:34.1.0"))
+    implementation 'com.google.firebase:firebase-analytics'
+    implementation 'com.google.firebase:firebase-crashlytics'
 }

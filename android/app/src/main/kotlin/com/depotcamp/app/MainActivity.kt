@@ -1,4 +1,4 @@
-package com.example.depotcamp
+package com.depotcamp.app
 
 import io.flutter.embedding.android.FlutterActivity
 
