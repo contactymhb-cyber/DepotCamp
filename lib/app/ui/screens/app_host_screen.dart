@@ -35,7 +35,7 @@ class _AppHostScreenState extends State<AppHostScreen> {
       backgroundColor: Colors.white,
       elevation: 0,
       leading: IconButton(
-        icon: Icon(Icons.menu, color: ColorsManager.mainBlueColor, size: 28.sp),
+        icon: Icon(Icons.menu, color: ColorsManager.mainBlueColor, size: 26.sp),
         onPressed: () {
           if (_drawerDisplayed) {
             _scaffoldKey.currentState?.closeDrawer();
@@ -118,7 +118,7 @@ class _AppHostScreenState extends State<AppHostScreen> {
                       // Main title with emphasis
                       Text(
                         'DEPOTCAMP',
-                        style: CustomTextStyles.font24WhiteBold.copyWith(
+                        style: CustomTextStyles.font22WhiteBold.copyWith(
                           letterSpacing: 1.5,
                           shadows: [
                             Shadow(
@@ -135,7 +135,7 @@ class _AppHostScreenState extends State<AppHostScreen> {
                       // Subtitle with better styling
                       Text(
                         'Votre partenaire logistique',
-                        style: CustomTextStyles.font18WhiteRegular.copyWith(
+                        style: CustomTextStyles.font16WhiteRegular.copyWith(
                           fontWeight: FontWeightHelper.medium,
                           letterSpacing: 0.5,
                         ),
@@ -244,7 +244,7 @@ class _AppHostScreenState extends State<AppHostScreen> {
                       SizedBox(height: 16.h),
                       Text(
                         'DepotCamp',
-                        style: CustomTextStyles.font18GreyMedium.copyWith(
+                        style: CustomTextStyles.font14GreyMedium.copyWith(
                           fontWeight: FontWeightHelper.semiBold,
                           color: ColorsManager.mainBlueColor,
                         ),
@@ -308,8 +308,8 @@ class _DrawerItem extends StatelessWidget {
       title: Text(
         tab.label,
         style: active
-            ? CustomTextStyles.font15MainBlueBold
-            : CustomTextStyles.font16DarkGreyRegular.copyWith(
+            ? CustomTextStyles.font14MainBlueBold
+            : CustomTextStyles.font14DarkGreyRegular.copyWith(
                 fontWeight: FontWeightHelper.medium,
               ),
       ),

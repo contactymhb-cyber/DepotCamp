@@ -40,7 +40,7 @@ class _ReferralScreenState extends State<ReferralScreen> {
                 // ==== Title ====
                 Text(
                   'Offre de parrainage',
-                  style: CustomTextStyles.font30MainBlueBold,
+                  style: CustomTextStyles.font28MainBlueBold,
                   textAlign: TextAlign.center,
                 ),
 
@@ -49,7 +49,7 @@ class _ReferralScreenState extends State<ReferralScreen> {
                 // ==== Description ====
                 Text(
                   'Bienvenue dans notre nouveau programme de parrainage. Déjà 31500,00€ ont été reversés à nos fidèles clients. Une connaissance nous dépose son camping-car et nous le vendons ? Une prime de 500,00€ vous sera reversée. Vous pouvez parrainer autant de fois que vous le désirez.',
-                  style: CustomTextStyles.font16GreyRegular,
+                  style: CustomTextStyles.font14GreyRegular,
                   textAlign: TextAlign.start,
                 ),
 
@@ -75,7 +75,7 @@ class _ReferralScreenState extends State<ReferralScreen> {
                       // ==== Input title ====
                       Text(
                         'Inscrivez ici toutes les plaques d’immatriculation des véhicules potentiellement déposés.',
-                        style: CustomTextStyles.font15MainBlueBold.copyWith(
+                        style: CustomTextStyles.font14MainBlueBold.copyWith(
                           fontSize: 18.sp,
                         ),
                         textAlign: TextAlign.start,
@@ -95,14 +95,14 @@ class _ReferralScreenState extends State<ReferralScreen> {
                         alignment: Alignment.centerLeft,
                         child: Text(
                           '*service sans obligation d’achat',
-                          style: CustomTextStyles.font16GreyRegular,
+                          style: CustomTextStyles.font14GreyRegular,
                         ),
                       ),
 
                       verticalSpace(20),
 
                       // ==== Amount ====
-                      Text('500,00€', style: CustomTextStyles.font30GreenBold),
+                      Text('500,00€', style: CustomTextStyles.font28GreenBold),
 
                       verticalSpace(10),
 
@@ -162,13 +162,13 @@ class _ReferralScreenState extends State<ReferralScreen> {
               child: TextField(
                 controller: controller,
                 textAlign: TextAlign.center,
-                style: CustomTextStyles.font16DarkGreyRegular.copyWith(
+                style: CustomTextStyles.font14DarkGreyRegular.copyWith(
                   fontSize: 18.sp,
                 ),
                 decoration: InputDecoration(
                   border: InputBorder.none,
                   hintText: 'XX - XX - XX',
-                  hintStyle: CustomTextStyles.font30GreenBold.copyWith(
+                  hintStyle: CustomTextStyles.font28GreenBold.copyWith(
                     color: Colors.black,
                   ),
                 ),

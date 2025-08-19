@@ -60,14 +60,14 @@ class DepotCampTextFormField extends StatelessWidget {
           borderSide: BorderSide(color: Colors.red, width: 2.5.w),
           borderRadius: BorderRadius.circular(20.r),
         ),
-        errorStyle: CustomTextStyles.font18GreyMedium.copyWith(
+        errorStyle: CustomTextStyles.font14GreyMedium.copyWith(
           color: ColorsManager.redColor,
         ),
         focusedErrorBorder: OutlineInputBorder(
           borderSide: BorderSide(color: Colors.red, width: 2.5.w),
           borderRadius: BorderRadius.circular(20.r),
         ),
-        hintStyle: hintStyle ?? CustomTextStyles.font16GreyMedium,
+        hintStyle: hintStyle ?? CustomTextStyles.font14GreyMedium,
         hintText: hintText,
         suffixIcon: suffixIcon,
         fillColor: backgroundColor ?? ColorsManager.greyColor.withOpacity(0.07),
@@ -75,7 +75,7 @@ class DepotCampTextFormField extends StatelessWidget {
       ),
       cursorErrorColor: ColorsManager.redColor,
       obscureText: isObscureText ?? false,
-      style: inputTextStyle ?? CustomTextStyles.font16DarkGreyRegular,
+      style: inputTextStyle ?? CustomTextStyles.font14DarkGreyRegular,
       validator: (value) {
         return validator(value);
       },

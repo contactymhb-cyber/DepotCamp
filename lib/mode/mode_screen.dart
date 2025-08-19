@@ -41,13 +41,13 @@ class _ModeScreenState extends State<ModeScreen> {
                 // ==== Title ====
                 Text(
                   'Gestionnaire de cellule',
-                  style: CustomTextStyles.font30MainBlueBold,
+                  style: CustomTextStyles.font28MainBlueBold,
                   textAlign: TextAlign.center,
                 ),
                 verticalSpace(6),
                 Text(
                   'Alertez nos techniciens et gérez votre cellule comme si vous y étiez !',
-                  style: CustomTextStyles.font15MainBlueBold.copyWith(
+                  style: CustomTextStyles.font14MainBlueBold.copyWith(
                     fontSize: 18.sp,
                     color: ColorsManager.lightBlueColor,
                   ),
@@ -107,7 +107,7 @@ class _ModeScreenState extends State<ModeScreen> {
                 // ==== Footer note ====
                 Text(
                   '*Une fois cochée, la demande est aussitôt à nos techniciens qui s’occuperont de votre demande dans les plus brefs délais. Nous vous garantissons la bonne exécution de votre demande sous un délai maximum de 5 jours ouvrés.',
-                  style: CustomTextStyles.font16GreyRegular,
+                  style: CustomTextStyles.font14GreyRegular,
                   textAlign: TextAlign.start,
                 ),
 
@@ -160,7 +160,7 @@ class _ModeScreenState extends State<ModeScreen> {
                     Expanded(
                       child: Text(
                         title,
-                        style: CustomTextStyles.font18GreyMedium.copyWith(
+                        style: CustomTextStyles.font14GreyMedium.copyWith(
                           fontWeight: FontWeight.bold,
                           color: ColorsManager.darkGreyColor,
                         ),
@@ -196,7 +196,7 @@ class _ModeScreenState extends State<ModeScreen> {
                     ),
                   ],
                 ),
-                Text(description, style: CustomTextStyles.font16GreyRegular),
+                Text(description, style: CustomTextStyles.font14GreyRegular),
               ],
             ),
           ),

@@ -40,7 +40,7 @@ class LoginScreen extends StatelessWidget {
               // ==== Title ====
               Text(
                 "Connexion",
-                style: CustomTextStyles.font40MainBlueBold,
+                style: CustomTextStyles.font36MainBlueBold,
                 textAlign: TextAlign.start,
               ),
 
@@ -49,7 +49,7 @@ class LoginScreen extends StatelessWidget {
               // ==== Subtitle ====
               Text(
                 "Veuillez entrer vos informations pour continuer",
-                style: CustomTextStyles.font16GreyMedium,
+                style: CustomTextStyles.font14GreyMedium,
                 textAlign: TextAlign.start,
               ),
 
@@ -117,7 +117,7 @@ class LoginScreen extends StatelessWidget {
                 backgroundColor: ColorsManager.mainBlueColor,
 
                 onPressed: () => context.pushRoute(AppHostRoute()),
-                textStyle: CustomTextStyles.font20WhiteMedium,
+                textStyle: CustomTextStyles.font18WhiteMedium,
               ),
 
               verticalSpace(20),
@@ -128,14 +128,14 @@ class LoginScreen extends StatelessWidget {
                 children: [
                   Text(
                     "Pas encore de compte ?",
-                    style: CustomTextStyles.font16GreyMedium,
+                    style: CustomTextStyles.font14GreyMedium,
                   ),
                   horizontalSpace(5),
                   GestureDetector(
                     onTap: () {},
                     child: Text(
                       "S'inscrire",
-                      style: CustomTextStyles.font16GreyMedium.copyWith(
+                      style: CustomTextStyles.font14GreyMedium.copyWith(
                         color: ColorsManager.mainBlueColor,
                         fontWeight: FontWeight.bold,
                       ),
