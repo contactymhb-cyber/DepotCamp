@@ -1,9 +1,12 @@
 import "package:auto_route/auto_route.dart";
+import "package:depotcamp/app/ui/router/app_router.gr.dart";
 import "package:depotcamp/app/ui/screens/app_tab.dart";
 import "package:depotcamp/app/ui/theme/colors_manager.dart";
 import "package:depotcamp/app/ui/theme/custom_text_styles.dart";
 import "package:depotcamp/app/ui/theme/font_weight_helper.dart";
+import "package:depotcamp/login/ui/state/cubit/auth_cubit.dart";
 import "package:flutter/material.dart";
+import "package:flutter_bloc/flutter_bloc.dart";
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 @RoutePage()
@@ -225,6 +228,7 @@ class _AppHostScreenState extends State<AppHostScreen> {
                           ).setActiveIndex(selected.tabIndex);
                         },
                       ),
+                      _ListTileLogout(),
                     ],
                   ),
                 ),
@@ -323,4 +327,147 @@ class _DrawerItem extends StatelessWidget {
       onTap: () => onClick(tab),
     ),
   );
+}
+
+class _ListTileLogout extends StatelessWidget {
+  const _ListTileLogout();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: EdgeInsets.only(bottom: 8.h),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(12.r),
+        color: Colors.transparent,
+      ),
+      child: ListTile(
+        contentPadding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
+        leading: Container(
+          width: 40.w,
+          height: 40.h,
+          decoration: BoxDecoration(
+            color: ColorsManager.redColor.withOpacity(0.2),
+            shape: BoxShape.circle,
+          ),
+          child: Icon(Icons.logout, size: 20.w, color: ColorsManager.redColor),
+        ),
+        title: Text("Se déconnecter", style: CustomTextStyles.font14RedBold),
+        onTap: () async {
+          final shouldLogout = await showDialog<bool>(
+            context: context,
+            builder: (context) => Dialog(
+              backgroundColor: Colors.white,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(20.r),
+              ),
+              child: Padding(
+                padding: EdgeInsets.all(24.w),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    // Icon
+                    Container(
+                      width: 60.w,
+                      height: 60.h,
+                      decoration: BoxDecoration(
+                        color: ColorsManager.redColor.withOpacity(0.1),
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        Icons.logout,
+                        size: 30.w,
+                        color: ColorsManager.redColor,
+                      ),
+                    ),
+
+                    SizedBox(height: 16.h),
+
+                    // Title
+                    Text(
+                      "Déconnexion",
+                      style: CustomTextStyles.font14RedBold.copyWith(
+                        fontSize: 20.sp,
+                        color: ColorsManager.redColor,
+                      ),
+                    ),
+
+                    SizedBox(height: 12.h),
+
+                    // Message
+                    Text(
+                      "Voulez-vous vraiment vous déconnecter ?",
+                      textAlign: TextAlign.center,
+                      style: CustomTextStyles.font16GreyMedium,
+                    ),
+
+                    SizedBox(height: 24.h),
+
+                    // Buttons
+                    Row(
+                      children: [
+                        // Cancel Button
+                        Expanded(
+                          child: OutlinedButton(
+                            onPressed: () => Navigator.of(context).pop(false),
+                            style: OutlinedButton.styleFrom(
+                              padding: EdgeInsets.symmetric(vertical: 14.h),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12.r),
+                              ),
+                              side: BorderSide(
+                                color: ColorsManager.mainBlueColor,
+                                width: 1.5,
+                              ),
+                            ),
+                            child: Text(
+                              "Annuler",
+                              style: CustomTextStyles.font14MainBlueBold,
+                            ),
+                          ),
+                        ),
+
+                        SizedBox(width: 16.w),
+
+                        // Logout Button
+                        Expanded(
+                          child: ElevatedButton(
+                            onPressed: () => Navigator.of(context).pop(true),
+                            style: ElevatedButton.styleFrom(
+                              padding: EdgeInsets.symmetric(vertical: 14.h),
+                              backgroundColor: ColorsManager.redColor,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12.r),
+                              ),
+                              elevation: 0,
+                            ),
+                            child: Text(
+                              "Se déconnecter",
+                              style: CustomTextStyles.font14RedBold.copyWith(
+                                color: Colors.white,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          );
+
+          if (shouldLogout ?? false) {
+            if (!context.mounted) return;
+            await context.read<AuthCubit>().logout();
+
+            if (!context.mounted) return;
+            context.router.pushAndPopUntil(
+              LoginRoute(),
+              predicate: (_) => false,
+            );
+          }
+        },
+      ),
+    );
+  }
 }
