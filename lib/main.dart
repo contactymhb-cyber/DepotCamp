@@ -12,24 +12,23 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final FirebaseApp firebaseApp = await Firebase.initializeApp(
     options: Environment.flavor.firebaseOptions,
+    name: Environment.flavor.firebaseOptions.projectId,
   );
-  final FirebaseAnalytics analytics = FirebaseAnalytics.instanceFor(
-    app: firebaseApp,
-  );
+  // final FirebaseAnalytics analytics = FirebaseAnalytics.instanceFor(
+  //   app: firebaseApp,
+  // );
   final FirebaseCrashlytics crashlytics = FirebaseCrashlytics.instance;
   await firebaseApp.setAutomaticDataCollectionEnabled(true);
-  await analytics.setAnalyticsCollectionEnabled(true);
+  // await analytics.setAnalyticsCollectionEnabled(true);
   await crashlytics.setCrashlyticsCollectionEnabled(true);
   runApp(
     MultiRepositoryProvider(
       providers: [
         RepositoryProvider<FirebaseApp>(create: (_) => firebaseApp),
         RepositoryProvider<FirebaseCrashlytics>(create: (_) => crashlytics),
-        RepositoryProvider<FirebaseAnalytics>(create: (_) => analytics),
+        // RepositoryProvider<FirebaseAnalytics>(create: (_) => analytics),
       ],
-      child: MultiBlocProvider(
-          providers: [],
-          child: const MyApp()),
+      child: const MyApp(),
     ),
   );
 }
