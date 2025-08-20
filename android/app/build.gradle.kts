@@ -27,8 +27,7 @@ android {
         versionName = "1.0.0"
     }
 
-    flavorDimensions += "environment"
-
+    flavorDimensions.add("environment")
     productFlavors {
         create("dev") {
             applicationId = "com.depotcamp.app.dev"
@@ -44,14 +43,14 @@ android {
     }
 
     buildTypes {
-        debug {
+        getByName("debug") {
             isMinifyEnabled = false
             isShrinkResources = false
             isDebuggable = true
         }
-        release {
-            isMinifyEnabled = false
-            isShrinkResources = false
+        getByName("release") {
+            isMinifyEnabled = true
+            isShrinkResources = true
             signingConfig = signingConfigs.getByName("debug")
         }
     }
