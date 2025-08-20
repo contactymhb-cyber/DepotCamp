@@ -2,7 +2,6 @@ plugins {
     id("com.android.application")
     id("kotlin-android")
     id("dev.flutter.flutter-gradle-plugin")
-    id("com.android.application")
     id("com.google.gms.google-services")
 }
 
@@ -22,36 +21,36 @@ android {
 
     defaultConfig {
         applicationId = "com.depotcamp.app"
-        minSdk = 21
+        minSdk = 23
         targetSdk = flutter.targetSdkVersion
         versionCode = 1
         versionName = "1.0.0"
     }
 
-    flavorDimensions "environment"
+    flavorDimensions.add("environment")
     productFlavors {
-        dev {
-            applicationId "com.depotcamp.app.dev"
-            resValue "string", "app_name", "DepotCamp DEV"
-            dimension "environment"
-            versionNameSuffix "-dev"
+        create("dev") {
+            applicationId = "com.depotcamp.app.dev"
+            resValue("string", "app_name", "DepotCamp DEV")
+            dimension = "environment"
+            versionNameSuffix = "-dev"
         }
-        prod {
-            applicationId "com.depotcamp.app"
-            resValue "string", "app_name", "DepotCamp"
-            dimension "environment"
+        create("prod") {
+            applicationId = "com.depotcamp.app"
+            resValue("string", "app_name", "DepotCamp")
+            dimension = "environment"
         }
     }
 
     buildTypes {
-        debug {
-            minifyEnabled false
-            shrinkResources false
-            debuggable true
+        getByName("debug") {
+            isMinifyEnabled = false
+            isShrinkResources = false
+            isDebuggable = true
         }
-        release {
-            minifyEnabled true
-            shrinkResources true
+        getByName("release") {
+            isMinifyEnabled = true
+            isShrinkResources = true
             signingConfig = signingConfigs.getByName("debug")
         }
     }
@@ -62,9 +61,9 @@ flutter {
 }
 
 dependencies {
-    implementation 'androidx.core:core-splashscreen:1.0.1'
-    implementation "androidx.multidex:multidex:2.0.1"
+    implementation("androidx.core:core-splashscreen:1.0.1")
+    implementation("androidx.multidex:multidex:2.0.1")
     implementation(platform("com.google.firebase:firebase-bom:34.1.0"))
-    implementation 'com.google.firebase:firebase-analytics'
-    implementation 'com.google.firebase:firebase-crashlytics'
+    implementation("com.google.firebase:firebase-analytics")
+    implementation("com.google.firebase:firebase-crashlytics")
 }
