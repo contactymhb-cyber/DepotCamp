@@ -27,19 +27,23 @@ class _HomeScreenState extends State<HomeScreen> {
             child: Column(
               children: [
                 // ==== Logo ====
-                Image.asset('assets/icons/logo.png', fit: BoxFit.contain),
+                Image.asset(
+                  'assets/icons/logo.png',
+                  fit: BoxFit.contain,
+                  height: 150.h,
+                ),
 
                 verticalSpace(10),
 
                 // ==== Mon prix souhaité ====
                 Text(
                   'Mon prix souhaité',
-                  style: CustomTextStyles.font30MainBlueBold,
+                  style: CustomTextStyles.font28MainBlueBold,
                 ),
                 verticalSpace(10),
                 Text(
                   '${_currentPrice.toStringAsFixed(0)},00€*',
-                  style: CustomTextStyles.font40MainBlueBold,
+                  style: CustomTextStyles.font36MainBlueBold,
                 ),
                 verticalSpace(8),
 
@@ -84,7 +88,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   child: Text(
                     'A tout moment, utilisez ce curseur pour ajuster votre prix net vendeur si nécessaire.\n*prix net vendeur, vous revenant.',
                     textAlign: TextAlign.start,
-                    style: CustomTextStyles.font15MainBlueBold,
+                    style: CustomTextStyles.font14MainBlueBold,
                   ),
                 ),
 
@@ -110,10 +114,10 @@ class _HomeScreenState extends State<HomeScreen> {
                     children: [
                       Text(
                         'Rachat immédiat',
-                        style: CustomTextStyles.font30GreenBold,
+                        style: CustomTextStyles.font28GreenBold,
                       ),
                       verticalSpace(10),
-                      Text('34,500€*', style: CustomTextStyles.font40GreyBold),
+                      Text('34,500€*', style: CustomTextStyles.font36GreyBold),
                       verticalSpace(10),
                       DepotCampTextButton(
                         buttonText: "ACTUALISER",
@@ -134,7 +138,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   child: Text(
                     'Attention, votre paiement sera effectué en instantané dans les 24h sur votre compte bancaire.\n*prix net vendeur, vous revenant.',
                     textAlign: TextAlign.start,
-                    style: CustomTextStyles.font15MainGreenBold,
+                    style: CustomTextStyles.font14MainGreenBold,
                   ),
                 ),
               ],

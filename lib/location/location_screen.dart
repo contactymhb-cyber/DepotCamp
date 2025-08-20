@@ -24,7 +24,11 @@ class LocationScreen extends StatelessWidget {
             // ==== Logo ====
             Padding(
               padding: EdgeInsets.symmetric(horizontal: 24.w),
-              child: Image.asset('assets/icons/logo.png', fit: BoxFit.contain),
+              child: Image.asset(
+                'assets/icons/logo.png',
+                fit: BoxFit.contain,
+                height: 150.h,
+              ),
             ),
 
             verticalSpace(10),
@@ -32,7 +36,7 @@ class LocationScreen extends StatelessWidget {
             // ==== Title ====
             Text(
               'Où est mon véhicule ?',
-              style: CustomTextStyles.font30MainBlueBold,
+              style: CustomTextStyles.font28MainBlueBold,
               textAlign: TextAlign.center,
             ),
 
@@ -45,7 +49,7 @@ class LocationScreen extends StatelessWidget {
                 "Dans cette fonctionnalité, vous serez au courant en temps (quasi) réel de la localisation de votre véhicule. "
                 "Une vidange, un passage au contrôle technique ?\n"
                 "Nous mettons à jour automatiquement la situation géographique de votre véhicule !",
-                style: CustomTextStyles.font16GreyRegular,
+                style: CustomTextStyles.font14GreyRegular,
                 textAlign: TextAlign.start,
               ),
             ),
@@ -104,7 +108,7 @@ class LocationScreen extends StatelessWidget {
                                     Text(
                                       "DÉPÔT.CAMP",
                                       style:
-                                          CustomTextStyles.font15MainBlueBold,
+                                          CustomTextStyles.font14MainBlueBold,
                                       textAlign: TextAlign.center,
                                     ),
                                   ],

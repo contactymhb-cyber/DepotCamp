@@ -29,7 +29,11 @@ class ChatScreen extends StatelessWidget {
               verticalSpace(10),
 
               // ==== Logo ====
-              Image.asset('assets/icons/logo.png', fit: BoxFit.contain),
+              Image.asset(
+                'assets/icons/logo.png',
+                fit: BoxFit.contain,
+                height: 150.h,
+              ),
 
               verticalSpace(10),
 
@@ -96,8 +100,8 @@ class ChatScreen extends StatelessWidget {
         child: Text(
           text,
           style: isMe
-              ? CustomTextStyles.font16GreyMedium.copyWith(color: Colors.white)
-              : CustomTextStyles.font16DarkGreyRegular,
+              ? CustomTextStyles.font14GreyMedium.copyWith(color: Colors.white)
+              : CustomTextStyles.font14DarkGreyRegular,
         ),
       ),
     );
@@ -122,7 +126,7 @@ class ChatScreen extends StatelessWidget {
             child: TextField(
               decoration: InputDecoration(
                 hintText: "Écrire un message...",
-                hintStyle: CustomTextStyles.font16GreyRegular,
+                hintStyle: CustomTextStyles.font14GreyRegular,
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(30.r),
                   borderSide: BorderSide(color: Colors.grey.withOpacity(0.4)),

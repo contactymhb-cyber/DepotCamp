@@ -6,43 +6,38 @@ import 'package:flutter/material.dart';
 
 class CustomTextStyles {
   // Headings
-  static TextStyle font30MainBlueBold = GoogleFonts.poppins(
-    fontSize: 30.sp,
+  static TextStyle font28MainBlueBold = GoogleFonts.poppins(
+    fontSize: 28.sp,
     fontWeight: FontWeightHelper.bold,
     color: ColorsManager.mainBlueColor,
   );
-  static TextStyle font40MainBlueBold = GoogleFonts.poppins(
-    fontSize: 40.sp,
+  static TextStyle font36MainBlueBold = GoogleFonts.poppins(
+    fontSize: 36.sp,
     fontWeight: FontWeightHelper.bold,
     color: ColorsManager.mainBlueColor,
   );
-  static TextStyle font30GreenBold = GoogleFonts.poppins(
-    fontSize: 30.sp,
+  static TextStyle font28GreenBold = GoogleFonts.poppins(
+    fontSize: 28.sp,
     fontWeight: FontWeightHelper.bold,
     color: ColorsManager.mainGreenColor,
   );
-  static TextStyle font40GreyBold = GoogleFonts.poppins(
-    fontSize: 40.sp,
+  static TextStyle font36GreyBold = GoogleFonts.poppins(
+    fontSize: 36.sp,
     fontWeight: FontWeightHelper.bold,
     color: ColorsManager.greyColor,
   );
-  static TextStyle font28DarkGreySemiBold = GoogleFonts.poppins(
-    fontSize: 28.sp,
+  static TextStyle font26DarkGreySemiBold = GoogleFonts.poppins(
+    fontSize: 26.sp,
     fontWeight: FontWeightHelper.semiBold,
     color: ColorsManager.darkGreyColor,
   );
-  static TextStyle font20MainBlueMedium = GoogleFonts.poppins(
-    fontSize: 20.sp,
+  static TextStyle font18MainBlueMedium = GoogleFonts.poppins(
+    fontSize: 18.sp,
     fontWeight: FontWeightHelper.medium,
     color: ColorsManager.mainBlueColor,
   );
 
   // Subtitles
-  static TextStyle font18GreyMedium = GoogleFonts.poppins(
-    fontSize: 18.sp,
-    fontWeight: FontWeightHelper.medium,
-    color: ColorsManager.greyColor.withOpacity(0.6),
-  );
   static TextStyle font16GreyMedium = GoogleFonts.poppins(
     fontSize: 16.sp,
     fontWeight: FontWeightHelper.medium,
@@ -53,27 +48,22 @@ class CustomTextStyles {
     fontWeight: FontWeightHelper.medium,
     color: ColorsManager.greyColor.withOpacity(0.6),
   );
-  static TextStyle font15MainBlueBold = GoogleFonts.poppins(
-    fontSize: 15.sp,
+  static TextStyle font14MainBlueBold = GoogleFonts.poppins(
+    fontSize: 14.sp,
     fontWeight: FontWeightHelper.bold,
     color: ColorsManager.mainBlueColor,
   );
-  static TextStyle font15MainGreenBold = GoogleFonts.poppins(
-    fontSize: 15.sp,
+  static TextStyle font14MainGreenBold = GoogleFonts.poppins(
+    fontSize: 14.sp,
     fontWeight: FontWeightHelper.bold,
     color: ColorsManager.mainGreenColor,
   );
 
   // Body
-  static TextStyle font16DarkGreyRegular = GoogleFonts.poppins(
-    fontSize: 16.sp,
+  static TextStyle font14DarkGreyRegular = GoogleFonts.poppins(
+    fontSize: 14.sp,
     fontWeight: FontWeightHelper.regular,
     color: ColorsManager.darkGreyColor,
-  );
-  static TextStyle font16GreyRegular = GoogleFonts.poppins(
-    fontSize: 16.sp,
-    fontWeight: FontWeightHelper.regular,
-    color: ColorsManager.greyColor,
   );
   static TextStyle font14GreyRegular = GoogleFonts.poppins(
     fontSize: 14.sp,
@@ -99,39 +89,38 @@ class CustomTextStyles {
   );
 
   // Error
-  static TextStyle font14RedRegular = GoogleFonts.poppins(
-    fontSize: 14.sp,
+  static TextStyle font12RedRegular = GoogleFonts.poppins(
+    fontSize: 12.sp,
     fontWeight: FontWeightHelper.regular,
     color: ColorsManager.redColor,
   );
-  static TextStyle font16RedBold = GoogleFonts.poppins(
-    fontSize: 16.sp,
+  static TextStyle font14RedBold = GoogleFonts.poppins(
+    fontSize: 14.sp,
     fontWeight: FontWeightHelper.bold,
     color: ColorsManager.redColor,
   );
 
   // Chat
-  static TextStyle font16ChatGreenRegular = GoogleFonts.poppins(
-    fontSize: 16.sp,
+  static TextStyle font14ChatGreenRegular = GoogleFonts.poppins(
+    fontSize: 14.sp,
     fontWeight: FontWeightHelper.regular,
     color: ColorsManager.chatGreenColor,
   );
 
   // Misc
-  static TextStyle font20WhiteMedium = GoogleFonts.poppins(
-    fontSize: 20.sp,
+  static TextStyle font18WhiteMedium = GoogleFonts.poppins(
+    fontSize: 18.sp,
     fontWeight: FontWeightHelper.medium,
     color: Colors.white,
   );
-  static TextStyle font18WhiteRegular = GoogleFonts.poppins(
-    fontSize: 18.sp,
+  static TextStyle font16WhiteRegular = GoogleFonts.poppins(
+    fontSize: 16.sp,
     fontWeight: FontWeightHelper.regular,
     color: Colors.white,
   );
-  static TextStyle font24WhiteBold = GoogleFonts.poppins(
-    fontSize: 24.sp,
+  static TextStyle font22WhiteBold = GoogleFonts.poppins(
+    fontSize: 22.sp,
     fontWeight: FontWeightHelper.bold,
     color: Colors.white,
   );
-
 }

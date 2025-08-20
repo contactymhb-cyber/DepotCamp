@@ -10,8 +10,7 @@ class ModeScreen extends StatefulWidget {
   const ModeScreen({super.key});
 
   @override
-  State<ModeScreen> createState() =>
-      _ModeScreenState();
+  State<ModeScreen> createState() => _ModeScreenState();
 }
 
 class _ModeScreenState extends State<ModeScreen> {
@@ -31,20 +30,24 @@ class _ModeScreenState extends State<ModeScreen> {
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 // ==== Logo ====
-                Image.asset('assets/icons/logo.png', fit: BoxFit.contain),
+                Image.asset(
+                  'assets/icons/logo.png',
+                  fit: BoxFit.contain,
+                  height: 150.h,
+                ),
 
                 verticalSpace(20),
 
                 // ==== Title ====
                 Text(
                   'Gestionnaire de cellule',
-                  style: CustomTextStyles.font30MainBlueBold,
+                  style: CustomTextStyles.font28MainBlueBold,
                   textAlign: TextAlign.center,
                 ),
                 verticalSpace(6),
                 Text(
                   'Alertez nos techniciens et gérez votre cellule comme si vous y étiez !',
-                  style: CustomTextStyles.font15MainBlueBold.copyWith(
+                  style: CustomTextStyles.font14MainBlueBold.copyWith(
                     fontSize: 18.sp,
                     color: ColorsManager.lightBlueColor,
                   ),
@@ -58,7 +61,7 @@ class _ModeScreenState extends State<ModeScreen> {
                   icon: 'assets/icons/snowflake.png',
                   title: 'Mode hivernage*',
                   description:
-                  'Ce mode vous permet de solliciter nos techniciens à mettre votre véhicule en hivernage.',
+                      'Ce mode vous permet de solliciter nos techniciens à mettre votre véhicule en hivernage.',
                   value: _modeHivernage,
                   onChanged: (val) {
                     setState(() {
@@ -74,7 +77,7 @@ class _ModeScreenState extends State<ModeScreen> {
                   icon: 'assets/icons/charge.png',
                   title: 'Charge complète*',
                   description:
-                  'Ce mode vous permet de solliciter nos techniciens à mettre vos batteries cellule en charge.',
+                      'Ce mode vous permet de solliciter nos techniciens à mettre vos batteries cellule en charge.',
                   value: _chargeComplete,
                   onChanged: (val) {
                     setState(() {
@@ -90,7 +93,7 @@ class _ModeScreenState extends State<ModeScreen> {
                   icon: 'assets/icons/drops.png',
                   title: 'Test étanchéité*',
                   description:
-                  'Des forts orages ? Un doute ? Demandez à nos techniciens de se rendre dans votre camping-car afin d’effectuer un rapide contrôle.',
+                      'Des forts orages ? Un doute ? Demandez à nos techniciens de se rendre dans votre camping-car afin d’effectuer un rapide contrôle.',
                   value: _testEtancheite,
                   onChanged: (val) {
                     setState(() {
@@ -104,7 +107,7 @@ class _ModeScreenState extends State<ModeScreen> {
                 // ==== Footer note ====
                 Text(
                   '*Une fois cochée, la demande est aussitôt à nos techniciens qui s’occuperont de votre demande dans les plus brefs délais. Nous vous garantissons la bonne exécution de votre demande sous un délai maximum de 5 jours ouvrés.',
-                  style: CustomTextStyles.font16GreyRegular,
+                  style: CustomTextStyles.font14GreyRegular,
                   textAlign: TextAlign.start,
                 ),
 
@@ -157,7 +160,7 @@ class _ModeScreenState extends State<ModeScreen> {
                     Expanded(
                       child: Text(
                         title,
-                        style: CustomTextStyles.font18GreyMedium.copyWith(
+                        style: CustomTextStyles.font14GreyMedium.copyWith(
                           fontWeight: FontWeight.bold,
                           color: ColorsManager.darkGreyColor,
                         ),
@@ -177,8 +180,8 @@ class _ModeScreenState extends State<ModeScreen> {
                         Colors.transparent,
                       ),
                       thumbIcon: WidgetStateProperty.resolveWith<Icon?>((
-                          states,
-                          ) {
+                        states,
+                      ) {
                         if (states.contains(WidgetState.selected)) {
                           return const Icon(
                             Icons.check,
@@ -193,7 +196,7 @@ class _ModeScreenState extends State<ModeScreen> {
                     ),
                   ],
                 ),
-                Text(description, style: CustomTextStyles.font16GreyRegular),
+                Text(description, style: CustomTextStyles.font14GreyRegular),
               ],
             ),
           ),
