@@ -13,10 +13,10 @@ import 'package:auto_route/auto_route.dart' as _i9;
 import 'package:depotcamp/app/ui/screens/app_host_screen.dart' as _i1;
 import 'package:depotcamp/chat/ui/screens/chat_screen.dart' as _i2;
 import 'package:depotcamp/home/home_screen.dart' as _i3;
-import 'package:depotcamp/referral/referral_screen.dart' as _i4;
+import 'package:depotcamp/location/location_screen.dart' as _i4;
 import 'package:depotcamp/login/ui/screens/login_screen.dart' as _i5;
 import 'package:depotcamp/mode/mode_screen.dart' as _i6;
-import 'package:depotcamp/location/location_screen.dart' as _i7;
+import 'package:depotcamp/referral/referral_screen.dart' as _i7;
 import 'package:depotcamp/splash/ui/screens/splash_screen.dart' as _i8;
 
 /// generated route for
@@ -68,7 +68,7 @@ class HomeRoute extends _i9.PageRouteInfo<void> {
 }
 
 /// generated route for
-/// [_i4.ReferralScreen]
+/// [_i4.LocationScreen]
 class LocationRoute extends _i9.PageRouteInfo<void> {
   const LocationRoute({List<_i9.PageRouteInfo>? children})
     : super(LocationRoute.name, initialChildren: children);
@@ -78,7 +78,7 @@ class LocationRoute extends _i9.PageRouteInfo<void> {
   static _i9.PageInfo page = _i9.PageInfo(
     name,
     builder: (data) {
-      return const _i4.ReferralScreen();
+      return const _i4.LocationScreen();
     },
   );
 }
@@ -116,7 +116,7 @@ class ModeRoute extends _i9.PageRouteInfo<void> {
 }
 
 /// generated route for
-/// [_i7.LocationScreen]
+/// [_i7.ReferralScreen]
 class ReferralRoute extends _i9.PageRouteInfo<void> {
   const ReferralRoute({List<_i9.PageRouteInfo>? children})
     : super(ReferralRoute.name, initialChildren: children);
@@ -126,7 +126,7 @@ class ReferralRoute extends _i9.PageRouteInfo<void> {
   static _i9.PageInfo page = _i9.PageInfo(
     name,
     builder: (data) {
-      return const _i7.LocationScreen();
+      return const _i7.ReferralScreen();
     },
   );
 }

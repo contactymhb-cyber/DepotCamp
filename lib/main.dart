@@ -1,5 +1,8 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:depotcamp/app/ui/screens/app_widget.dart';
-import 'package:firebase_analytics/firebase_analytics.dart';
+import 'package:depotcamp/login/ui/state/cubit/auth_cubit.dart';
+import 'package:depotcamp/repository/repository.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/material.dart';
@@ -18,6 +21,10 @@ Future<void> main() async {
   //   app: firebaseApp,
   // );
   final FirebaseCrashlytics crashlytics = FirebaseCrashlytics.instance;
+  final FirebaseAuth firebaseAuth = FirebaseAuth.instanceFor(app: firebaseApp);
+  final FirebaseFirestore firestore = FirebaseFirestore.instanceFor(
+    app: firebaseApp,
+  );
   await firebaseApp.setAutomaticDataCollectionEnabled(true);
   // await analytics.setAnalyticsCollectionEnabled(true);
   await crashlytics.setCrashlyticsCollectionEnabled(true);
@@ -26,9 +33,23 @@ Future<void> main() async {
       providers: [
         RepositoryProvider<FirebaseApp>(create: (_) => firebaseApp),
         RepositoryProvider<FirebaseCrashlytics>(create: (_) => crashlytics),
+        RepositoryProvider<FirebaseAuth>(create: (context) => firebaseAuth),
+        RepositoryProvider<FirebaseFirestore>(create: (context) => firestore),
         // RepositoryProvider<FirebaseAnalytics>(create: (_) => analytics),
       ],
-      child: const MyApp(),
+      child: MultiBlocProvider(
+        providers: [
+          BlocProvider(
+            create: (context) => AuthCubit(
+              Repository(
+                context.read<FirebaseAuth>(),
+                context.read<FirebaseFirestore>(),
+              ),
+            ),
+          ),
+        ],
+        child: const MyApp(),
+      ),
     ),
   );
 }

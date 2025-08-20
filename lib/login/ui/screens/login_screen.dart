@@ -1,13 +1,15 @@
 import 'package:auto_route/auto_route.dart';
+import 'package:depotcamp/app/ui/router/app_router.gr.dart';
 import 'package:depotcamp/app/ui/widgets/depot_camp_text_button.dart';
 import 'package:depotcamp/app/ui/widgets/depot_camp_text_form_field.dart';
+import 'package:depotcamp/core/ui/helpers/snackbar.dart';
+import 'package:depotcamp/login/ui/state/cubit/auth_cubit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:depotcamp/app/ui/theme/colors_manager.dart';
 import 'package:depotcamp/app/ui/theme/custom_text_styles.dart';
 import 'package:depotcamp/core/ui/helpers/spacing.dart';
-
-import '../../../app/ui/router/app_router.gr.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 @RoutePage()
 class LoginScreen extends StatelessWidget {
@@ -17,136 +19,128 @@ class LoginScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final emailController = TextEditingController();
     final passwordController = TextEditingController();
+    final formKey = GlobalKey<FormState>();
 
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
-        child: SingleChildScrollView(
-          padding: EdgeInsets.symmetric(horizontal: 24.w),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              verticalSpace(30),
+        child: BlocConsumer<AuthCubit, AuthState>(
+          listener: (context, state) {
+            state.maybeWhen(
+              authenticated: () {
+                context.replaceRoute(const AppHostRoute());
+              },
+              error: (message) {
+                showErrorSnackbar(context, message);
+              },
+              orElse: () {},
+            );
+          },
+          builder: (context, state) {
+            final isLoading = state.maybeWhen(
+              loading: () => true,
+              orElse: () => false,
+            );
 
-              // ==== Logo ====
-              Image.asset(
-                'assets/icons/logo.png',
-                fit: BoxFit.contain,
-                height: 150.h,
-              ),
+            return SingleChildScrollView(
+              padding: EdgeInsets.symmetric(horizontal: 24.w),
+              child: Form(
+                key: formKey,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    verticalSpace(30),
 
-              verticalSpace(60),
-
-              // ==== Title ====
-              Text(
-                "Connexion",
-                style: CustomTextStyles.font36MainBlueBold,
-                textAlign: TextAlign.start,
-              ),
-
-              verticalSpace(10),
-
-              // ==== Subtitle ====
-              Text(
-                "Veuillez entrer vos informations pour continuer",
-                style: CustomTextStyles.font14GreyMedium,
-                textAlign: TextAlign.start,
-              ),
-
-              verticalSpace(30),
-
-              // ==== Email Field ====
-              DepotCampTextFormField(
-                controller: emailController,
-                hintText: "Adresse e-mail",
-                validator: (value) {
-                  if (value == null || value.isEmpty) {
-                    return "Veuillez entrer votre e-mail";
-                  }
-                  // simple email pattern check
-                  if (!RegExp(r'^[^@]+@[^@]+\.[^@]+').hasMatch(value)) {
-                    return "Veuillez entrer un e-mail valide";
-                  }
-                  return null;
-                },
-              ),
-
-              verticalSpace(16),
-
-              DepotCampTextFormField(
-                controller: passwordController,
-                hintText: "Mot de passe",
-                isObscureText: true,
-                suffixIcon: Icon(
-                  Icons.lock,
-                  color: ColorsManager.mainBlueColor,
-                ),
-                validator: (value) {
-                  if (value == null || value.isEmpty) {
-                    return "Veuillez entrer votre mot de passe";
-                  }
-                  if (value.length < 6) {
-                    return "Le mot de passe doit contenir au moins 6 caractères";
-                  }
-                  return null;
-                },
-              ),
-
-              verticalSpace(10),
-
-              // ==== Forgot Password ====
-              Align(
-                alignment: Alignment.centerRight,
-                child: TextButton(
-                  onPressed: () {},
-                  child: Text(
-                    "Mot de passe oublié ?",
-                    style: CustomTextStyles.font14GreyMedium.copyWith(
-                      color: ColorsManager.mainBlueColor,
+                    // ==== Logo ====
+                    Image.asset(
+                      'assets/icons/logo.png',
+                      fit: BoxFit.contain,
+                      height: 150.h,
                     ),
-                  ),
-                ),
-              ),
 
-              verticalSpace(20),
+                    verticalSpace(60),
 
-              // ==== Login Button ====
-              // Inside your LoginScreen build method, replace the old button with this:
-              DepotCampTextButton(
-                buttonText: "Se connecter",
-                backgroundColor: ColorsManager.mainBlueColor,
+                    // ==== Title ====
+                    Text(
+                      "Connexion",
+                      style: CustomTextStyles.font36MainBlueBold,
+                      textAlign: TextAlign.start,
+                    ),
 
-                onPressed: () => context.pushRoute(AppHostRoute()),
-                textStyle: CustomTextStyles.font18WhiteMedium,
-              ),
+                    verticalSpace(10),
 
-              verticalSpace(20),
+                    // ==== Subtitle ====
+                    Text(
+                      "Veuillez entrer vos informations pour continuer",
+                      style: CustomTextStyles.font14GreyMedium,
+                      textAlign: TextAlign.start,
+                    ),
 
-              // ==== Register Link ====
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(
-                    "Pas encore de compte ?",
-                    style: CustomTextStyles.font14GreyMedium,
-                  ),
-                  horizontalSpace(5),
-                  GestureDetector(
-                    onTap: () {},
-                    child: Text(
-                      "S'inscrire",
-                      style: CustomTextStyles.font14GreyMedium.copyWith(
+                    verticalSpace(30),
+
+                    // ==== Email Field ====
+                    DepotCampTextFormField(
+                      controller: emailController,
+                      hintText: "Adresse e-mail",
+                      validator: (value) {
+                        if (value == null || value.isEmpty) {
+                          return "Veuillez entrer votre e-mail";
+                        }
+                        if (!RegExp(r'^[^@]+@[^@]+\.[^@]+').hasMatch(value)) {
+                          return "Veuillez entrer un e-mail valide";
+                        }
+                        return null;
+                      },
+                    ),
+
+                    verticalSpace(16),
+
+                    DepotCampTextFormField(
+                      controller: passwordController,
+                      hintText: "Mot de passe",
+                      isObscureText: true,
+                      suffixIcon: Icon(
+                        Icons.lock,
                         color: ColorsManager.mainBlueColor,
-                        fontWeight: FontWeight.bold,
                       ),
+                      validator: (value) {
+                        if (value == null || value.isEmpty) {
+                          return "Veuillez entrer votre mot de passe";
+                        }
+                        if (value.length < 6) {
+                          return "Le mot de passe doit contenir au moins 6 caractères";
+                        }
+                        return null;
+                      },
                     ),
-                  ),
-                ],
-              ),
 
-              verticalSpace(30),
-            ],
-          ),
+                    verticalSpace(20),
+
+                    // ==== Login Button ====
+                    DepotCampTextButton(
+                      buttonText: isLoading ? "Connexion..." : "Se connecter",
+                      backgroundColor: isLoading
+                          ? ColorsManager.greyColor.withOpacity(.5)
+                          : ColorsManager.mainBlueColor,
+                      onPressed: isLoading
+                          ? () {}
+                          : () {
+                              if (formKey.currentState!.validate()) {
+                                context.read<AuthCubit>().login(
+                                  email: emailController.text.trim(),
+                                  password: passwordController.text.trim(),
+                                );
+                              }
+                            },
+                      textStyle: CustomTextStyles.font18WhiteMedium,
+                    ),
+
+                    verticalSpace(30),
+                  ],
+                ),
+              ),
+            );
+          },
         ),
       ),
     );

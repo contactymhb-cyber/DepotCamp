@@ -6,13 +6,13 @@ import 'package:firebase_auth/firebase_auth.dart';
 
 class Repository {
   final Dio _dio;
-  final FirebaseAuth _auth = FirebaseAuth.instance;
-  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+  final FirebaseAuth _auth;
+  final FirebaseFirestore _firestore;
 
-  Repository({required String baseUrl})
+  Repository(this._auth, this._firestore)
     : _dio = Dio(
         BaseOptions(
-          baseUrl: baseUrl,
+          baseUrl: 'https://us-central1-depot-camp---dev.cloudfunctions.net',
           connectTimeout: const Duration(seconds: 10),
           receiveTimeout: const Duration(seconds: 10),
           headers: {'Content-Type': 'application/json'},
@@ -24,10 +24,7 @@ class Repository {
   /// -----------------------
 
   /// Login with Email & Password
-  Future<User> login({
-    required String email,
-    required String password,
-  }) async {
+  Future<User?> login({required String email, required String password}) async {
     try {
       final credential = await _auth.signInWithEmailAndPassword(
         email: email,
@@ -35,7 +32,35 @@ class Repository {
       );
       return credential.user!;
     } on FirebaseAuthException catch (e) {
-      throw ApiException(e.message ?? "Login failed");
+      switch (e.code) {
+        case 'invalid-email':
+          throw ApiException("Adresse email invalide.");
+        case 'user-disabled':
+          throw ApiException("Ce compte a été désactivé.");
+        case 'user-not-found':
+          throw ApiException("Aucun utilisateur trouvé avec cet email.");
+        case 'wrong-password':
+          throw ApiException("Mot de passe incorrect.");
+        case 'too-many-requests':
+          throw ApiException(
+            "Trop de tentatives, veuillez réessayer plus tard.",
+          );
+        case 'user-token-expired':
+          throw ApiException(
+            "Votre session a expiré, veuillez vous reconnecter.",
+          );
+        case 'network-request-failed':
+          throw ApiException(
+            "Problème de connexion réseau. Vérifiez votre internet.",
+          );
+        case 'invalid-credential': // Emulator or real API
+        case 'INVALID_LOGIN_CREDENTIALS':
+          throw ApiException("Identifiants de connexion invalides.");
+        case 'operation-not-allowed':
+          throw ApiException("Connexion par email/mot de passe désactivée.");
+        default:
+          throw ApiException("Erreur inconnue : ${e.message}");
+      }
     }
   }
 
@@ -50,11 +75,9 @@ class Repository {
   }
 
   Stream<Client?> streamClient(String uid) {
-    return _firestore
-        .collection('clients')
-        .doc(uid)
-        .snapshots()
-        .map((snapshot) {
+    return _firestore.collection('clients').doc(uid).snapshots().map((
+      snapshot,
+    ) {
       if (snapshot.exists) {
         return Client.fromFirestore(snapshot);
       } else {
