@@ -30,25 +30,57 @@ class _HomeScreenState extends State<HomeScreen> {
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
-        child: BlocBuilder<HomeCubit, HomeState>(
-          builder: (context, state) {
-            return state.when(
-              initial: () =>
-                  _buildContent(offerPrice: 34500, sellPrice: _currentPrice),
-              loading: () =>
-                  _buildContent(offerPrice: 34500, sellPrice: _currentPrice),
-              error: (msg) => Center(child: Text(msg)),
-              loaded: (offerPrice, sellPrice) {
-                // 🔑 keep local slider in sync with Firestore value
-                _currentPrice = sellPrice ?? _currentPrice;
-
-                return _buildContent(
-                  offerPrice: offerPrice ?? 34500,
-                  sellPrice: _currentPrice,
+        child: BlocListener<HomeCubit, HomeState>(
+          listener: (context, state) {
+            state.whenOrNull(
+              priceUpdated: (newPrice) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(
+                      "Prix mis à jour : ${newPrice.toStringAsFixed(0)}€",
+                    ),
+                  ),
                 );
+              },
+              sellAccepted: () {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text("Rachat immédiat accepté !")),
+                );
+              },
+              error: (msg) {
+                ScaffoldMessenger.of(
+                  context,
+                ).showSnackBar(SnackBar(content: Text(msg)));
               },
             );
           },
+          child: BlocBuilder<HomeCubit, HomeState>(
+            buildWhen: (previous, current) {
+              // Do not rebuild for transient states that are handled by the listener.
+              return current.maybeWhen(
+                priceUpdated: (_) => false,
+                sellAccepted: () => false,
+                orElse: () => true,
+              );
+            },
+            builder: (context, state) {
+              return state.maybeWhen(
+                initial: () =>
+                    _buildContent(offerPrice: 34500, sellPrice: _currentPrice),
+                loading: () =>
+                    _buildContent(offerPrice: 34500, sellPrice: _currentPrice),
+                error: (msg) => Center(child: Text(msg)),
+                loaded: (offerPrice, sellPrice) {
+                  _currentPrice = sellPrice ?? _currentPrice;
+                  return _buildContent(
+                    offerPrice: offerPrice ?? 34500,
+                    sellPrice: _currentPrice,
+                  );
+                },
+                orElse: () => Container(),
+              );
+            },
+          ),
         ),
       ),
     );
@@ -97,8 +129,8 @@ class _HomeScreenState extends State<HomeScreen> {
                 child: Slider(
                   value: _currentPrice,
                   min: 20000,
-                  max: 50000,
-                  divisions: 300,
+                  max: sellPrice, // current Firestore value, cannot increase
+                  divisions: (sellPrice - 20000).toInt(), // optional for steps
                   onChanged: (value) {
                     setState(() {
                       _currentPrice = value;
@@ -115,7 +147,10 @@ class _HomeScreenState extends State<HomeScreen> {
                 Dialogs.showPriceConfirmationDialog(
                   context,
                   _currentPrice,
-                  onConfirm: () {},
+                  onConfirm: () {
+                    Navigator.of(context).pop();
+                    context.read<HomeCubit>().updateSellPrice(_currentPrice);
+                  },
                 );
               },
               borderRadius: 50.r,
@@ -171,7 +206,10 @@ class _HomeScreenState extends State<HomeScreen> {
                       Dialogs.showSellConfirmationDialog(
                         context,
                         offerPrice,
-                        onConfirm: () {},
+                        onConfirm: () {
+                          Navigator.of(context).pop();
+                          context.read<HomeCubit>().acceptImmediateSell();
+                        },
                       );
                     },
                     borderRadius: 50.r,

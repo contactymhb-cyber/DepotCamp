@@ -1,32 +1,29 @@
+import 'dart:developer' as developer;
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:depotcamp/app/ui/environment.dart';
 import 'package:depotcamp/repository/api_exception.dart';
 import 'package:depotcamp/repository/client.dart';
 import 'package:dio/dio.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 class Repository {
-  final Dio _dio;
-  final FirebaseAuth _auth;
-  final FirebaseFirestore _firestore;
+  final Dio dio;
+  final FirebaseAuth auth;
+  final FirebaseFirestore firestore;
 
-  Repository(this._auth, this._firestore)
-    : _dio = Dio(
-        BaseOptions(
-          baseUrl: 'https://us-central1-depot-camp---dev.cloudfunctions.net',
-          connectTimeout: const Duration(seconds: 10),
-          receiveTimeout: const Duration(seconds: 10),
-          headers: {'Content-Type': 'application/json'},
-        ),
-      );
+  Repository({
+    required this.auth,
+    required this.firestore,
+    required this.dio,
+  });
 
   /// -----------------------
   /// 🔐 AUTHENTICATION
   /// -----------------------
 
-  /// Login with Email & Password
   Future<User?> login({required String email, required String password}) async {
     try {
-      final credential = await _auth.signInWithEmailAndPassword(
+      final credential = await auth.signInWithEmailAndPassword(
         email: email,
         password: password,
       );
@@ -53,7 +50,7 @@ class Repository {
           throw ApiException(
             "Problème de connexion réseau. Vérifiez votre internet.",
           );
-        case 'invalid-credential': // Emulator or real API
+        case 'invalid-credential':
         case 'INVALID_LOGIN_CREDENTIALS':
           throw ApiException("Identifiants de connexion invalides.");
         case 'operation-not-allowed':
@@ -64,25 +61,15 @@ class Repository {
     }
   }
 
-  /// Logout
-  Future<void> logout() async {
-    await _auth.signOut();
-  }
-
-  /// Get Current User
-  User? getCurrentUser() {
-    return _auth.currentUser;
-  }
+  Future<void> logout() async => auth.signOut();
+  User? getCurrentUser() => auth.currentUser;
 
   Stream<Client?> watchClient(String uid) {
-    return _firestore.collection('clients').doc(uid).snapshots().map((
+    return firestore.collection('clients').doc(uid).snapshots().map((
       snapshot,
     ) {
-      if (snapshot.exists) {
-        return Client.fromFirestore(snapshot);
-      } else {
-        return null;
-      }
+      if (snapshot.exists) return Client.fromFirestore(snapshot);
+      return null;
     });
   }
 
@@ -96,12 +83,13 @@ class Repository {
     required String token,
   }) async {
     try {
-      final response = await _dio.post(
-        '/saveFCMToken',
+      final response = await dio.post(
+        Environment.flavor.saveFCMToken,
         data: {'uid': uid, 'email': email, 'token': token},
       );
       return response.data;
     } on DioException catch (e) {
+      developer.log(e.toString());
       throw ApiException(
         e.response?.data['error'] ?? 'Failed to save FCM token',
         statusCode: e.response?.statusCode,
@@ -114,12 +102,13 @@ class Repository {
     required String mode,
   }) async {
     try {
-      final response = await _dio.post(
-        '/setMode',
+      final response = await dio.post(
+        Environment.flavor.setMode,
         data: {'uid': uid, 'mode': mode},
       );
       return response.data;
     } on DioException catch (e) {
+      developer.log(e.toString());
       throw ApiException(
         e.response?.data['error'] ?? 'Failed to set mode',
         statusCode: e.response?.statusCode,
@@ -132,12 +121,13 @@ class Repository {
     required List<String> referrals,
   }) async {
     try {
-      final response = await _dio.post(
-        '/updateReferrals',
+      final response = await dio.post(
+        Environment.flavor.updateReferrals,
         data: {'uid': uid, 'referrals': referrals},
       );
       return response.data;
     } on DioException catch (e) {
+      developer.log(e.toString());
       throw ApiException(
         e.response?.data['error'] ?? 'Failed to update referrals',
         statusCode: e.response?.statusCode,
@@ -150,12 +140,13 @@ class Repository {
     required double newPrice,
   }) async {
     try {
-      final response = await _dio.post(
-        '/updateSellPrice',
+      final response = await dio.post(
+        Environment.flavor.updateSellPrice,
         data: {'uid': uid, 'newPrice': newPrice},
       );
       return response.data;
     } on DioException catch (e) {
+      developer.log(e.toString());
       throw ApiException(
         e.response?.data['error'] ?? 'Failed to update sell price',
         statusCode: e.response?.statusCode,
@@ -167,12 +158,13 @@ class Repository {
     required String uid,
   }) async {
     try {
-      final response = await _dio.post(
-        '/acceptImmediateSell',
+      final response = await dio.post(
+        Environment.flavor.acceptImmediateSell,
         data: {'uid': uid},
       );
       return response.data;
     } on DioException catch (e) {
+      developer.log(e.toString());
       throw ApiException(
         e.response?.data['error'] ?? 'Failed to accept immediate sell',
         statusCode: e.response?.statusCode,
