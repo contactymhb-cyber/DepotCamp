@@ -74,7 +74,7 @@ class Repository {
     return _auth.currentUser;
   }
 
-  Stream<Client?> streamClient(String uid) {
+  Stream<Client?> watchClient(String uid) {
     return _firestore.collection('clients').doc(uid).snapshots().map((
       snapshot,
     ) {

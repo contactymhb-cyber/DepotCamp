@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:depotcamp/app/ui/screens/app_widget.dart';
+import 'package:depotcamp/home/ui/state/cubit/home_cubit.dart';
 import 'package:depotcamp/login/ui/state/cubit/auth_cubit.dart';
 import 'package:depotcamp/repository/repository.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -41,6 +42,14 @@ Future<void> main() async {
         providers: [
           BlocProvider(
             create: (context) => AuthCubit(
+              Repository(
+                context.read<FirebaseAuth>(),
+                context.read<FirebaseFirestore>(),
+              ),
+            ),
+          ),
+          BlocProvider(
+            create: (context) => HomeCubit(
               Repository(
                 context.read<FirebaseAuth>(),
                 context.read<FirebaseFirestore>(),
