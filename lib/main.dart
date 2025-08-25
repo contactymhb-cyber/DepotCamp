@@ -9,9 +9,10 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:pretty_dio_logger/pretty_dio_logger.dart';
 
+import 'app/repository/authorization_interceptor.dart';
+import 'app/repository/response_interceptor.dart';
 import 'app/ui/environment.dart';
 
 Future<void> main() async {
@@ -20,28 +21,12 @@ Future<void> main() async {
     options: Environment.flavor.firebaseOptions,
     name: Environment.flavor.firebaseOptions.projectId,
   );
-  // final FirebaseAnalytics analytics = FirebaseAnalytics.instanceFor(
-  //   app: firebaseApp,
-  // );
   final FirebaseCrashlytics crashlytics = FirebaseCrashlytics.instance;
   final FirebaseAuth firebaseAuth = FirebaseAuth.instanceFor(app: firebaseApp);
   final FirebaseFirestore firestore = FirebaseFirestore.instanceFor(
     app: firebaseApp,
   );
-  final Dio dio = Dio()
-    ..interceptors.add(
-      PrettyDioLogger(
-        enabled: true,
-        responseHeader: true,
-        error: true,
-        request: true,
-        requestBody: true,
-        requestHeader: true,
-        responseBody: true,
-      ),
-    );
   await firebaseApp.setAutomaticDataCollectionEnabled(true);
-  // await analytics.setAnalyticsCollectionEnabled(true);
   await crashlytics.setCrashlyticsCollectionEnabled(true);
   runApp(
     MultiRepositoryProvider(
@@ -50,7 +35,27 @@ Future<void> main() async {
         RepositoryProvider<FirebaseCrashlytics>(create: (_) => crashlytics),
         RepositoryProvider<FirebaseAuth>(create: (context) => firebaseAuth),
         RepositoryProvider<FirebaseFirestore>(create: (context) => firestore),
-        // RepositoryProvider<FirebaseAnalytics>(create: (_) => analytics),
+        RepositoryProvider<Dio>(
+          create: (context) => Dio()
+            ..interceptors.addAll([
+              PrettyDioLogger(
+                enabled: true,
+                responseHeader: true,
+                error: true,
+                request: true,
+                requestBody: true,
+                requestHeader: true,
+                responseBody: true,
+              ),
+              // AuthorizationInterceptor(),
+
+              // Response interceptor (handles auth errors)
+              // ResponseInterceptor(
+              //   onTokenExpired: () async => firebaseAuth.signOut(),
+              //   onUnauthorized: () async => firebaseAuth.signOut(),
+              // ),
+            ]),
+        ),
       ],
       child: MultiBlocProvider(
         providers: [
@@ -59,7 +64,7 @@ Future<void> main() async {
               Repository(
                 auth: context.read<FirebaseAuth>(),
                 firestore: context.read<FirebaseFirestore>(),
-                dio: dio,
+                dio: context.read(),
               ),
             ),
           ),
@@ -68,27 +73,13 @@ Future<void> main() async {
               Repository(
                 auth: context.read<FirebaseAuth>(),
                 firestore: context.read<FirebaseFirestore>(),
-                dio: dio,
+                dio: context.read(),
               ),
             ),
           ),
         ],
-        child: const MyApp(),
+        child: const AppWidget(),
       ),
     ),
   );
-}
-
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return ScreenUtilInit(
-      designSize: const Size(430, 932),
-      minTextAdapt: true,
-      splitScreenMode: true,
-      child: AppWidget(),
-    );
-  }
 }
