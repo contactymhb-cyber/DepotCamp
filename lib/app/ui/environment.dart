@@ -1,5 +1,4 @@
 import "dart:io";
-
 import "package:firebase_core/firebase_core.dart";
 
 class Environment {
@@ -14,12 +13,8 @@ enum Flavor { dev, prod }
 
 extension FlavorExtensions on Flavor {
   String get readableName {
-    if (this == Flavor.dev) {
-      return "dev";
-    }
-    if (this == Flavor.prod) {
-      return "prod";
-    }
+    if (this == Flavor.dev) return "dev";
+    if (this == Flavor.prod) return "prod";
     throw FormatException("invalid flavor string: $this");
   }
 
@@ -55,16 +50,28 @@ extension FlavorExtensions on Flavor {
         }
     }
   }
+
+  // ===== Add API endpoints here =====
+  String get _baseUrl {
+    switch (this) {
+      case Flavor.dev:
+        return 'https://us-central1-depot-camp---dev.cloudfunctions.net';
+      case Flavor.prod:
+        throw Exception('Environment not supported');
+    }
+  }
+
+  String get saveFCMToken => '$_baseUrl/saveFCMToken';
+  String get setMode => '$_baseUrl/setMode';
+  String get updateReferrals => '$_baseUrl/updateReferrals';
+  String get updateSellPrice => '$_baseUrl/updateSellPrice';
+  String get acceptImmediateSell => '$_baseUrl/acceptImmediateSell';
 }
 
 extension _StringExtensions on String {
   Flavor get toFlavor {
-    if (this == "dev") {
-      return Flavor.dev;
-    }
-    if (this == "prod") {
-      return Flavor.prod;
-    }
+    if (this == "dev") return Flavor.dev;
+    if (this == "prod") return Flavor.prod;
     throw FormatException("invalid flavor string: $this");
   }
 }

@@ -16,7 +16,7 @@ class DepotCampTextFormField extends StatelessWidget {
     this.suffixIcon,
     this.backgroundColor,
     this.controller,
-    required this.validator,
+    required this.validator, this.prefixIcon,
   });
   final EdgeInsetsGeometry? contentPadding;
   final InputBorder? focusedBorder;
@@ -29,15 +29,17 @@ class DepotCampTextFormField extends StatelessWidget {
   final Color? backgroundColor;
   final TextEditingController? controller;
   final Function(String?) validator;
+  final Icon? prefixIcon;
   @override
   Widget build(BuildContext context) {
     return TextFormField(
       controller: controller,
       decoration: InputDecoration(
+        prefixIcon: prefixIcon,
         isDense: true,
         contentPadding:
             contentPadding ??
-            EdgeInsets.symmetric(horizontal: 20.w, vertical: 16.h),
+            EdgeInsets.symmetric(horizontal: 20.w, vertical: 18.h),
         focusedBorder:
             focusedBorder ??
             OutlineInputBorder(
@@ -60,9 +62,7 @@ class DepotCampTextFormField extends StatelessWidget {
           borderSide: BorderSide(color: Colors.red, width: 2.5.w),
           borderRadius: BorderRadius.circular(20.r),
         ),
-        errorStyle: CustomTextStyles.font14GreyMedium.copyWith(
-          color: ColorsManager.redColor,
-        ),
+        errorStyle: CustomTextStyles.font12RedRegular,
         focusedErrorBorder: OutlineInputBorder(
           borderSide: BorderSide(color: Colors.red, width: 2.5.w),
           borderRadius: BorderRadius.circular(20.r),

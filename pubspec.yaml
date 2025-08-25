@@ -1,6 +1,6 @@
 name: depotcamp
 description: "A new Flutter project."
-publish_to: 'none'
+publish_to: "none"
 
 version: 1.0.0+1
 
@@ -8,32 +8,34 @@ environment:
   sdk: ^3.8.1
 
 dependencies:
+  auto_route: ^10.1.0+1
+  cloud_firestore: ^6.0.0
   cupertino_icons: ^1.0.8
+  dio: ^5.9.0
+  firebase_analytics: ^12.0.0
+  firebase_app_check: ^0.4.0
+  firebase_auth: ^6.0.1
+  firebase_core: ^4.0.0
+  firebase_crashlytics: ^5.0.0
   flutter:
     sdk: flutter
+  flutter_bloc: ^9.1.1
   flutter_map: ^8.2.1
   flutter_screenutil: ^5.9.3
+  freezed_annotation: ^3.1.0
   google_fonts: ^6.3.0
   latlong2: ^0.9.1
-  auto_route: ^10.1.0+1
-  flutter_bloc: ^9.1.1
-  freezed_annotation: ^3.1.0
-  firebase_core: ^4.0.0
-  firebase_auth: ^6.0.1
-  firebase_crashlytics: ^5.0.0
-  firebase_app_check: ^0.4.0
-  firebase_analytics: ^12.0.0
+  pretty_dio_logger: ^1.4.0
 
 dev_dependencies:
+  auto_route_generator: ^10.2.3
+  build_runner: ^2.4.14
   flutter_lints: ^5.0.0
   flutter_test:
     sdk: flutter
-  auto_route_generator: ^10.2.3
-  build_runner: ^2.4.14
   freezed: ^3.1.0
 
 flutter:
-
   uses-material-design: true
   assets:
     - assets/icons/
