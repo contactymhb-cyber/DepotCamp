@@ -16,6 +16,7 @@ dependencies:
   firebase_auth: ^6.0.1
   firebase_core: ^4.0.0
   firebase_crashlytics: ^5.0.0
+  firebase_messaging: ^16.0.0
   flutter:
     sdk: flutter
   flutter_bloc: ^9.1.1
@@ -25,7 +26,9 @@ dependencies:
   google_fonts: ^6.3.0
   latlong2: ^0.9.1
   dio: ^5.9.0
+  dartz: ^0.10.1
   pretty_dio_logger: ^1.4.0
+  flutter_local_notifications: ^18.0.1
 
 dev_dependencies:
   auto_route_generator: ^10.2.3

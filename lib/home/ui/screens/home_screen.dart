@@ -1,9 +1,11 @@
 import 'package:auto_route/annotations.dart';
+import 'package:depotcamp/app/repository/client.dart';
 import 'package:depotcamp/app/ui/theme/custom_text_styles.dart';
 import 'package:depotcamp/app/ui/widgets/depot_camp_text_button.dart';
 import 'package:depotcamp/core/ui/helpers/dialogs.dart';
 import 'package:depotcamp/core/ui/helpers/spacing.dart';
 import 'package:depotcamp/home/ui/state/cubit/home_cubit.dart';
+import 'package:depotcamp/home/ui/state/cubit/home_state.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -25,6 +27,18 @@ class _HomeScreenState extends State<HomeScreen> {
     context.read<HomeCubit>().loadClient();
   }
 
+  void _showSnackBarSuccess(String message) {
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  void _showSnackBarFailure(String failure) {
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(failure)));
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -32,53 +46,22 @@ class _HomeScreenState extends State<HomeScreen> {
       body: SafeArea(
         child: BlocListener<HomeCubit, HomeState>(
           listener: (context, state) {
-            state.whenOrNull(
-              priceUpdated: (newPrice) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(
-                      "Prix mis à jour : ${newPrice.toStringAsFixed(0)}€",
-                    ),
-                  ),
-                );
-              },
-              sellAccepted: () {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text("Rachat immédiat accepté !")),
-                );
-              },
-              error: (msg) {
-                ScaffoldMessenger.of(
-                  context,
-                ).showSnackBar(SnackBar(content: Text(msg)));
-              },
-            );
+            if (state.alertSuccess != null) {
+              _showSnackBarSuccess(state.alertSuccess!);
+              context.read<HomeCubit>().clearAlerts();
+            }
+            if (state.alertFailure != null) {
+              _showSnackBarFailure(state.alertFailure!);
+              context.read<HomeCubit>().clearAlerts();
+            }
           },
           child: BlocBuilder<HomeCubit, HomeState>(
-            buildWhen: (previous, current) {
-              // Do not rebuild for transient states that are handled by the listener.
-              return current.maybeWhen(
-                priceUpdated: (_) => false,
-                sellAccepted: () => false,
-                orElse: () => true,
-              );
-            },
             builder: (context, state) {
-              return state.maybeWhen(
-                initial: () =>
-                    _buildContent(offerPrice: 34500, sellPrice: _currentPrice),
-                loading: () =>
-                    _buildContent(offerPrice: 34500, sellPrice: _currentPrice),
-                error: (msg) => Center(child: Text(msg)),
-                loaded: (offerPrice, sellPrice) {
-                  _currentPrice = sellPrice ?? _currentPrice;
-                  return _buildContent(
-                    offerPrice: offerPrice ?? 34500,
-                    sellPrice: _currentPrice,
-                  );
-                },
-                orElse: () => Container(),
-              );
+              if (state.client == null) {
+                return Center(child: Text("Aucun client trouvé"));
+              } else {
+                return _buildContent(state.client!);
+              }
             },
           ),
         ),
@@ -86,10 +69,7 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _buildContent({
-    required double offerPrice,
-    required double sellPrice,
-  }) {
+  Widget _buildContent(Client client) {
     return SingleChildScrollView(
       child: Padding(
         padding: EdgeInsets.symmetric(horizontal: 16.w),
@@ -111,34 +91,36 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
             verticalSpace(10),
             Text(
-              '${sellPrice.toStringAsFixed(0)},00€*',
+              '${client.sellPrice?.toStringAsFixed(0)},00€*',
               style: CustomTextStyles.font36MainBlueBold,
             ),
             verticalSpace(8),
 
             // Slider
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: 10.w),
-              child: SliderTheme(
-                data: SliderTheme.of(context).copyWith(
-                  activeTrackColor: const Color(0xFF003366),
-                  inactiveTrackColor: Colors.grey[300],
-                  thumbColor: const Color(0xFF003366),
-                  overlayColor: const Color(0x33003366),
-                ),
-                child: Slider(
-                  value: _currentPrice,
-                  min: 20000,
-                  max: sellPrice, // current Firestore value, cannot increase
-                  divisions: (sellPrice - 20000).toInt(), // optional for steps
-                  onChanged: (value) {
-                    setState(() {
-                      _currentPrice = value;
-                    });
-                  },
-                ),
-              ),
-            ),
+            // Padding(
+            //   padding: EdgeInsets.symmetric(horizontal: 10.w),
+            //   child: SliderTheme(
+            //     data: SliderTheme.of(context).copyWith(
+            //       activeTrackColor: const Color(0xFF003366),
+            //       inactiveTrackColor: Colors.grey[300],
+            //       thumbColor: const Color(0xFF003366),
+            //       overlayColor: const Color(0x33003366),
+            //     ),
+            //     child: Slider(
+            //       value: _currentPrice,
+            //       min: 20000,
+            //       max: client.sellPrice ?? 100000,
+            //       // current Firestore value, cannot increase
+            //       divisions: ((client.sellPrice ?? 0) - 20000).toInt(),
+            //       // optional for steps
+            //       onChanged: (value) {
+            //         setState(() {
+            //           _currentPrice = value;
+            //         });
+            //       },
+            //     ),
+            //   ),
+            // ),
             verticalSpace(10),
             // Actualiser button
             DepotCampTextButton(
@@ -196,7 +178,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                   verticalSpace(10),
                   Text(
-                    '${offerPrice.toStringAsFixed(0)}€*',
+                    '${client.immediateSellPrice?.toStringAsFixed(0)}€*',
                     style: CustomTextStyles.font36GreyBold,
                   ),
                   verticalSpace(10),
@@ -205,7 +187,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     onPressed: () {
                       Dialogs.showSellConfirmationDialog(
                         context,
-                        offerPrice,
+                        client.immediateSellPrice ?? 0,
                         onConfirm: () {
                           Navigator.of(context).pop();
                           context.read<HomeCubit>().acceptImmediateSell();

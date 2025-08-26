@@ -41,18 +41,18 @@ extension MainTabExtensions on AppTab {
 
   int get tabIndex => switch (this) {
         AppTab.home => 0,
-        AppTab.chat => 1,
+        AppTab.location => 1,
         AppTab.referral => 2,
-        AppTab.location => 3,
-        AppTab.mode => 4,
+        AppTab.mode => 3,
+        AppTab.chat => 4,
       };
 
   AppTab fromIndex(int index) => switch (index) {
         0 => AppTab.home,
-        1 => AppTab.chat,
+        1 => AppTab.location,
         2 => AppTab.referral,
-        3 => AppTab.location,
-        4 => AppTab.mode,
+        3 => AppTab.mode,
+        4 => AppTab.chat,
         _ => AppTab.home,
       };
 }
@@ -60,10 +60,10 @@ extension MainTabExtensions on AppTab {
 extension AppTabFromIndexExtensions on int {
   AppTab get toAppTab => switch (this) {
         0 => AppTab.home,
-        1 => AppTab.chat,
+        1 => AppTab.location,
         2 => AppTab.referral,
-        3 => AppTab.location,
-        4 => AppTab.mode,
+        3 => AppTab.mode,
+        4 => AppTab.chat,
         _ => AppTab.home,
       };
 }

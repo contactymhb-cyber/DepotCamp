@@ -1,0 +1,350 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+
+// Background message handler - MUST be top-level function
+@pragma('vm:entry-point')
+Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
+  await Firebase.initializeApp();
+  debugPrint('Background message received: ${message.messageId}');
+
+  // Show notification even in background
+  await NotificationService._showNotification(message);
+}
+
+class NotificationService {
+  static final NotificationService _instance = NotificationService._internal();
+
+  factory NotificationService() => _instance;
+
+  NotificationService._internal();
+
+  final FirebaseMessaging _firebaseMessaging = FirebaseMessaging.instance;
+  static final FlutterLocalNotificationsPlugin _localNotifications =
+      FlutterLocalNotificationsPlugin();
+
+  static const String channelId = 'depotcamp_channel';
+  static const String channelName = 'DepotCamp Notifications';
+  static const String channelDescription = 'Notifications from DepotCamp app';
+
+  StreamController<RemoteMessage>? _messageStreamController;
+
+  Stream<RemoteMessage> get messageStream =>
+      _messageStreamController?.stream ?? const Stream.empty();
+
+  // Initialize everything
+  Future<void> initialize() async {
+    // Request permissions for iOS
+    await _requestPermissions();
+
+    // Initialize local notifications
+    await _initializeLocalNotifications();
+
+    // Setup FCM
+    await _setupFCM();
+
+    // Get and save FCM token
+    await _setupToken();
+
+    // Handle token refresh
+    _firebaseMessaging.onTokenRefresh.listen(_saveToken);
+  }
+
+  // Request notification permissions
+  Future<void> _requestPermissions() async {
+    NotificationSettings settings = await _firebaseMessaging.requestPermission(
+      alert: true,
+      announcement: false,
+      badge: true,
+      carPlay: false,
+      criticalAlert: false,
+      provisional: false,
+      sound: true,
+    );
+
+    if (settings.authorizationStatus == AuthorizationStatus.authorized) {
+      print('User granted permission');
+    } else if (settings.authorizationStatus ==
+        AuthorizationStatus.provisional) {
+      print('User granted provisional permission');
+    } else {
+      print('User declined or has not accepted permission');
+    }
+
+    // iOS specific foreground notification settings
+    if (Platform.isIOS) {
+      await _firebaseMessaging.setForegroundNotificationPresentationOptions(
+        alert: true,
+        badge: true,
+        sound: true,
+      );
+    }
+  }
+
+  // Initialize local notifications
+  Future<void> _initializeLocalNotifications() async {
+    const AndroidInitializationSettings androidSettings =
+        AndroidInitializationSettings('@mipmap/ic_launcher'); // Your app icon
+
+    final DarwinInitializationSettings iosSettings =
+        DarwinInitializationSettings(
+          requestSoundPermission: true,
+          requestBadgePermission: true,
+          requestAlertPermission: true,
+        );
+
+    final InitializationSettings initSettings = InitializationSettings(
+      android: androidSettings,
+      iOS: iosSettings,
+    );
+
+    await _localNotifications.initialize(
+      initSettings,
+      onDidReceiveNotificationResponse: _onNotificationTapped,
+    );
+
+    // Create Android notification channel
+    if (Platform.isAndroid) {
+      const AndroidNotificationChannel channel = AndroidNotificationChannel(
+        channelId,
+        channelName,
+        description: channelDescription,
+        importance: Importance.high,
+        playSound: true,
+        enableVibration: true,
+        showBadge: true,
+      );
+
+      await _localNotifications
+          .resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin
+          >()
+          ?.createNotificationChannel(channel);
+    }
+  }
+
+  // Setup FCM message handlers
+  Future<void> _setupFCM() async {
+    // Set background message handler
+    FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
+
+    // Handle messages when app is in foreground
+    FirebaseMessaging.onMessage.listen((RemoteMessage message) {
+      print('Foreground message received: ${message.messageId}');
+      _handleMessage(message);
+      _showNotification(message);
+
+      // Add to stream if needed for UI updates
+      _messageStreamController?.add(message);
+    });
+
+    // Handle message tap when app is in background but not terminated
+    FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
+      print('Message opened app: ${message.messageId}');
+      _handleMessageOpen(message);
+    });
+
+    // Check if app was opened from terminated state via notification
+    RemoteMessage? initialMessage = await FirebaseMessaging.instance
+        .getInitialMessage();
+    if (initialMessage != null) {
+      print('App opened from terminated state: ${initialMessage.messageId}');
+      _handleMessageOpen(initialMessage);
+    }
+  }
+
+  // Get and save FCM token
+  Future<void> _setupToken() async {
+    String? token = await _firebaseMessaging.getToken();
+    if (token != null) {
+      await _saveToken(token);
+    }
+
+    // For iOS, we might need APNs token
+    if (Platform.isIOS) {
+      String? apnsToken = await _firebaseMessaging.getAPNSToken();
+      print('APNs Token: $apnsToken');
+    }
+  }
+
+  // Save token to your backend
+  Future<void> _saveToken(String token) async {
+    print('FCM Token: $token');
+
+    // TODO: Save token to your backend using SaveFCMTokenRepository
+    // Example:
+    // await SaveFCMTokenRepository.saveFCMToken(
+    //   uid: currentUser.uid,
+    //   token: token,
+    //   email: currentUser.email,
+    //   environment: environment,
+    // );
+  }
+
+  // Show local notification
+  static Future<void> _showNotification(RemoteMessage message) async {
+    final notification = message.notification;
+    final data = message.data;
+
+    if (notification != null) {
+      final AndroidNotificationDetails androidDetails =
+          AndroidNotificationDetails(
+            channelId,
+            channelName,
+            channelDescription: channelDescription,
+            importance: Importance.high,
+            priority: Priority.high,
+            ticker: 'ticker',
+            showWhen: true,
+            icon: '@mipmap/ic_launcher',
+            largeIcon: const DrawableResourceAndroidBitmap(
+              '@mipmap/ic_launcher',
+            ),
+            styleInformation: BigTextStyleInformation(
+              notification.body ?? '',
+              htmlFormatBigText: true,
+              contentTitle: notification.title,
+              htmlFormatContentTitle: true,
+            ),
+          );
+
+      const DarwinNotificationDetails iosDetails = DarwinNotificationDetails(
+        presentAlert: true,
+        presentBadge: true,
+        presentSound: true,
+        badgeNumber: 1,
+      );
+
+      final NotificationDetails details = NotificationDetails(
+        android: androidDetails,
+        iOS: iosDetails,
+      );
+
+      await _localNotifications.show(
+        message.hashCode,
+        notification.title ?? 'DepotCamp',
+        notification.body ?? '',
+        details,
+        payload: json.encode(data),
+      );
+    }
+  }
+
+  // Handle notification tap
+  void _onNotificationTapped(NotificationResponse response) {
+    if (response.payload != null) {
+      try {
+        final Map<String, dynamic> data = json.decode(response.payload!);
+        _navigateBasedOnData(data);
+      } catch (e) {
+        print('Error parsing notification payload: $e');
+      }
+    }
+  }
+
+  // Handle message (custom logic based on data)
+  void _handleMessage(RemoteMessage message) {
+    final data = message.data;
+
+    // Handle different notification types based on data
+    if (data['type'] == 'chat') {
+      // Handle chat notification
+      print('New chat message from: ${data['chatId']}');
+    } else if (data['type'] == 'status_update') {
+      // Handle status update
+      print('Status updated for: ${data['vehicleId']}');
+    }
+    // Add more cases as needed
+  }
+
+  // Handle message open (navigation)
+  void _handleMessageOpen(RemoteMessage message) {
+    final data = message.data;
+    _navigateBasedOnData(data);
+  }
+
+  // Navigate based on notification data
+  void _navigateBasedOnData(Map<String, dynamic> data) {
+    // TODO: Implement navigation based on your app structure
+    // Example:
+    if (data['type'] == 'chat') {
+      // Navigator.pushNamed(context, '/chat', arguments: data['chatId']);
+    } else if (data['type'] == 'status_update') {
+      // Navigator.pushNamed(context, '/vehicle', arguments: data['vehicleId']);
+    }
+  }
+
+  // Subscribe to topic
+  Future<void> subscribeToTopic(String topic) async {
+    await _firebaseMessaging.subscribeToTopic(topic);
+  }
+
+  // Unsubscribe from topic
+  Future<void> unsubscribeFromTopic(String topic) async {
+    await _firebaseMessaging.unsubscribeFromTopic(topic);
+  }
+
+  // Cancel all notifications
+  Future<void> cancelAllNotifications() async {
+    await _localNotifications.cancelAll();
+  }
+
+  // Cancel specific notification
+  Future<void> cancelNotification(int id) async {
+    await _localNotifications.cancel(id);
+  }
+
+  // Get pending notifications (Android only)
+  Future<List<PendingNotificationRequest>> getPendingNotifications() async {
+    return await _localNotifications.pendingNotificationRequests();
+  }
+
+  // Show custom notification with action buttons
+  Future<void> showActionNotification({
+    required String title,
+    required String body,
+    Map<String, dynamic>? payload,
+    List<AndroidNotificationAction>? actions,
+  }) async {
+    final AndroidNotificationDetails androidDetails =
+        AndroidNotificationDetails(
+          channelId,
+          channelName,
+          channelDescription: channelDescription,
+          importance: Importance.high,
+          priority: Priority.high,
+          actions: actions,
+          icon: '@mipmap/ic_launcher',
+          largeIcon: const DrawableResourceAndroidBitmap('@mipmap/ic_launcher'),
+        );
+
+    const DarwinNotificationDetails iosDetails = DarwinNotificationDetails(
+      presentAlert: true,
+      presentBadge: true,
+      presentSound: true,
+    );
+
+    final NotificationDetails details = NotificationDetails(
+      android: androidDetails,
+      iOS: iosDetails,
+    );
+
+    await _localNotifications.show(
+      DateTime.now().millisecondsSinceEpoch ~/ 1000,
+      title,
+      body,
+      details,
+      payload: payload != null ? json.encode(payload) : null,
+    );
+  }
+
+  // Dispose resources
+  void dispose() {
+    _messageStreamController?.close();
+  }
+}

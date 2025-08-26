@@ -28,10 +28,10 @@ class _AppHostScreenState extends State<AppHostScreen> {
     scaffoldKey: _scaffoldKey,
     routes: <PageRouteInfo>[
       AppTab.home.router,
-      AppTab.chat.router,
       AppTab.location.router,
       AppTab.referral.router,
       AppTab.mode.router,
+      AppTab.chat.router,
     ],
     resizeToAvoidBottomInset: true,
     appBarBuilder: (context, tabsRouter) => AppBar(
@@ -111,7 +111,8 @@ class _AppHostScreenState extends State<AppHostScreen> {
                           ),
                         ),
                         child: Icon(
-                          Icons.local_shipping, // or use your app's logo icon
+                          Icons.local_shipping,
+                          // or use your app's logo icon
                           size: 36.w,
                           color: Colors.white,
                         ),

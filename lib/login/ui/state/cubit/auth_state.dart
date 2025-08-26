@@ -7,4 +7,5 @@ class AuthState with _$AuthState {
   const factory AuthState.authenticated() = _Authenticated;
   const factory AuthState.unauthenticated() = _Unauthenticated;
   const factory AuthState.error(String message) = _Error;
+  const factory AuthState.passwordResetSent(String message) = _PasswordResetSent;
 }

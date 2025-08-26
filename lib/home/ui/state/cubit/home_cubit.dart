@@ -1,14 +1,13 @@
 import 'dart:async';
 
-import 'package:depotcamp/repository/repository.dart';
+import 'package:dartz/dartz.dart';
+import 'package:depotcamp/app/repository/repository.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:freezed_annotation/freezed_annotation.dart';
 
-part 'home_state.dart';
-part 'home_cubit.freezed.dart';
+import 'home_state.dart';
 
 class HomeCubit extends Cubit<HomeState> {
-  HomeCubit(this._repository) : super(HomeState.initial());
+  HomeCubit(this._repository) : super(HomeState());
 
   final Repository _repository;
   StreamSubscription? _clientSubscription;
@@ -20,11 +19,11 @@ class HomeCubit extends Cubit<HomeState> {
   }
 
   void loadClient() {
-    emit(const HomeState.loading());
+    emit(state.copyWith(loading: true));
 
     final uid = getCurrentUserId();
     if (uid == null) {
-      emit(const HomeState.error("Utilisateur non connecté"));
+      emit(state.copyWith(alertFailure: "Utilisateur non connecté"));
       return;
     }
 
@@ -37,18 +36,13 @@ class HomeCubit extends Cubit<HomeState> {
         .listen(
           (client) {
             if (client != null) {
-              emit(
-                HomeState.loaded(
-                  offerPrice: client.offerPrice,
-                  sellPrice: client.sellPrice,
-                ),
-              );
+              emit(state.copyWith(client: client));
             } else {
-              emit(const HomeState.error("Client introuvable"));
+              emit(state.copyWith(alertFailure: "Client introuvable"));
             }
           },
           onError: (error) {
-            emit(HomeState.error(error.toString()));
+            emit(state.copyWith(alertFailure: error.toString()));
           },
         );
   }
@@ -62,39 +56,54 @@ class HomeCubit extends Cubit<HomeState> {
   Future<void> updateSellPrice(double newPrice) async {
     final uid = getCurrentUserId();
     if (uid == null) return;
+    emit(state.copyWith(updatingSellPrice: true));
 
-    try {
-      await _repository.updateSellPrice(uid: uid, newPrice: newPrice);
-
-      // Update the local state
-      state.maybeWhen(
-        loaded: (offerPrice, sellPrice) {
-          emit(HomeState.loaded(offerPrice: offerPrice, sellPrice: newPrice));
-        },
-        orElse: () {},
-      );
-
-      // Emit specific success state
-      emit(HomeState.priceUpdated(newPrice));
-    } catch (e) {
-      emit(HomeState.error("Échec de la mise à jour du prix"));
-    }
+    final result = await _repository.updateSellPrice(
+      uid: uid,
+      newPrice: newPrice,
+    );
+    result.fold(
+      (failure) =>
+          emit(state.copyWith(alertFailure: failure, updatingSellPrice: false)),
+      (success) =>
+          emit(state.copyWith(alertSuccess: success, updatingSellPrice: false)),
+    );
   }
 
   Future<void> acceptImmediateSell() async {
     final uid = getCurrentUserId();
     if (uid == null) return;
+    emit(state.copyWith(acceptingImmediateSell: true));
 
-    try {
-      await _repository.acceptImmediateSell(uid: uid);
+    final Either<String, String> result = await _repository.acceptImmediateSell(
+      uid,
+    );
+    result.fold(
+      (failure) => emit(
+        state.copyWith(alertFailure: failure, acceptingImmediateSell: false),
+      ),
+      (success) => emit(
+        state.copyWith(alertSuccess: success, acceptingImmediateSell: false),
+      ),
+    );
+  }
 
-      // Emit specific success state first for the listener
-      emit(const HomeState.sellAccepted());
+  void clearAlerts() =>
+      emit(state.copyWith(alertFailure: null, alertSuccess: null));
 
-      // Reload client to get updated offerPrice
-      loadClient();
-    } catch (e) {
-      emit(HomeState.error("Échec du rachat immédiat"));
-    }
+  Future<void> updateReferralPlates(List<String> referrals) async {
+    final uid = getCurrentUserId();
+    if (uid == null) return;
+    emit(state.copyWith(updatingReferrals: true));
+    final result = await _repository.updateReferrals(
+      uid: uid,
+      referrals: referrals,
+    );
+    result.fold(
+      (String failure) =>
+          emit(state.copyWith(alertFailure: failure, updatingReferrals: false)),
+      (String success) =>
+          emit(state.copyWith(alertSuccess: success, updatingReferrals: false)),
+    );
   }
 }

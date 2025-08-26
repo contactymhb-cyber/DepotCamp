@@ -1,10 +1,11 @@
-import 'package:depotcamp/repository/api_exception.dart';
-import 'package:depotcamp/repository/repository.dart';
+import 'package:depotcamp/app/repository/repository.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
-part 'auth_state.dart';
 part 'auth_cubit.freezed.dart';
+part 'auth_state.dart';
 
 class AuthCubit extends Cubit<AuthState> {
   final Repository _repository;
@@ -14,18 +15,14 @@ class AuthCubit extends Cubit<AuthState> {
   /// 🔐 Login
   Future<void> login({required String email, required String password}) async {
     emit(const AuthState.loading());
-    try {
-      final user = await _repository.login(email: email, password: password);
-      if (user != null) {
-        emit(const AuthState.authenticated());
-      } else {
-        emit(const AuthState.unauthenticated());
-      }
-    } on ApiException catch (e) {
-      emit(AuthState.error(e.message));
-    } catch (_) {
-      emit(const AuthState.error("Une erreur inattendue est survenue."));
-    }
+    final userResult = await _repository.login(
+      email: email,
+      password: password,
+    );
+    userResult.fold(
+      (String failure) => emit(AuthState.error(failure)),
+      (User user) => emit(AuthState.authenticated()),
+    );
   }
 
   /// 🚪 Logout
@@ -35,12 +32,22 @@ class AuthCubit extends Cubit<AuthState> {
   }
 
   /// 🔎 Check current session
-  void checkAuth() {
+  Future<void> checkAuth() async {
     final user = _repository.getCurrentUser();
     if (user != null) {
+      final String? fcmToken = await FirebaseMessaging.instance.getToken();
+      if (fcmToken != null) {
+        await _repository.saveFCMToken(
+          uid: user.uid,
+          token: fcmToken,
+          email: user.email!,
+        );
+      }
       emit(const AuthState.authenticated());
     } else {
       emit(const AuthState.unauthenticated());
     }
   }
+
+  User? get currentUser => _repository.getCurrentUser();
 }

@@ -61,11 +61,14 @@ extension FlavorExtensions on Flavor {
     }
   }
 
-  String get saveFCMToken => '$_baseUrl/saveFCMToken';
-  String get setMode => '$_baseUrl/setMode';
-  String get updateReferrals => '$_baseUrl/updateReferrals';
-  String get updateSellPrice => '$_baseUrl/updateSellPrice';
-  String get acceptImmediateSell => '$_baseUrl/acceptImmediateSell';
+  String get apiSaveFCMToken => '$_baseUrl/saveFCMToken';
+  String get apiSetMode => '$_baseUrl/setMode';
+  String get apiSendMessage => '$_baseUrl/sendMessage';
+  String get apiUpdateReferrals => '$_baseUrl/updateReferrals';
+  String get apiUpdateSellPrice => '$_baseUrl/updateSellPrice';
+  String get apiAcceptImmediateSell => '$_baseUrl/acceptImmediateSell';
+  String get apiVerifyClient => '$_baseUrl/verifyClient';
+  String get apiResetPassword => '$_baseUrl/resetPassword';
 }
 
 extension _StringExtensions on String {
