@@ -2,7 +2,7 @@ import 'package:auto_route/auto_route.dart';
 import 'package:depotcamp/app/ui/router/app_router.gr.dart';
 import 'package:depotcamp/app/ui/widgets/depot_camp_text_button.dart';
 import 'package:depotcamp/app/ui/widgets/depot_camp_text_form_field.dart';
-import 'package:depotcamp/core/ui/helpers/snackbar.dart';
+import 'package:depotcamp/core/ui/helpers/snackbars.dart';
 import 'package:depotcamp/login/ui/state/cubit/auth_cubit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
