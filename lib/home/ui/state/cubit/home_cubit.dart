@@ -106,4 +106,17 @@ class HomeCubit extends Cubit<HomeState> {
           emit(state.copyWith(alertSuccess: success, updatingReferrals: false)),
     );
   }
+
+  Future<void> updateMode(String mode) async {
+    final uid = getCurrentUserId();
+    if (uid == null) return;
+    emit(state.copyWith(updatingMode: true));
+    final result = await _repository.setMode(uid: uid, mode: mode);
+    result.fold(
+      (String failure) =>
+          emit(state.copyWith(alertFailure: failure, updatingMode: false)),
+      (String success) =>
+          emit(state.copyWith(alertSuccess: success, updatingMode: false)),
+    );
+  }
 }

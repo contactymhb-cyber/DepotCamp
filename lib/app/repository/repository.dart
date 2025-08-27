@@ -433,7 +433,7 @@ class Repository {
   Future<Either<String, String>> setMode({
     required String uid,
     required String mode,
-    required Environment environment,
+    // required Environment environment,
   }) async {
     // Input validation
     if (uid.trim().isEmpty) {

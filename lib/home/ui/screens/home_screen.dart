@@ -20,7 +20,6 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  final GlobalKey<FormState> _formKey = GlobalKey();
   final TextEditingController _sellPriceController = TextEditingController();
 
   @override
@@ -105,55 +104,56 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
             verticalSpace(10),
 
-            // Text(
-            //   '${client.sellPrice?.toStringAsFixed(0)},00€*',
-            //   style: CustomTextStyles.font36MainBlueBold,
-            // ),
-            // verticalSpace(8),
-            Form(
-              key: _formKey,
-              child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: 10.w),
-                child: SizedBox(
-                  width: MediaQuery.of(context).size.width * .4,
-                  child: TextFormField(
-                    autovalidateMode: AutovalidateMode.onUserInteraction,
-                    validator: validatePrice,
-                    controller: _sellPriceController,
-                    style: TextStyle(
-                      fontSize: 32.sp,
-                      fontWeight: FontWeight.w800,
-                      color: ColorsManager.mainBlueColor,
-                    ),
-                    textAlign: TextAlign.center,
-                    decoration: InputDecoration(
-                      // labelText: 'Prix souhaité',
-                      labelStyle: CustomTextStyles.font14MainBlueBold,
-                      border: InputBorder.none,
-                      focusedBorder: InputBorder.none,
-                      suffix: Text(
-                        "€",
-                        style: TextStyle(color: ColorsManager.mainBlueColor),
-                      ),
-                      // border: OutlineInputBorder(
-                      //   borderRadius: BorderRadius.circular(32.r),
-                      //   borderSide: const BorderSide(
-                      //     color: Colors.grey,
-                      //     width: 2,
-                      //   ),
-                      // ),
-                      // focusedBorder: OutlineInputBorder(
-                      //   borderRadius: BorderRadius.circular(32.r),
-                      //   borderSide: const BorderSide(
-                      //     color: ColorsManager.mainBlueColor,
-                      //     width: 2,
-                      //   ),
-                      // ),
-                    ),
-                  ),
-                ),
-              ),
+            Text(
+              '${client.sellPrice?.toStringAsFixed(0) ?? '--'},00€*',
+              style: CustomTextStyles.font36MainBlueBold,
             ),
+            verticalSpace(10),
+
+            // Form(
+            //   key: _formKey,
+            //   child: Padding(
+            //     padding: EdgeInsets.symmetric(horizontal: 10.w),
+            //     child: SizedBox(
+            //       width: MediaQuery.of(context).size.width * .4,
+            //       child: TextFormField(
+            //         autovalidateMode: AutovalidateMode.onUserInteraction,
+            //         validator: validatePrice,
+            //         controller: _sellPriceController,
+            //         style: TextStyle(
+            //           fontSize: 32.sp,
+            //           fontWeight: FontWeight.w800,
+            //           color: ColorsManager.mainBlueColor,
+            //         ),
+            //         textAlign: TextAlign.center,
+            //         decoration: InputDecoration(
+            //           // labelText: 'Prix souhaité',
+            //           labelStyle: CustomTextStyles.font14MainBlueBold,
+            //           border: InputBorder.none,
+            //           focusedBorder: InputBorder.none,
+            //           suffix: Text(
+            //             "€",
+            //             style: TextStyle(color: ColorsManager.mainBlueColor),
+            //           ),
+            //           // border: OutlineInputBorder(
+            //           //   borderRadius: BorderRadius.circular(32.r),
+            //           //   borderSide: const BorderSide(
+            //           //     color: Colors.grey,
+            //           //     width: 2,
+            //           //   ),
+            //           // ),
+            //           // focusedBorder: OutlineInputBorder(
+            //           //   borderRadius: BorderRadius.circular(32.r),
+            //           //   borderSide: const BorderSide(
+            //           //     color: ColorsManager.mainBlueColor,
+            //           //     width: 2,
+            //           //   ),
+            //           // ),
+            //         ),
+            //       ),
+            //     ),
+            //   ),
+            // ),
 
             // Slider
             // Padding(
@@ -203,18 +203,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ),
                 onPressed: () {
-                  if (!_formKey.currentState!.validate()) return;
-                  Dialogs.showPriceConfirmationDialog(
-                    context,
-                    num.tryParse(_sellPriceController.text)?.toDouble() ?? 0.0,
-                    onConfirm: () {
-                      Navigator.of(context).pop();
-                      context.read<HomeCubit>().updateSellPrice(
-                        num.tryParse(_sellPriceController.text)?.toDouble() ??
-                            0.0,
-                      );
-                    },
-                  );
+                  Dialogs.showPriceDialog(context, client.sellPrice ?? 0);
                 },
                 child: Builder(
                   builder: (context) {
@@ -343,6 +332,8 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
     );
   }
+
+
 }
 
 String? validatePrice(String? value) {
