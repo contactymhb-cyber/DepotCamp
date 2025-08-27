@@ -68,6 +68,9 @@ class _HomeScreenState extends State<HomeScreen> {
           },
           child: BlocBuilder<HomeCubit, HomeState>(
             builder: (context, state) {
+              if (state.loading) {
+                return const Center(child: CircularProgressIndicator());
+              }
               if (state.client == null) {
                 return Center(child: Text("Aucun client trouvé"));
               } else {

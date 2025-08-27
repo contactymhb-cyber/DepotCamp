@@ -36,13 +36,13 @@ class HomeCubit extends Cubit<HomeState> {
         .listen(
           (client) {
             if (client != null) {
-              emit(state.copyWith(client: client));
+              emit(state.copyWith(client: client, loading: false));
             } else {
-              emit(state.copyWith(alertFailure: "Client introuvable"));
+              emit(state.copyWith(alertFailure: "Client introuvable", loading: false));
             }
           },
           onError: (error) {
-            emit(state.copyWith(alertFailure: error.toString()));
+            emit(state.copyWith(alertFailure: error.toString(), loading: false));
           },
         );
   }
