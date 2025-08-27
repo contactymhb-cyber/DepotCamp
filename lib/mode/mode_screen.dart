@@ -145,7 +145,7 @@ class _ModeScreenState extends State<ModeScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Icon
-          Image.asset(icon, width: 40.w, height: 40.w, fit: BoxFit.contain),
+          Image.asset(icon, width: 80.w, height: 80.w),
 
           horizontalSpace(12),
 
