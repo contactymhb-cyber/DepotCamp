@@ -145,7 +145,7 @@ class _ModeScreenState extends State<ModeScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Icon
-          Image.asset(icon, width: 80.w, height: 80.w),
+          Image.asset(icon, width: 100.w, height: 100.w),
 
           horizontalSpace(12),
 
@@ -163,6 +163,7 @@ class _ModeScreenState extends State<ModeScreen> {
                         style: CustomTextStyles.font14GreyMedium.copyWith(
                           fontWeight: FontWeight.bold,
                           color: ColorsManager.darkGreyColor,
+                          fontSize: 18.sp,
                         ),
                         overflow: TextOverflow.ellipsis,
                       ),
