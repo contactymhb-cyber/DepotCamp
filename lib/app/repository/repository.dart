@@ -432,27 +432,36 @@ class Repository {
 
   Future<Either<String, String>> setMode({
     required String uid,
-    required String mode,
-    // required Environment environment,
+    bool? isModeHivernage,
+    bool? isModeChargeComplete,
+    bool? isModeTestEtancheite,
   }) async {
     // Input validation
     if (uid.trim().isEmpty) {
       return const Left('UID est requis');
     }
-    if (mode.trim().isEmpty) {
-      return const Left('Le mode est requis');
+    if (isModeHivernage == null &&
+        isModeChargeComplete == null &&
+        isModeTestEtancheite == null) {
+      return const Left("Au moins un mode doit être activé");
     }
 
-    // Mode validation
-    final validModes = ['hivernage', 'chargeComplete', 'testEtancheite'];
-    if (!validModes.contains(mode.trim())) {
-      return Left('Mode invalide. Doit être: ${validModes.join(', ')}');
+    final Map<String, dynamic> data = {'uid': uid.trim()};
+
+    if (isModeHivernage != null) {
+      data['isModeHivernage'] = isModeHivernage;
+    }
+    if (isModeChargeComplete != null) {
+      data['isModeChargeComplete'] = isModeChargeComplete;
+    }
+    if (isModeTestEtancheite != null) {
+      data['isModeTestEtancheite'] = isModeTestEtancheite;
     }
 
     try {
       final response = await dio.post(
         Environment.flavor.apiSetMode,
-        data: {'uid': uid.trim(), 'mode': mode.trim()},
+        data: data,
         options: Options(
           validateStatus: (status) => status != null && status < 600,
         ),

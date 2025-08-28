@@ -52,7 +52,7 @@ class _HomeScreenState extends State<HomeScreen> {
             }
             if (state.client != null) {
               _sellPriceController.text =
-                  state.client!.sellPrice?.toStringAsFixed(0) ?? '';
+                  (state.client!.sellPrice?.toStringAsFixed(0) ?? '');
             }
           },
           child: BlocBuilder<HomeCubit, HomeState>(
@@ -69,7 +69,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 );
               } else {
                 _sellPriceController.text =
-                    state.client!.sellPrice?.toStringAsFixed(0) ?? '';
+                    (state.client!.sellPrice?.toStringAsFixed(0) ?? '');
                 return _buildContent(state, state.client!);
               }
             },
@@ -81,6 +81,12 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Widget _buildContent(HomeState state, Client client) {
     final bool isSold = client.vehicleStatus == VehicleStatus.vendu;
+
+    // Helper function to format price with fallback
+    String formatPrice(double? price, {String fallback = '--'}) {
+      if (price == null) return fallback;
+      return '${price.toStringAsFixed(0)}€';
+    }
 
     return Stack(
       children: [
@@ -142,7 +148,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     )
                   else
                     Text(
-                      '${client.sellPrice?.toStringAsFixed(0) ?? '--'},00€*',
+                      formatPrice(client.sellPrice, fallback: '--,00€*'),
                       style: CustomTextStyles.font36MainBlueBold,
                     ),
                   verticalSpace(10),
@@ -248,7 +254,10 @@ class _HomeScreenState extends State<HomeScreen> {
                         ),
                         verticalSpace(10),
                         Text(
-                          '${client.immediateSellPrice?.toStringAsFixed(0)}€*',
+                          formatPrice(
+                            client.immediateSellPrice,
+                            fallback: '--€*',
+                          ),
                           style: CustomTextStyles.font36GreyBold.copyWith(
                             color: isSold ? Colors.grey[400] : null,
                             decoration: isSold
