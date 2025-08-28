@@ -3,6 +3,7 @@ import 'package:depotcamp/app/ui/theme/custom_text_styles.dart';
 import 'package:depotcamp/app/ui/theme/font_weight_helper.dart';
 import 'package:depotcamp/home/ui/screens/home_screen.dart';
 import 'package:depotcamp/home/ui/state/cubit/home_cubit.dart';
+import 'package:depotcamp/login/ui/state/cubit/auth_cubit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -405,6 +406,178 @@ class Dialogs {
               ],
             ),
           ),
+        );
+      },
+    );
+  }
+
+  static void showResetPasswordDialog(BuildContext context) {
+    final formKey = GlobalKey<FormState>();
+    final emailController = TextEditingController();
+    bool isLoading = false;
+
+    showDialog(
+      context: context,
+      builder: (BuildContext dialogContext) {
+        return StatefulBuilder(
+          builder: (context, setState) {
+            Future<void> submitForm() async {
+              if (formKey.currentState!.validate()) {
+                setState(() => isLoading = true);
+                await context.read<AuthCubit>().resetPassword(
+                  emailController.text,
+                );
+                setState(() => isLoading = false);
+                Navigator.pop(dialogContext);
+              }
+            }
+
+            return Dialog(
+              backgroundColor: Colors.white,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(20.r),
+              ),
+              child: Padding(
+                padding: EdgeInsets.all(24.w),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    // Title
+                    Text(
+                      "Réinitialiser le mot de passe",
+                      style: CustomTextStyles.font18MainBlueMedium.copyWith(
+                        fontWeight: FontWeightHelper.bold,
+                        fontSize: 20.sp,
+                      ),
+                    ),
+
+                    SizedBox(height: 16.h),
+
+                    // Divider
+                    Container(
+                      height: 1.h,
+                      color: ColorsManager.greyColor.withOpacity(0.3),
+                    ),
+
+                    SizedBox(height: 20.h),
+
+                    // Instruction
+                    Text(
+                      "Saisissez votre adresse e-mail pour recevoir un lien de réinitialisation de mot de passe.",
+                      textAlign: TextAlign.center,
+                      style: CustomTextStyles.font16GreyMedium.copyWith(
+                        color: ColorsManager.darkGreyColor,
+                      ),
+                    ),
+
+                    SizedBox(height: 16.h),
+
+                    // Email field
+                    Form(
+                      key: formKey,
+                      child: TextFormField(
+                        controller: emailController,
+                        keyboardType: TextInputType.emailAddress,
+                        validator: (value) {
+                          if (value == null || value.isEmpty) {
+                            return "L'adresse e-mail est requise";
+                          }
+                          if (!RegExp(
+                            r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$',
+                          ).hasMatch(value)) {
+                            return "Veuillez saisir une adresse e-mail valide";
+                          }
+                          return null;
+                        },
+                        decoration: InputDecoration(
+                          labelText: "Adresse e-mail",
+                          prefixIcon: const Icon(Icons.email_outlined),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12.r),
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12.r),
+                            borderSide: BorderSide(
+                              color: ColorsManager.mainBlueColor,
+                              width: 2,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+
+                    SizedBox(height: 24.h),
+
+                    // Buttons
+                    Row(
+                      children: [
+                        // Cancel button
+                        Expanded(
+                          child: OutlinedButton(
+                            onPressed: isLoading
+                                ? null
+                                : () => Navigator.of(dialogContext).pop(),
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: ColorsManager.redColor,
+                              side: BorderSide(
+                                color: ColorsManager.redColor,
+                                width: 1.5.w,
+                              ),
+                              padding: EdgeInsets.symmetric(vertical: 12.h),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(25.r),
+                              ),
+                            ),
+                            child: Text(
+                              "Annuler",
+                              style: CustomTextStyles.font16GreyMedium.copyWith(
+                                color: ColorsManager.redColor,
+                                fontWeight: FontWeightHelper.semiBold,
+                              ),
+                            ),
+                          ),
+                        ),
+
+                        SizedBox(width: 16.w),
+
+                        // Confirm button
+                        Expanded(
+                          child: ElevatedButton(
+                            onPressed: isLoading ? null : submitForm,
+                            style: ElevatedButton.styleFrom(
+                              padding: EdgeInsets.symmetric(vertical: 12.h),
+                              backgroundColor: ColorsManager.mainBlueColor,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(25.r),
+                              ),
+                              elevation: 0,
+                            ),
+                            child: isLoading
+                                ? SizedBox(
+                                    width: 20.w,
+                                    height: 20.w,
+                                    child: const CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                      color: Colors.white,
+                                    ),
+                                  )
+                                : Text(
+                                    "Envoyer",
+                                    style: CustomTextStyles.font16GreyMedium
+                                        .copyWith(
+                                          color: Colors.white,
+                                          fontWeight: FontWeightHelper.semiBold,
+                                        ),
+                                  ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
         );
       },
     );

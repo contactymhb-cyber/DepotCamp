@@ -38,11 +38,18 @@ class HomeCubit extends Cubit<HomeState> {
             if (client != null) {
               emit(state.copyWith(client: client, loading: false));
             } else {
-              emit(state.copyWith(alertFailure: "Client introuvable", loading: false));
+              emit(
+                state.copyWith(
+                  alertFailure: "Client introuvable",
+                  loading: false,
+                ),
+              );
             }
           },
           onError: (error) {
-            emit(state.copyWith(alertFailure: error.toString(), loading: false));
+            emit(
+              state.copyWith(alertFailure: error.toString(), loading: false),
+            );
           },
         );
   }

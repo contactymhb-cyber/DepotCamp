@@ -2,6 +2,7 @@ import 'package:auto_route/auto_route.dart';
 import 'package:depotcamp/app/ui/router/app_router.gr.dart';
 import 'package:depotcamp/app/ui/widgets/depot_camp_text_button.dart';
 import 'package:depotcamp/app/ui/widgets/depot_camp_text_form_field.dart';
+import 'package:depotcamp/core/ui/helpers/dialogs.dart';
 import 'package:depotcamp/core/ui/helpers/snackbars.dart';
 import 'package:depotcamp/login/ui/state/cubit/auth_cubit.dart';
 import 'package:flutter/material.dart';
@@ -32,6 +33,9 @@ class LoginScreen extends StatelessWidget {
               },
               error: (message) {
                 showErrorSnackbar(context, message);
+              },
+              passwordResetSent: (message) {
+                showSuccessSnackbar(context, message);
               },
               orElse: () {},
             );
@@ -116,6 +120,22 @@ class LoginScreen extends StatelessWidget {
 
                     verticalSpace(20),
 
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: GestureDetector(
+                        onTap: () {
+                          Dialogs.showResetPasswordDialog(context);
+                        },
+                        child: Text(
+                          "Mot de passe oublié ?",
+                          style: CustomTextStyles.font18MainBlueMedium.copyWith(
+                            decoration: TextDecoration.underline,
+                            fontSize: 16.sp,
+                          ),
+                        ),
+                      ),
+                    ),
+                    verticalSpace(20),
                     // ==== Login Button ====
                     DepotCampTextButton(
                       buttonText: isLoading ? "Connexion..." : "Se connecter",
