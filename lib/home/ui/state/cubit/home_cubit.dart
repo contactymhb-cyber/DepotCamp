@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:dartz/dartz.dart';
 import 'package:depotcamp/app/repository/repository.dart';
+import 'package:depotcamp/app/ui/environment.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'home_state.dart';
@@ -85,6 +86,31 @@ class HomeCubit extends Cubit<HomeState> {
       (success) => emit(
         state.copyWith(alertSuccess: success, acceptingImmediateSell: false),
       ),
+    );
+  }
+
+  Future<void> setMode({
+    required Environment environment,
+    bool? isModeHivernage,
+    bool? isModeChargeComplete,
+    bool? isModeTestEtancheite,
+  }) async {
+    final uid = getCurrentUserId();
+    if (uid == null) return;
+    emit(state.copyWith(updatingMode: true));
+
+    final Either<String, String> result = await _repository.setMode(
+      uid: uid,
+      environment: environment,
+      isModeHivernage: isModeHivernage,
+      isModeChargeComplete: isModeChargeComplete,
+      isModeTestEtancheite: isModeTestEtancheite,
+    );
+    result.fold(
+      (failure) =>
+          emit(state.copyWith(alertFailure: failure, updatingMode: false)),
+      (success) =>
+          emit(state.copyWith(alertSuccess: success, updatingMode: false)),
     );
   }
 
