@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:dartz/dartz.dart';
 import 'package:depotcamp/app/repository/repository.dart';
-import 'package:depotcamp/app/ui/environment.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'home_state.dart';
@@ -37,13 +36,20 @@ class HomeCubit extends Cubit<HomeState> {
         .listen(
           (client) {
             if (client != null) {
-              emit(state.copyWith(client: client));
+              emit(state.copyWith(client: client, loading: false));
             } else {
-              emit(state.copyWith(alertFailure: "Client introuvable"));
+              emit(
+                state.copyWith(
+                  alertFailure: "Client introuvable",
+                  loading: false,
+                ),
+              );
             }
           },
           onError: (error) {
-            emit(state.copyWith(alertFailure: error.toString()));
+            emit(
+              state.copyWith(alertFailure: error.toString(), loading: false),
+            );
           },
         );
   }
@@ -90,7 +96,6 @@ class HomeCubit extends Cubit<HomeState> {
   }
 
   Future<void> setMode({
-    required Environment environment,
     bool? isModeHivernage,
     bool? isModeChargeComplete,
     bool? isModeTestEtancheite,
@@ -101,7 +106,6 @@ class HomeCubit extends Cubit<HomeState> {
 
     final Either<String, String> result = await _repository.setMode(
       uid: uid,
-      environment: environment,
       isModeHivernage: isModeHivernage,
       isModeChargeComplete: isModeChargeComplete,
       isModeTestEtancheite: isModeTestEtancheite,

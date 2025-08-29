@@ -2,7 +2,8 @@ import 'package:auto_route/auto_route.dart';
 import 'package:depotcamp/app/ui/router/app_router.gr.dart';
 import 'package:depotcamp/app/ui/widgets/depot_camp_text_button.dart';
 import 'package:depotcamp/app/ui/widgets/depot_camp_text_form_field.dart';
-import 'package:depotcamp/core/ui/helpers/snackbar.dart';
+import 'package:depotcamp/core/ui/helpers/dialogs.dart';
+import 'package:depotcamp/core/ui/helpers/snackbars.dart';
 import 'package:depotcamp/login/ui/state/cubit/auth_cubit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -12,15 +13,21 @@ import 'package:depotcamp/core/ui/helpers/spacing.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 @RoutePage()
-class LoginScreen extends StatelessWidget {
+class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final emailController = TextEditingController();
-    final passwordController = TextEditingController();
-    final formKey = GlobalKey<FormState>();
+  State<LoginScreen> createState() => _LoginScreenState();
+}
 
+class _LoginScreenState extends State<LoginScreen> {
+  final emailController = TextEditingController();
+  final passwordController = TextEditingController();
+  final formKey = GlobalKey<FormState>();
+  bool _obscurePassword = true; // State to track password visibility
+
+  @override
+  Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
@@ -32,6 +39,9 @@ class LoginScreen extends StatelessWidget {
               },
               error: (message) {
                 showErrorSnackbar(context, message);
+              },
+              passwordResetSent: (message) {
+                showSuccessSnackbar(context, message);
               },
               orElse: () {},
             );
@@ -98,10 +108,19 @@ class LoginScreen extends StatelessWidget {
                     DepotCampTextFormField(
                       controller: passwordController,
                       hintText: "Mot de passe",
-                      isObscureText: true,
-                      suffixIcon: Icon(
-                        Icons.lock,
-                        color: ColorsManager.mainBlueColor,
+                      isObscureText: _obscurePassword,
+                      suffixIcon: IconButton(
+                        icon: Icon(
+                          _obscurePassword
+                              ? Icons.visibility_off
+                              : Icons.visibility,
+                          color: ColorsManager.mainBlueColor,
+                        ),
+                        onPressed: () {
+                          setState(() {
+                            _obscurePassword = !_obscurePassword;
+                          });
+                        },
                       ),
                       validator: (value) {
                         if (value == null || value.isEmpty) {
@@ -116,6 +135,22 @@ class LoginScreen extends StatelessWidget {
 
                     verticalSpace(20),
 
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: GestureDetector(
+                        onTap: () {
+                          Dialogs.showResetPasswordDialog(context);
+                        },
+                        child: Text(
+                          "Mot de passe oublié ?",
+                          style: CustomTextStyles.font18MainBlueMedium.copyWith(
+                            decoration: TextDecoration.underline,
+                            fontSize: 16.sp,
+                          ),
+                        ),
+                      ),
+                    ),
+                    verticalSpace(20),
                     // ==== Login Button ====
                     DepotCampTextButton(
                       buttonText: isLoading ? "Connexion..." : "Se connecter",
