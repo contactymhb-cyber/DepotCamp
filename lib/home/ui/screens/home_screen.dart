@@ -23,12 +23,6 @@ class _HomeScreenState extends State<HomeScreen> {
   final GlobalKey<FormState> _formKey = GlobalKey();
   final TextEditingController _sellPriceController = TextEditingController();
 
-  @override
-  void initState() {
-    super.initState();
-    context.read<HomeCubit>().loadClient();
-  }
-
   void _showSnackBarSuccess(String message) {
     ScaffoldMessenger.of(
       context,
@@ -51,32 +45,34 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
-      body: SafeArea(
-        child: BlocListener<HomeCubit, HomeState>(
-          listener: (context, state) {
-            if (state.alertSuccess != null) {
-              _showSnackBarSuccess(state.alertSuccess!);
-              context.read<HomeCubit>().clearAlerts();
-            }
-            if (state.alertFailure != null) {
-              _showSnackBarFailure(state.alertFailure!);
-              context.read<HomeCubit>().clearAlerts();
-            }
-            if (state.client != null) {
-              _sellPriceController.text =
-                  state.client!.sellPrice?.toStringAsFixed(0) ?? '';
-            }
-          },
-          child: BlocBuilder<HomeCubit, HomeState>(
-            builder: (context, state) {
-              if (state.client == null) {
-                return Center(child: Text("Aucun client trouvé"));
-              } else {
+      body: SingleChildScrollView(
+        child: SafeArea(
+          child: BlocListener<HomeCubit, HomeState>(
+            listener: (context, state) {
+              if (state.alertSuccess != null) {
+                _showSnackBarSuccess(state.alertSuccess!);
+                context.read<HomeCubit>().clearAlerts();
+              }
+              if (state.alertFailure != null) {
+                _showSnackBarFailure(state.alertFailure!);
+                context.read<HomeCubit>().clearAlerts();
+              }
+              if (state.client != null) {
                 _sellPriceController.text =
                     state.client!.sellPrice?.toStringAsFixed(0) ?? '';
-                return _buildContent(state, state.client!);
               }
             },
+            child: BlocBuilder<HomeCubit, HomeState>(
+              builder: (context, state) {
+                if (state.client == null) {
+                  return Center(child: Text("Aucun client trouvé"));
+                } else {
+                  _sellPriceController.text =
+                      state.client!.sellPrice?.toStringAsFixed(0) ?? '';
+                  return _buildContent(state, state.client!);
+                }
+              },
+            ),
           ),
         ),
       ),

@@ -1,8 +1,13 @@
 import 'dart:async';
 
 import 'package:dartz/dartz.dart';
+import 'package:depotcamp/app/repository/chat_message.dart';
+import 'package:depotcamp/app/repository/chat_metadata.dart';
+import 'package:depotcamp/app/repository/client.dart';
 import 'package:depotcamp/app/repository/repository.dart';
 import 'package:depotcamp/app/ui/environment.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'home_state.dart';
@@ -11,15 +16,19 @@ class HomeCubit extends Cubit<HomeState> {
   HomeCubit(this._repository) : super(HomeState());
 
   final Repository _repository;
-  StreamSubscription? _clientSubscription;
+  StreamSubscription<Client?>? _clientSubscription;
+  StreamSubscription<List<ChatMessage>>? _messagesSubscription;
+  StreamSubscription<ChatMetadata?>? _metadataSubscription;
 
   @override
   Future<void> close() {
     _clientSubscription?.cancel();
+    _messagesSubscription?.cancel();
+    _metadataSubscription?.cancel();
     return super.close();
   }
 
-  void loadClient() {
+  void watchClient() {
     emit(state.copyWith(loading: true));
 
     final uid = getCurrentUserId();
@@ -35,7 +44,8 @@ class HomeCubit extends Cubit<HomeState> {
     _clientSubscription = _repository
         .watchClient(uid)
         .listen(
-          (client) {
+          (Client? client) {
+            debugPrint("client=$client");
             if (client != null) {
               emit(state.copyWith(client: client));
             } else {
@@ -48,7 +58,92 @@ class HomeCubit extends Cubit<HomeState> {
         );
   }
 
+  void watchChat() {
+    try {
+      final uid = getCurrentUserId();
+      if (uid == null) {
+        emit(state.copyWith(alertFailure: "Utilisateur non connecté"));
+        return;
+      }
+      // Subscribe to messages
+      _messagesSubscription?.cancel();
+      _messagesSubscription = _repository
+          .watchMessages(uid)
+          .listen(
+            (messages) {
+              debugPrint("chatMessages: $messages");
+              emit(state.copyWith(chatMessages: messages));
+            },
+            onError: (error) {
+              debugPrint("chatMessages stream error: $error");
+            },
+          );
+
+      // Subscribe to metadata
+      _metadataSubscription?.cancel();
+      _metadataSubscription = _repository
+          .getChatMetadata(uid)
+          .listen(
+            (metadata) {
+              debugPrint("chatMetadata: $metadata");
+              emit(state.copyWith(chatMetadata: metadata));
+            },
+            onError: (error) {
+              debugPrint("chatMetadata stream error: $error");
+            },
+          );
+    } catch (error) {
+      debugPrint("loadChat error: $error");
+    }
+  }
+
+  Future<void> markChatAsRead() async {
+    try {
+      final uid = getCurrentUserId();
+      if (uid == null) {
+        emit(state.copyWith(alertFailure: "Utilisateur non connecté"));
+        return;
+      }
+      final Either<String, String> result = await _repository.markChatAsRead(
+        uid,
+      );
+      result.fold(
+        (failure) => debugPrint("markChatAsRead: $failure"),
+        (success) => debugPrint("markChatAsRead: $success"),
+      );
+    } catch (error) {
+      debugPrint('Error marking as read: $error');
+    }
+  }
+
+  Future<void> sendMessage(String message) async {
+    final user = getCurrentUser();
+    if (user == null) {
+      emit(state.copyWith(alertFailure: "Utilisateur non connecté"));
+      return;
+    }
+    emit(state.copyWith(sendingMessage: true));
+    final Either<String, void> result = await _repository.sendMessage(
+      message: message,
+      isSenderClient: true,
+      clientUid: user.uid,
+      senderUid: user.uid,
+    );
+    result.fold(
+      (String failure) {
+        debugPrint("sendMessage failure: $failure, message: $message");
+        emit(state.copyWith(sendingMessage: false));
+      },
+      (void success) {
+        debugPrint("sendMessage success: $message");
+        emit(state.copyWith(sendingMessage: false));
+      },
+    );
+  }
+
   String? getCurrentUserId() => _repository.getCurrentUser()?.uid;
+
+  User? getCurrentUser() => _repository.getCurrentUser();
 
   /// -----------------------
   /// 🔄 NEW METHODS

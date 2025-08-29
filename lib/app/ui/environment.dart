@@ -69,6 +69,7 @@ extension FlavorExtensions on Flavor {
   String get apiAcceptImmediateSell => '$_baseUrl/acceptImmediateSell';
   String get apiVerifyClient => '$_baseUrl/verifyClient';
   String get apiResetPassword => '$_baseUrl/resetPassword';
+  String get apiMarkChatAsRead => '$_baseUrl/markChatAsRead';
 }
 
 extension _StringExtensions on String {

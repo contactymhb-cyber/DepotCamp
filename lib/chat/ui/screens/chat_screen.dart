@@ -1,152 +1,160 @@
 import 'package:auto_route/annotations.dart';
-import 'package:depotcamp/app/ui/theme/custom_text_styles.dart';
-import 'package:depotcamp/app/ui/theme/colors_manager.dart';
+import 'package:depotcamp/chat/ui/widgets/chat_message_widget.dart';
+import 'package:depotcamp/chat/ui/widgets/message_input.dart';
 import 'package:depotcamp/core/ui/helpers/spacing.dart';
+import 'package:depotcamp/home/ui/state/cubit/home_cubit.dart';
+import 'package:depotcamp/home/ui/state/cubit/home_state.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 @RoutePage()
-class ChatScreen extends StatelessWidget {
+class ChatScreen extends StatefulWidget {
   const ChatScreen({super.key});
 
   @override
+  State<ChatScreen> createState() => _ChatScreenState();
+}
+
+class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
+  final ScrollController _scrollController = ScrollController();
+
+  @override
+  void initState() {
+    WidgetsBinding.instance.addPostFrameCallback((Duration time) async {
+      if (time.inSeconds > 2) {
+        await context.read<HomeCubit>().markChatAsRead();
+      }
+    });
+    WidgetsBinding.instance.addObserver(this);
+    super.initState();
+    _scrollToBottom();
+  }
+
+  @override
+  Future<void> didChangeAppLifecycleState(AppLifecycleState state) async {
+    if (state == AppLifecycleState.resumed) {
+      await context.read<HomeCubit>().markChatAsRead();
+    }
+  }
+
+  void _scrollToBottom() {
+    if (_scrollController.hasClients) {
+      _scrollController.animateTo(
+        _scrollController.position.maxScrollExtent,
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeOut,
+      );
+    }
+  }
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.white,
-      body: Stack(
-        children: [
-          // ==== Background pattern ====
-          // Positioned.fill(
-          //   child: Image.asset(
-          //     'assets/images/bg_vehicles.png', // repeated vehicles image
-          //     fit: BoxFit.cover,
-          //   ),
-          // ),
-
-          // ==== Chat content ====
-          Column(
-            children: [
-              verticalSpace(10),
-
-              // ==== Logo ====
-              Image.asset(
-                'assets/icons/logo.png',
-                fit: BoxFit.contain,
-                height: 150.h,
-              ),
-
-              verticalSpace(10),
-
-              // ==== Live Chat banner ====
-              horizontalSpace(6),
-              Image.asset(
-                'assets/icons/live-chat.png',
-                fit: BoxFit.contain,
-                width: 100.w,
-              ),
-
-              verticalSpace(20),
-
-              // ==== Chat bubbles ====
-              Expanded(
-                child: ListView(
-                  padding: EdgeInsets.symmetric(horizontal: 16.w),
-                  children: [
-                    _buildMessage("Bonjour !", isMe: false),
-                    _buildMessage(
-                      "Bonjour, en quoi puis-je vous aider ?",
-                      isMe: true,
+    return BlocConsumer<HomeCubit, HomeState>(
+      listener: (context, state) async {
+        if (state.chatMessages.isNotEmpty) {
+          await context.read<HomeCubit>().markChatAsRead();
+        }
+        _scrollToBottom();
+      },
+      builder: (context, state) {
+        return Scaffold(
+          backgroundColor: Colors.white,
+          persistentFooterButtons: [
+            MessageInput(onSendMessage: context.read<HomeCubit>().sendMessage),
+          ],
+          body: Padding(
+            padding: EdgeInsets.only(
+              bottom: MediaQuery.of(context).viewInsets.bottom,
+            ),
+            child: Stack(
+              children: [
+                // ==== Background pattern ====
+                // Positioned.fill(
+                //   child: Image.asset(
+                //     'assets/images/bg_vehicles.png', // repeated vehicles image
+                //     fit: BoxFit.cover,
+                //   ),
+                // ),
+                CustomScrollView(
+                  controller: _scrollController,
+                  slivers: [
+                    SliverToBoxAdapter(
+                      child: SizedBox(
+                        width: 100.w,
+                        height: 100.w,
+                        child: FittedBox(
+                          child: Image.asset(
+                            'assets/icons/logo.png',
+                            fit: BoxFit.contain,
+                            height: 150.h,
+                          ),
+                        ),
+                      ),
                     ),
-                    _buildMessage(
-                      "Pouvez-vous me donner des nouvelles de la vente de mon camping car ?",
-                      isMe: false,
+
+                    SliverToBoxAdapter(child: verticalSpace(10)),
+
+                    // ==== Live Chat banner ====
+                    SliverToBoxAdapter(child: horizontalSpace(6)),
+                    SliverToBoxAdapter(
+                      child: SizedBox(
+                        width: 72.w,
+                        height: 72.w,
+                        child: FittedBox(
+                          child: Image.asset(
+                            'assets/icons/live-chat.png',
+                            fit: BoxFit.contain,
+                            width: 100.w,
+                          ),
+                        ),
+                      ),
                     ),
-                    _buildMessage("Oui bien-sûr", isMe: true),
-                    _buildMessage(
-                      "Nous avons eu de nombreuses touches sur votre véhicule mais nous n’avons toujours pas d’offre sérieuse. Nous sommes confiants et revenons très vite vers vous.",
-                      isMe: true,
-                    ),
+
+                    SliverToBoxAdapter(child: verticalSpace(20)),
+
+                    // ==== Chat bubbles ====
+                    if (state.chatMessages.isEmpty)
+                      SliverToBoxAdapter(
+                        child: const Center(
+                          child: Text(
+                            'No messages yet.\nStart a conversation!',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(color: Colors.grey),
+                          ),
+                        ),
+                      )
+                    else
+                      SliverPadding(
+                        padding: EdgeInsets.symmetric(horizontal: 12),
+                        sliver: SliverList.builder(
+                          // padding: EdgeInsets.symmetric(horizontal: 16.w),
+                          // controller: _scrollController,
+                          // reverse: true,
+                          itemCount: state.chatMessages.length,
+                          itemBuilder: (context, index) {
+                            final reversedIndex =
+                                state.chatMessages.length - 1 - index;
+                            return MessageWidget(
+                              message: state.chatMessages[reversedIndex],
+                            );
+                          },
+                        ),
+                      ),
+                    SliverToBoxAdapter(child: verticalSpace(10)),
                   ],
                 ),
-              ),
-
-              // ==== Message input ====
-              _buildMessageInput(),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildMessage(String text, {required bool isMe}) {
-    return Align(
-      alignment: isMe ? Alignment.centerRight : Alignment.centerLeft,
-      child: Container(
-        margin: EdgeInsets.symmetric(vertical: 6.h),
-        padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 10.h),
-        decoration: BoxDecoration(
-          color: isMe ? ColorsManager.mainGreenColor : Colors.white,
-          borderRadius: BorderRadius.circular(18.r),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.05),
-              blurRadius: 4,
-              offset: const Offset(0, 2),
-            ),
-          ],
-        ),
-        constraints: BoxConstraints(maxWidth: 280.w),
-        child: Text(
-          text,
-          style: isMe
-              ? CustomTextStyles.font14GreyMedium.copyWith(color: Colors.white)
-              : CustomTextStyles.font14DarkGreyRegular,
-        ),
-      ),
-    );
-  }
-
-  Widget _buildMessageInput() {
-    return Container(
-      padding: EdgeInsets.all(12.w),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.05),
-            blurRadius: 4,
-            offset: const Offset(0, -2),
-          ),
-        ],
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: TextField(
-              decoration: InputDecoration(
-                hintText: "Écrire un message...",
-                hintStyle: CustomTextStyles.font14GreyRegular,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(30.r),
-                  borderSide: BorderSide(color: Colors.grey.withOpacity(0.4)),
-                ),
-                contentPadding: EdgeInsets.symmetric(horizontal: 14.w),
-              ),
+              ],
             ),
           ),
-          horizontalSpace(10),
-          Container(
-            width: 45.w,
-            height: 45.w,
-            decoration: BoxDecoration(
-              color: ColorsManager.mainGreenColor,
-              shape: BoxShape.circle,
-            ),
-            child: const Icon(Icons.send, color: Colors.white),
-          ),
-        ],
-      ),
+        );
+      },
     );
   }
 }

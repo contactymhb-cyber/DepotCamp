@@ -95,6 +95,11 @@ class Client {
   }
 
   String get fullName => '$firstName $lastName'.toUpperCase();
+
+  @override
+  String toString() {
+    return 'Client{id: $id, firstName: $firstName, lastName: $lastName, email: $email, phone: $phone, mode: $mode, isSelected: $isSelected, vehicleStatus: $vehicleStatus, vehicleBrand: $vehicleBrand, vehicleModel: $vehicleModel, vehiclePlate: $vehiclePlate, vehicleLocationLat: $vehicleLocationLat, vehicleLocationLng: $vehicleLocationLng, sellPrice: $sellPrice, immediateSellPrice: $immediateSellPrice, referralPlate1: $referralPlate1, referralPlate2: $referralPlate2, referralPlate3: $referralPlate3}';
+  }
 }
 
 enum VehicleStatus { enVente, vendu }

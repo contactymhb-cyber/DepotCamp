@@ -26,10 +26,36 @@ Future<void> main() async {
   final FirebaseFirestore firestore = FirebaseFirestore.instanceFor(
     app: firebaseApp,
   );
-  final FirebaseMessaging firebaseMessaging= FirebaseMessaging.instance;
+  final FirebaseMessaging firebaseMessaging = FirebaseMessaging.instance;
   await firebaseApp.setAutomaticDataCollectionEnabled(true);
   await crashlytics.setCrashlyticsCollectionEnabled(true);
-  await NotificationService().initialize();
+  final Dio dio = Dio()
+    ..interceptors.addAll([
+      PrettyDioLogger(
+        enabled: true,
+        responseHeader: true,
+        error: true,
+        request: true,
+        requestBody: true,
+        requestHeader: true,
+        responseBody: true,
+      ),
+      // AuthorizationInterceptor(),
+
+      // Response interceptor (handles auth errors)
+      // ResponseInterceptor(
+      //   onTokenExpired: () async => firebaseAuth.signOut(),
+      //   onUnauthorized: () async => firebaseAuth.signOut(),
+      // ),
+    ]);
+  final NotificationService notificationService = NotificationService(
+    dio: dio,
+    firebaseAuth: firebaseAuth,
+    firestore: firestore,
+    firebaseMessaging: firebaseMessaging,
+  );
+
+  await notificationService.initialize();
 
   runApp(
     MultiRepositoryProvider(
@@ -39,27 +65,12 @@ Future<void> main() async {
         RepositoryProvider<FirebaseAuth>(create: (context) => firebaseAuth),
         RepositoryProvider<FirebaseFirestore>(create: (context) => firestore),
         RepositoryProvider<FirebaseFirestore>(create: (context) => firestore),
-        RepositoryProvider<FirebaseMessaging>(create: (context) => firebaseMessaging),
-        RepositoryProvider<Dio>(
-          create: (context) => Dio()
-            ..interceptors.addAll([
-              PrettyDioLogger(
-                enabled: true,
-                responseHeader: true,
-                error: true,
-                request: true,
-                requestBody: true,
-                requestHeader: true,
-                responseBody: true,
-              ),
-              // AuthorizationInterceptor(),
-
-              // Response interceptor (handles auth errors)
-              // ResponseInterceptor(
-              //   onTokenExpired: () async => firebaseAuth.signOut(),
-              //   onUnauthorized: () async => firebaseAuth.signOut(),
-              // ),
-            ]),
+        RepositoryProvider<FirebaseMessaging>(
+          create: (context) => firebaseMessaging,
+        ),
+        RepositoryProvider<Dio>(create: (context) => dio),
+        RepositoryProvider<NotificationService>(
+          create: (context) => notificationService,
         ),
       ],
       child: MultiBlocProvider(
