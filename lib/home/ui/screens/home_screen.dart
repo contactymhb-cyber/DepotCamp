@@ -3,7 +3,6 @@ import 'package:depotcamp/app/repository/client.dart';
 import 'package:depotcamp/app/ui/theme/colors_manager.dart';
 import 'package:depotcamp/app/ui/theme/custom_text_styles.dart';
 import 'package:depotcamp/core/ui/helpers/dialogs.dart';
-import 'package:depotcamp/core/ui/helpers/snackbars.dart';
 import 'package:depotcamp/core/ui/helpers/spacing.dart';
 import 'package:depotcamp/home/ui/state/cubit/home_cubit.dart';
 import 'package:depotcamp/home/ui/state/cubit/home_state.dart';
@@ -23,10 +22,16 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   final TextEditingController _sellPriceController = TextEditingController();
 
-  @override
-  void initState() {
-    super.initState();
-    context.read<HomeCubit>().loadClient();
+  void _showSnackBarSuccess(String message) {
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  void _showSnackBarFailure(String failure) {
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(failure)));
   }
 
   @override
@@ -39,40 +44,34 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
-      body: SafeArea(
-        child: BlocListener<HomeCubit, HomeState>(
-          listener: (context, state) {
-            if (state.alertSuccess != null) {
-              showSuccessSnackbar(context, state.alertSuccess!);
-              context.read<HomeCubit>().clearAlerts();
-            }
-            if (state.alertFailure != null) {
-              showErrorSnackbar(context, state.alertFailure!);
-              context.read<HomeCubit>().clearAlerts();
-            }
-            if (state.client != null) {
-              _sellPriceController.text =
-                  (state.client!.sellPrice?.toStringAsFixed(0) ?? '');
-            }
-          },
-          child: BlocBuilder<HomeCubit, HomeState>(
-            builder: (context, state) {
-              if (state.loading) {
-                return const Center(child: CircularProgressIndicator());
+      body: SingleChildScrollView(
+        child: SafeArea(
+          child: BlocListener<HomeCubit, HomeState>(
+            listener: (context, state) {
+              if (state.alertSuccess != null) {
+                _showSnackBarSuccess(state.alertSuccess!);
+                context.read<HomeCubit>().clearAlerts();
               }
-              if (state.client == null) {
-                return Center(
-                  child: Text(
-                    "Aucun client trouvé",
-                    style: CustomTextStyles.font28MainBlueBold,
-                  ),
-                );
-              } else {
+              if (state.alertFailure != null) {
+                _showSnackBarFailure(state.alertFailure!);
+                context.read<HomeCubit>().clearAlerts();
+              }
+              if (state.client != null) {
                 _sellPriceController.text =
-                    (state.client!.sellPrice?.toStringAsFixed(0) ?? '');
-                return _buildContent(state, state.client!);
+                    state.client!.sellPrice?.toStringAsFixed(0) ?? '';
               }
             },
+            child: BlocBuilder<HomeCubit, HomeState>(
+              builder: (context, state) {
+                if (state.client == null) {
+                  return Center(child: Text("Aucun client trouvé"));
+                } else {
+                  _sellPriceController.text =
+                      state.client!.sellPrice?.toStringAsFixed(0) ?? '';
+                  return _buildContent(state, state.client!);
+                }
+              },
+            ),
           ),
         ),
       ),

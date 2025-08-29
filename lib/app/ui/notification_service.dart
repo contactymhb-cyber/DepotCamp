@@ -2,6 +2,13 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:dartz/dartz.dart';
+import 'package:depotcamp/app/repository/repository.dart';
+import 'package:depotcamp/app/ui/router/app_router.gr.dart';
+import 'package:depotcamp/app/ui/screens/app_widget.dart';
+import 'package:dio/dio.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
@@ -18,13 +25,21 @@ Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
 }
 
 class NotificationService {
-  static final NotificationService _instance = NotificationService._internal();
+  final Dio _dio;
+  final FirebaseAuth _firebaseAuth;
+  final FirebaseFirestore _firestore;
+  final FirebaseMessaging _firebaseMessaging;
 
-  factory NotificationService() => _instance;
+  NotificationService({
+    required Dio dio,
+    required FirebaseAuth firebaseAuth,
+    required FirebaseFirestore firestore,
+    required FirebaseMessaging firebaseMessaging,
+  }) : _dio = dio,
+       _firebaseAuth = firebaseAuth,
+       _firestore = firestore,
+       _firebaseMessaging = firebaseMessaging;
 
-  NotificationService._internal();
-
-  final FirebaseMessaging _firebaseMessaging = FirebaseMessaging.instance;
   static final FlutterLocalNotificationsPlugin _localNotifications =
       FlutterLocalNotificationsPlugin();
 
@@ -49,10 +64,23 @@ class NotificationService {
     await _setupFCM();
 
     // Get and save FCM token
-    await _setupToken();
+    await _setupToken(
+      dio: _dio,
+      firestore: _firestore,
+      auth: _firebaseAuth,
+      firebaseMessaging: _firebaseMessaging,
+    );
 
     // Handle token refresh
-    _firebaseMessaging.onTokenRefresh.listen(_saveToken);
+    _firebaseMessaging.onTokenRefresh.listen(
+      (String token) async => _saveToken(
+        token: token,
+        dio: _dio,
+        firestore: _firestore,
+        auth: _firebaseAuth,
+        firebaseMessaging: _firebaseMessaging,
+      ),
+    );
   }
 
   // Request notification permissions
@@ -68,12 +96,12 @@ class NotificationService {
     );
 
     if (settings.authorizationStatus == AuthorizationStatus.authorized) {
-      print('User granted permission');
+      debugPrint('User granted permission');
     } else if (settings.authorizationStatus ==
         AuthorizationStatus.provisional) {
-      print('User granted provisional permission');
+      debugPrint('User granted provisional permission');
     } else {
-      print('User declined or has not accepted permission');
+      debugPrint('User declined or has not accepted permission');
     }
 
     // iOS specific foreground notification settings
@@ -135,7 +163,7 @@ class NotificationService {
 
     // Handle messages when app is in foreground
     FirebaseMessaging.onMessage.listen((RemoteMessage message) {
-      print('Foreground message received: ${message.messageId}');
+      debugPrint('Foreground message received: ${message.messageId}');
       _handleMessage(message);
       _showNotification(message);
 
@@ -145,7 +173,7 @@ class NotificationService {
 
     // Handle message tap when app is in background but not terminated
     FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
-      print('Message opened app: ${message.messageId}');
+      debugPrint('Message opened app: ${message.messageId}');
       _handleMessageOpen(message);
     });
 
@@ -153,37 +181,65 @@ class NotificationService {
     RemoteMessage? initialMessage = await FirebaseMessaging.instance
         .getInitialMessage();
     if (initialMessage != null) {
-      print('App opened from terminated state: ${initialMessage.messageId}');
+      debugPrint(
+        'App opened from terminated state: ${initialMessage.messageId}',
+      );
       _handleMessageOpen(initialMessage);
     }
   }
 
   // Get and save FCM token
-  Future<void> _setupToken() async {
+  Future<void> _setupToken({
+    required Dio dio,
+    required FirebaseFirestore firestore,
+    required FirebaseAuth auth,
+    required FirebaseMessaging firebaseMessaging,
+  }) async {
     String? token = await _firebaseMessaging.getToken();
     if (token != null) {
-      await _saveToken(token);
+      await _saveToken(
+        token: token,
+        dio: dio,
+        firestore: firestore,
+        auth: auth,
+        firebaseMessaging: firebaseMessaging,
+      );
     }
 
     // For iOS, we might need APNs token
     if (Platform.isIOS) {
       String? apnsToken = await _firebaseMessaging.getAPNSToken();
-      print('APNs Token: $apnsToken');
+      debugPrint('APNs Token: $apnsToken');
     }
   }
 
   // Save token to your backend
-  Future<void> _saveToken(String token) async {
-    print('FCM Token: $token');
+  Future<void> _saveToken({
+    required String token,
+    required Dio dio,
+    required FirebaseFirestore firestore,
+    required FirebaseAuth auth,
+    required FirebaseMessaging firebaseMessaging,
+  }) async {
+    debugPrint('FCM Token: $token');
 
-    // TODO: Save token to your backend using SaveFCMTokenRepository
-    // Example:
-    // await SaveFCMTokenRepository.saveFCMToken(
-    //   uid: currentUser.uid,
-    //   token: token,
-    //   email: currentUser.email,
-    //   environment: environment,
-    // );
+    final Repository repository = Repository(
+      auth: auth,
+      firestore: firestore,
+      firebaseMessaging: firebaseMessaging,
+      dio: dio,
+    );
+    final user = auth.currentUser;
+    if (user == null) return;
+    final Either<String, String> resul = await repository.saveFCMToken(
+      uid: user.uid,
+      token: token,
+      email: user.email!,
+    );
+    resul.fold(
+      (l) => debugPrint('Error saving FCM token ($token): $l'),
+      (r) => debugPrint('FCM token ($token) saved: $r'),
+    );
   }
 
   // Show local notification
@@ -242,7 +298,7 @@ class NotificationService {
         final Map<String, dynamic> data = json.decode(response.payload!);
         _navigateBasedOnData(data);
       } catch (e) {
-        print('Error parsing notification payload: $e');
+        debugPrint('Error parsing notification payload: $e');
       }
     }
   }
@@ -254,10 +310,10 @@ class NotificationService {
     // Handle different notification types based on data
     if (data['type'] == 'chat') {
       // Handle chat notification
-      print('New chat message from: ${data['chatId']}');
-    } else if (data['type'] == 'status_update') {
+      debugPrint('New chat message from: ${data['chatId']}');
+    } else {
       // Handle status update
-      print('Status updated for: ${data['vehicleId']}');
+      debugPrint('Status updated for: ${data['vehicleId']}');
     }
     // Add more cases as needed
   }
@@ -270,12 +326,10 @@ class NotificationService {
 
   // Navigate based on notification data
   void _navigateBasedOnData(Map<String, dynamic> data) {
-    // TODO: Implement navigation based on your app structure
-    // Example:
     if (data['type'] == 'chat') {
-      // Navigator.pushNamed(context, '/chat', arguments: data['chatId']);
-    } else if (data['type'] == 'status_update') {
-      // Navigator.pushNamed(context, '/vehicle', arguments: data['vehicleId']);
+      appRouter.push(AppHostRoute(children: [ChatRoute()]));
+    } else {
+      appRouter.push(const AppHostRoute(children: [HomeRoute()]));
     }
   }
 

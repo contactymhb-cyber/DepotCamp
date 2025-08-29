@@ -4,6 +4,7 @@ import "package:depotcamp/app/ui/screens/app_tab.dart";
 import "package:depotcamp/app/ui/theme/colors_manager.dart";
 import "package:depotcamp/app/ui/theme/custom_text_styles.dart";
 import "package:depotcamp/app/ui/theme/font_weight_helper.dart";
+import "package:depotcamp/home/ui/state/cubit/home_cubit.dart";
 import "package:depotcamp/login/ui/state/cubit/auth_cubit.dart";
 import "package:flutter/material.dart";
 import "package:flutter_bloc/flutter_bloc.dart";
@@ -21,6 +22,19 @@ class _AppHostScreenState extends State<AppHostScreen> {
   final GlobalKey<AutoTabsRouterState> _key = GlobalKey();
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey();
   bool _drawerDisplayed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    context.read<HomeCubit>().watchClient();
+    context.read<HomeCubit>().watchChat();
+  }
+
+  @override
+  void dispose() {
+    context.read<HomeCubit>().close();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) => AutoTabsScaffold(

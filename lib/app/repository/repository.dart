@@ -8,6 +8,10 @@ import 'package:depotcamp/app/ui/environment.dart';
 import 'package:dio/dio.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/foundation.dart';
+
+import 'chat_message.dart';
+import 'chat_metadata.dart';
 
 class Repository {
   final Dio dio;
@@ -77,6 +81,49 @@ class Repository {
       if (snapshot.exists) return Client.fromJson(snapshot.data()!);
       return null;
     });
+  }
+
+  Stream<List<ChatMessage>> watchMessages(String clientUid) {
+    try {
+      return firestore
+          .collection('chat')
+          .doc(clientUid)
+          .collection('messages')
+          .orderBy('timestamp', descending: true)
+          .snapshots()
+          .map((snapshot) {
+            return snapshot.docs
+                .map((doc) => ChatMessage.fromFirestore(doc))
+                .toList();
+          })
+          .handleError((error) {
+            debugPrint('Error fetching messages: $error');
+            return <ChatMessage>[];
+          });
+    } catch (e) {
+      debugPrint('Error setting up messages stream: $e');
+      return Stream.value([]);
+    }
+  }
+
+  Stream<ChatMetadata?> getChatMetadata(String clientUid) {
+    try {
+      return firestore
+          .collection('chat')
+          .doc(clientUid)
+          .snapshots()
+          .map((snapshot) {
+            if (!snapshot.exists) return null;
+            return ChatMetadata.fromMap(snapshot.data()!);
+          })
+          .handleError((error) {
+            debugPrint('Error fetching metadata: $error');
+            return null;
+          });
+    } catch (e) {
+      debugPrint('Error setting up metadata stream: $e');
+      return Stream.value(null);
+    }
   }
 
   Future<Either<String, String>> resetPassword(String email) async {
@@ -202,12 +249,99 @@ class Repository {
     }
   }
 
+  Future<Either<String, String>> markChatAsRead(String clientUid) async {
+    // Validation simple
+    if (clientUid.trim().isEmpty) {
+      return const Left('Client UID est requis');
+    }
+
+    try {
+      final response = await dio.post(
+        Environment.flavor.apiMarkChatAsRead,
+        data: {'uid': clientUid.trim()},
+        options: Options(
+          validateStatus: (status) => status != null && status < 600,
+        ),
+      );
+
+      // Succès
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        final data = response.data;
+        if (data is Map<String, dynamic>) {
+          final message = data['message']?.toString() ?? 'Opération réussie';
+          return Right(message);
+        }
+        return const Right('Opération réussie');
+      }
+
+      // Erreurs côté client
+      if (response.statusCode == 400) {
+        final data = response.data;
+        if (data is Map<String, dynamic>) {
+          return Left(data['error']?.toString() ?? 'Requête invalide');
+        }
+        return const Left('Requête invalide');
+      }
+
+      if (response.statusCode == 405) {
+        return const Left('Méthode non autorisée');
+      }
+
+      // Erreur serveur
+      if (response.statusCode == 500) {
+        final data = response.data;
+        if (data is Map<String, dynamic>) {
+          return Left(data['error']?.toString() ?? 'Erreur interne du serveur');
+        }
+        return const Left('Erreur interne du serveur');
+      }
+
+      return Left('Erreur inattendue (Code: ${response.statusCode})');
+    } on DioException catch (e) {
+      if (e.type == DioExceptionType.connectionTimeout) {
+        return const Left('Connexion expirée. Vérifiez votre connexion');
+      }
+      if (e.type == DioExceptionType.sendTimeout) {
+        return const Left('Envoi expiré. Connexion trop lente');
+      }
+      if (e.type == DioExceptionType.receiveTimeout) {
+        return const Left('Réception expirée. Le serveur met trop de temps');
+      }
+      if (e.type == DioExceptionType.connectionError) {
+        if (e.error is SocketException) {
+          return const Left('Aucune connexion internet');
+        }
+        return const Left('Erreur de connexion au serveur');
+      }
+      if (e.type == DioExceptionType.cancel) {
+        return const Left('Requête annulée');
+      }
+      if (e.type == DioExceptionType.badCertificate) {
+        return const Left('Certificat de sécurité invalide');
+      }
+      if (e.type == DioExceptionType.unknown) {
+        if (e.error is SocketException) {
+          return const Left('Aucune connexion internet disponible');
+        }
+        return Left('Erreur inconnue: ${e.message ?? "Erreur"}');
+      }
+      return Left('Erreur réseau: ${e.message ?? "Erreur inconnue"}');
+    } on SocketException {
+      return const Left('Aucune connexion internet');
+    } on TimeoutException {
+      return const Left('La requête a expiré');
+    } on FormatException {
+      return const Left('Format de réponse invalide');
+    } catch (e) {
+      return Left('Erreur inattendue: ${e.toString()}');
+    }
+  }
+
   Future<Either<String, void>> sendMessage({
     required String message,
     required bool isSenderClient,
     required String clientUid,
-    required String sender,
-    required Environment environment,
+    required String senderUid,
   }) async {
     // Input validation
     if (message.trim().isEmpty) {
@@ -216,7 +350,7 @@ class Repository {
     if (clientUid.trim().isEmpty) {
       return const Left('Client UID est requis');
     }
-    if (sender.trim().isEmpty) {
+    if (senderUid.trim().isEmpty) {
       return const Left('L\'expéditeur est requis');
     }
     if (message.length > 5000) {
@@ -230,7 +364,7 @@ class Repository {
           'message': message.trim(),
           'isSenderClient': isSenderClient,
           'clientUid': clientUid.trim(),
-          'sender': sender.trim(),
+          'senderUid': senderUid.trim(),
         },
         options: Options(
           validateStatus: (status) => status != null && status < 600,

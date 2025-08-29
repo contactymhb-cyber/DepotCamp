@@ -22,14 +22,6 @@ class _ModeScreenState extends State<ModeScreen> {
   String? _currentlyUpdatingMode;
 
   @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      context.read<HomeCubit>().loadClient();
-    });
-  }
-
-  @override
   Widget build(BuildContext context) {
     return BlocListener<HomeCubit, HomeState>(
       listener: (context, state) {
