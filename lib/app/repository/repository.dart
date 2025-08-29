@@ -249,7 +249,9 @@ class Repository {
     }
   }
 
-  Future<Either<String, String>> markChatAsRead(String clientUid) async {
+  Future<Either<String, String>> markChatAsReadByClient(
+    String clientUid,
+  ) async {
     // Validation simple
     if (clientUid.trim().isEmpty) {
       return const Left('Client UID est requis');
@@ -257,7 +259,7 @@ class Repository {
 
     try {
       final response = await dio.post(
-        Environment.flavor.apiMarkChatAsRead,
+        Environment.flavor.apiMarkChatAsReadByClient,
         data: {'uid': clientUid.trim()},
         options: Options(
           validateStatus: (status) => status != null && status < 600,
@@ -268,10 +270,15 @@ class Repository {
       if (response.statusCode == 200 || response.statusCode == 201) {
         final data = response.data;
         if (data is Map<String, dynamic>) {
-          final message = data['message']?.toString() ?? 'Opération réussie';
+          if (data['success'] == true && data['message'] != null) {
+            return Right(data['message'].toString());
+          }
+          final message =
+              data['message']?.toString() ??
+              'Chat marqué comme lu par le client';
           return Right(message);
         }
-        return const Right('Opération réussie');
+        return const Right('Chat marqué comme lu par le client');
       }
 
       // Erreurs côté client

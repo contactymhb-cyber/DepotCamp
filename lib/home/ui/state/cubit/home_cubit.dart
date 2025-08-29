@@ -110,9 +110,8 @@ class HomeCubit extends Cubit<HomeState> {
         emit(state.copyWith(alertFailure: "Utilisateur non connecté"));
         return;
       }
-      final Either<String, String> result = await _repository.markChatAsRead(
-        uid,
-      );
+      final Either<String, String> result = await _repository
+          .markChatAsReadByClient(uid);
       result.fold(
         (failure) => debugPrint("markChatAsRead: $failure"),
         (success) => debugPrint("markChatAsRead: $success"),
