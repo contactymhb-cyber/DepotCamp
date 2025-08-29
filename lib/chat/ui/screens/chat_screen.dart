@@ -25,10 +25,10 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       if (time.inSeconds > 2) {
         await context.read<HomeCubit>().markChatAsRead();
       }
+      await _scrollToBottom();
     });
     WidgetsBinding.instance.addObserver(this);
     super.initState();
-    _scrollToBottom();
   }
 
   @override
@@ -38,9 +38,9 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     }
   }
 
-  void _scrollToBottom() {
+  Future<void> _scrollToBottom() async {
     if (_scrollController.hasClients) {
-      _scrollController.animateTo(
+      await _scrollController.animateTo(
         _scrollController.position.maxScrollExtent,
         duration: const Duration(milliseconds: 300),
         curve: Curves.easeOut,
@@ -61,7 +61,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         if (state.chatMessages.isNotEmpty) {
           await context.read<HomeCubit>().markChatAsRead();
         }
-        _scrollToBottom();
+        await _scrollToBottom();
       },
       builder: (context, state) {
         return Scaffold(

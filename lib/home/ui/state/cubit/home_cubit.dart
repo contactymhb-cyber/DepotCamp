@@ -5,7 +5,6 @@ import 'package:depotcamp/app/repository/chat_message.dart';
 import 'package:depotcamp/app/repository/chat_metadata.dart';
 import 'package:depotcamp/app/repository/client.dart';
 import 'package:depotcamp/app/repository/repository.dart';
-import 'package:depotcamp/app/ui/environment.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -47,13 +46,20 @@ class HomeCubit extends Cubit<HomeState> {
           (Client? client) {
             debugPrint("client=$client");
             if (client != null) {
-              emit(state.copyWith(client: client));
+              emit(state.copyWith(client: client, loading: false));
             } else {
-              emit(state.copyWith(alertFailure: "Client introuvable"));
+              emit(
+                state.copyWith(
+                  alertFailure: "Client introuvable",
+                  loading: false,
+                ),
+              );
             }
           },
           onError: (error) {
-            emit(state.copyWith(alertFailure: error.toString()));
+            emit(
+              state.copyWith(alertFailure: error.toString(), loading: false),
+            );
           },
         );
   }
@@ -185,7 +191,6 @@ class HomeCubit extends Cubit<HomeState> {
   }
 
   Future<void> setMode({
-    required Environment environment,
     bool? isModeHivernage,
     bool? isModeChargeComplete,
     bool? isModeTestEtancheite,
@@ -196,7 +201,6 @@ class HomeCubit extends Cubit<HomeState> {
 
     final Either<String, String> result = await _repository.setMode(
       uid: uid,
-      environment: environment,
       isModeHivernage: isModeHivernage,
       isModeChargeComplete: isModeChargeComplete,
       isModeTestEtancheite: isModeTestEtancheite,

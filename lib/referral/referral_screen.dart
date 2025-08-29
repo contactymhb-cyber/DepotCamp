@@ -1,6 +1,7 @@
 import 'package:auto_route/annotations.dart';
 import 'package:depotcamp/app/ui/theme/colors_manager.dart';
 import 'package:depotcamp/app/ui/theme/custom_text_styles.dart';
+import 'package:depotcamp/app/ui/theme/font_weight_helper.dart';
 import 'package:depotcamp/core/ui/helpers/spacing.dart';
 import 'package:depotcamp/home/ui/state/cubit/home_cubit.dart';
 import 'package:depotcamp/home/ui/state/cubit/home_state.dart';
@@ -21,7 +22,6 @@ class _ReferralScreenState extends State<ReferralScreen> {
   final _plate1Controller = TextEditingController();
   final _plate2Controller = TextEditingController();
   final _plate3Controller = TextEditingController();
-  final GlobalKey<FormState> _formKey = GlobalKey();
   int _platesCount = 0;
 
   String get _rewardsAmount {
@@ -37,6 +37,215 @@ class _ReferralScreenState extends State<ReferralScreen> {
   }
 
   @override
+  void dispose() {
+    _plate1Controller.dispose();
+    _plate2Controller.dispose();
+    _plate3Controller.dispose();
+    super.dispose();
+  }
+
+  void _showPlateDialog(BuildContext context, int plateNumber) {
+    String currentPlate = "";
+    switch (plateNumber) {
+      case 1:
+        currentPlate = _plate1Controller.text;
+        break;
+      case 2:
+        currentPlate = _plate2Controller.text;
+        break;
+      case 3:
+        currentPlate = _plate3Controller.text;
+        break;
+    }
+
+    final TextEditingController dialogController = TextEditingController(
+      text: currentPlate,
+    );
+    final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
+
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return Dialog(
+          backgroundColor: Colors.white,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20.r),
+          ),
+          child: Padding(
+            padding: EdgeInsets.all(24.w),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // Title
+                Text(
+                  "Plaque d'immatriculation",
+                  style: CustomTextStyles.font18MainBlueMedium.copyWith(
+                    fontWeight: FontWeightHelper.bold,
+                    fontSize: 20.sp,
+                  ),
+                ),
+
+                SizedBox(height: 16.h),
+
+                // Divider
+                Container(
+                  height: 1.h,
+                  color: ColorsManager.greyColor.withOpacity(0.3),
+                ),
+
+                SizedBox(height: 20.h),
+
+                // Instruction text
+                Text(
+                  'Veuillez entrer la plaque d\'immatriculation :',
+                  textAlign: TextAlign.center,
+                  style: CustomTextStyles.font16GreyMedium.copyWith(
+                    color: ColorsManager.darkGreyColor,
+                  ),
+                ),
+
+                SizedBox(height: 16.h),
+
+                // Input field
+                Form(
+                  key: _formKey,
+                  child: TextFormField(
+                    controller: dialogController,
+                    autovalidateMode: AutovalidateMode.onUserInteraction,
+                    validator: validateVehiclePlateOptional,
+                    textAlign: TextAlign.center,
+                    style: CustomTextStyles.font26DarkGreySemiBold.copyWith(
+                      color: Colors.black,
+                      fontSize: 22.sp,
+                      fontWeight: FontWeightHelper.bold,
+                    ),
+                    decoration: InputDecoration(
+                      hintText: 'AB-123-CD',
+                      hintStyle: CustomTextStyles.font26DarkGreySemiBold
+                          .copyWith(
+                            fontSize: 22.sp,
+                            fontWeight: FontWeightHelper.bold,
+                            color: ColorsManager.greyColor.withOpacity(0.5),
+                          ),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12.r),
+                        borderSide: BorderSide(
+                          color: ColorsManager.greyColor.withOpacity(0.5),
+                        ),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12.r),
+                        borderSide: BorderSide(
+                          color: ColorsManager.mainBlueColor,
+                          width: 2,
+                        ),
+                      ),
+                      errorBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12.r),
+                        borderSide: BorderSide(
+                          color: ColorsManager.redColor,
+                          width: 1.5,
+                        ),
+                      ),
+                      focusedErrorBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12.r),
+                        borderSide: BorderSide(
+                          color: ColorsManager.redColor,
+                          width: 2,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+
+                SizedBox(height: 24.h),
+
+                // Buttons
+                Row(
+                  children: [
+                    // Cancel button (red)
+                    Expanded(
+                      child: OutlinedButton(
+                        onPressed: () => Navigator.of(context).pop(),
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: ColorsManager.redColor,
+                          side: BorderSide(
+                            color: ColorsManager.redColor,
+                            width: 1.5.w,
+                          ),
+                          backgroundColor: Colors.white,
+                          padding: EdgeInsets.symmetric(vertical: 12.h),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(25.r),
+                          ),
+                        ),
+                        child: Text(
+                          "Annuler",
+                          style: CustomTextStyles.font16GreyMedium.copyWith(
+                            color: ColorsManager.redColor,
+                            fontWeight: FontWeightHelper.semiBold,
+                          ),
+                        ),
+                      ),
+                    ),
+
+                    SizedBox(width: 16.w),
+
+                    // Confirm button (green)
+                    Expanded(
+                      child: ElevatedButton(
+                        onPressed: () {
+                          if (_formKey.currentState!.validate()) {
+                            // Update the appropriate plate controller
+                            switch (plateNumber) {
+                              case 1:
+                                _plate1Controller.text = dialogController.text;
+                                break;
+                              case 2:
+                                _plate2Controller.text = dialogController.text;
+                                break;
+                              case 3:
+                                _plate3Controller.text = dialogController.text;
+                                break;
+                            }
+                            Navigator.of(context).pop();
+
+                            // Call API to update plates
+                            context.read<HomeCubit>().updateReferralPlates([
+                              _plate1Controller.text,
+                              _plate2Controller.text,
+                              _plate3Controller.text,
+                            ]);
+                          }
+                        },
+                        style: ElevatedButton.styleFrom(
+                          padding: EdgeInsets.symmetric(vertical: 12.h),
+                          backgroundColor: ColorsManager.mainGreenColor,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(25.r),
+                          ),
+                          elevation: 0,
+                        ),
+                        child: Text(
+                          "Confirmer",
+                          style: CustomTextStyles.font16GreyMedium.copyWith(
+                            color: Colors.white,
+                            fontWeight: FontWeightHelper.semiBold,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
@@ -47,9 +256,18 @@ class _ReferralScreenState extends State<ReferralScreen> {
             _plate2Controller.text = state.client!.referralPlate2 ?? "";
             _plate3Controller.text = state.client!.referralPlate3 ?? "";
             _platesCount =
-                (state.client!.referralPlate1 != null ? 1 : 0) +
-                (state.client!.referralPlate2 != null ? 1 : 0) +
-                (state.client!.referralPlate3 != null ? 1 : 0);
+                (state.client!.referralPlate1 != null &&
+                        state.client!.referralPlate1!.isNotEmpty
+                    ? 1
+                    : 0) +
+                (state.client!.referralPlate2 != null &&
+                        state.client!.referralPlate2!.isNotEmpty
+                    ? 1
+                    : 0) +
+                (state.client!.referralPlate3 != null &&
+                        state.client!.referralPlate3!.isNotEmpty
+                    ? 1
+                    : 0);
           }
           return SafeArea(
             child: SingleChildScrollView(
@@ -85,7 +303,7 @@ class _ReferralScreenState extends State<ReferralScreen> {
 
                     verticalSpace(20),
 
-                    // ==== Input title ====
+                    // ==== Input container ====
                     Container(
                       width: double.infinity,
                       padding: EdgeInsets.all(16.w),
@@ -100,110 +318,103 @@ class _ReferralScreenState extends State<ReferralScreen> {
                           ),
                         ],
                       ),
-                      child: Form(
-                        key: _formKey,
-                        child: Column(
-                          children: [
-                            // ==== Input title ====
-                            Text(
-                              'Inscrivez ici toutes les plaques d’immatriculation des véhicules potentiellement déposés.',
-                              style: CustomTextStyles.font14MainBlueBold
-                                  .copyWith(fontSize: 18.sp),
-                              textAlign: TextAlign.start,
+                      child: Column(
+                        children: [
+                          // ==== Input title ====
+                          Text(
+                            'Inscrivez ici toutes les plaques d\'immatriculation des véhicules potentiellement déposés.',
+                            style: CustomTextStyles.font14MainBlueBold.copyWith(
+                              fontSize: 18.sp,
                             ),
+                            textAlign: TextAlign.start,
+                          ),
 
-                            verticalSpace(20),
+                          verticalSpace(20),
 
-                            // ==== Plate inputs ====
-                            Padding(
-                              padding: EdgeInsets.only(bottom: 12.h),
-                              child: _buildPlateInput(_plate1Controller),
+                          // ==== Plate inputs as clickable items ====
+                          Padding(
+                            padding: EdgeInsets.only(bottom: 12.h),
+                            child: _buildPlateItem(_plate1Controller.text, 1),
+                          ),
+                          Padding(
+                            padding: EdgeInsets.only(bottom: 12.h),
+                            child: _buildPlateItem(_plate2Controller.text, 2),
+                          ),
+                          Padding(
+                            padding: EdgeInsets.only(bottom: 12.h),
+                            child: _buildPlateItem(_plate3Controller.text, 3),
+                          ),
+
+                          // ==== Disclaimer ====
+                          Align(
+                            alignment: Alignment.centerLeft,
+                            child: Text(
+                              '*service sans obligation d\'achat',
+                              style: CustomTextStyles.font14GreyRegular,
                             ),
-                            Padding(
-                              padding: EdgeInsets.only(bottom: 12.h),
-                              child: _buildPlateInput(_plate2Controller),
-                            ),
-                            Padding(
-                              padding: EdgeInsets.only(bottom: 12.h),
-                              child: _buildPlateInput(_plate3Controller),
-                            ),
+                          ),
 
-                            // ==== Disclaimer ====
-                            Align(
-                              alignment: Alignment.centerLeft,
-                              child: Text(
-                                '*service sans obligation d’achat',
-                                style: CustomTextStyles.font14GreyRegular,
-                              ),
-                            ),
+                          verticalSpace(20),
 
-                            verticalSpace(20),
+                          // ==== Amount ====
+                          Text(
+                            _rewardsAmount,
+                            style: CustomTextStyles.font28GreenBold,
+                          ),
 
-                            // ==== Amount ====
-                            Text(
-                              _rewardsAmount,
-                              style: CustomTextStyles.font28GreenBold,
-                            ),
+                          verticalSpace(10),
 
-                            verticalSpace(10),
-
-                            // ==== Claim button ====
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: TextButton(
-                                    style: TextButton.styleFrom(
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(
-                                          50.r,
-                                        ),
-                                      ),
-                                      backgroundColor:
-                                          ColorsManager.mainGreenColor,
-                                      foregroundColor: Colors.white,
-                                      padding: const EdgeInsets.symmetric(
-                                        vertical: 12,
-                                        horizontal: 24,
-                                      ),
-                                      textStyle: GoogleFonts.poppins(
-                                        fontSize: 16.sp,
-                                        fontWeight: FontWeight.bold,
-                                        color: Colors.white,
-                                      ),
+                          // ==== Claim button ====
+                          Row(
+                            children: [
+                              Expanded(
+                                child: TextButton(
+                                  style: TextButton.styleFrom(
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(50.r),
                                     ),
-                                    onPressed: () async {
-                                      if (_formKey.currentState!.validate()) {
-                                        await context
-                                            .read<HomeCubit>()
-                                            .updateReferralPlates([
-                                              _plate1Controller.text,
-                                              _plate2Controller.text,
-                                              _plate3Controller.text,
-                                            ]);
-                                      }
-                                    },
-                                    child: Builder(
-                                      builder: (context) {
-                                        if (state.updatingReferrals) {
-                                          return const CircularProgressIndicator(
-                                            color: Colors.white,
-                                            strokeWidth: 2,
-                                            constraints:
-                                                BoxConstraints.tightFor(
-                                                  width: 24,
-                                                  height: 24,
-                                                ),
-                                          );
-                                        }
-                                        return Text("Réclamer mon argent");
-                                      },
+                                    backgroundColor:
+                                        ColorsManager.mainGreenColor,
+                                    foregroundColor: Colors.white,
+                                    padding: const EdgeInsets.symmetric(
+                                      vertical: 12,
+                                      horizontal: 24,
+                                    ),
+                                    textStyle: GoogleFonts.poppins(
+                                      fontSize: 16.sp,
+                                      fontWeight: FontWeight.bold,
+                                      color: Colors.white,
                                     ),
                                   ),
+                                  onPressed: () async {
+                                    await context
+                                        .read<HomeCubit>()
+                                        .updateReferralPlates([
+                                          _plate1Controller.text,
+                                          _plate2Controller.text,
+                                          _plate3Controller.text,
+                                        ]);
+                                  },
+                                  child: Builder(
+                                    builder: (context) {
+                                      if (state.updatingReferrals) {
+                                        return const CircularProgressIndicator(
+                                          color: Colors.white,
+                                          strokeWidth: 2,
+                                          constraints: BoxConstraints.tightFor(
+                                            width: 24,
+                                            height: 24,
+                                          ),
+                                        );
+                                      }
+                                      return Text("Réclamer mon argent");
+                                    },
+                                  ),
                                 ),
-                              ],
-                            ),
-                          ],
-                        ),
+                              ),
+                            ],
+                          ),
+                        ],
                       ),
                     ),
                   ],
@@ -216,58 +427,57 @@ class _ReferralScreenState extends State<ReferralScreen> {
     );
   }
 
-  Widget _buildPlateInput(TextEditingController controller) {
-    return Container(
-      height: 60.h,
-      decoration: BoxDecoration(
-        color: ColorsManager.greyColor.withOpacity(0.07),
-        border: Border.all(
-          color: Colors.black.withOpacity(0.8), // Dark border
-          width: 2, // Thicker border
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.1),
-            blurRadius: 6,
-            offset: const Offset(0, 3),
-          ),
-        ],
-        borderRadius: BorderRadius.circular(8.r),
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 40.w,
-            height: 60.h,
-            color: Color(0xFF002DB9),
-            alignment: Alignment.center,
-            child: Image.asset(
-              'assets/icons/eu_stars.png',
-              fit: BoxFit.contain,
+  Widget _buildPlateItem(String plateValue, int plateNumber) {
+    return GestureDetector(
+      onTap: () {
+        _showPlateDialog(context, plateNumber);
+      },
+      child: Container(
+        height: 60.h,
+        decoration: BoxDecoration(
+          color: ColorsManager.greyColor.withOpacity(0.07),
+          border: Border.all(color: Colors.black.withOpacity(0.8), width: 2),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.1),
+              blurRadius: 6,
+              offset: const Offset(0, 3),
             ),
-          ),
-          Expanded(
-            child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: 12.w),
-              child: TextFormField(
-                controller: controller,
-                textAlign: TextAlign.center,
-                style: CustomTextStyles.font28GreenBold.copyWith(
-                  color: Colors.black,
-                ),
-                autovalidateMode: AutovalidateMode.onUserInteraction,
-                validator: validateVehiclePlateOptional,
-                decoration: InputDecoration(
-                  border: InputBorder.none,
-                  hintText: 'XX - XX - XX',
-                  hintStyle: CustomTextStyles.font28GreenBold.copyWith(
-                    color: Colors.black,
+          ],
+          borderRadius: BorderRadius.circular(8.r),
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 40.w,
+              height: 60.h,
+              color: Color(0xFF002DB9),
+              alignment: Alignment.center,
+              child: Image.asset(
+                'assets/icons/eu_stars.png',
+                fit: BoxFit.contain,
+              ),
+            ),
+            Expanded(
+              child: Padding(
+                padding: EdgeInsets.symmetric(horizontal: 12.w),
+                child: Center(
+                  child: Text(
+                    plateValue.isNotEmpty ? plateValue : 'XX-XXX-XX',
+                    style: plateValue.isNotEmpty
+                        ? CustomTextStyles.font28GreenBold.copyWith(
+                            color: Colors.black,
+                          )
+                        : CustomTextStyles.font28MainBlueBold.copyWith(
+                            color: Colors.black.withOpacity(0.5),
+                          ),
+                    textAlign: TextAlign.center,
                   ),
                 ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

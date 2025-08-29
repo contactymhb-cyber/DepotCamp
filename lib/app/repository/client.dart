@@ -4,8 +4,9 @@ class Client {
   final String lastName;
   final String email;
   final String phone;
-  final AppMode? mode;
-  final bool isSelected;
+  final bool isModeHivernage;
+  final bool isModeChargeComplete;
+  final bool isModeTestEtancheite;
   final VehicleStatus vehicleStatus;
   final String vehicleBrand;
   final String vehicleModel;
@@ -24,8 +25,9 @@ class Client {
     required this.lastName,
     required this.email,
     required this.phone,
-    required this.mode,
-    required this.isSelected,
+    required this.isModeHivernage,
+    required this.isModeChargeComplete,
+    required this.isModeTestEtancheite,
     required this.vehicleStatus,
     required this.vehicleBrand,
     required this.vehicleModel,
@@ -40,30 +42,46 @@ class Client {
   });
 
   Client copyWith({
-    bool? isSelected,
-    double? immediateSellPrice,
+    String? id,
+    String? firstName,
+    String? lastName,
+    String? email,
+    String? phone,
+    bool? isModeHivernage,
+    bool? isModeChargeComplete,
+    bool? isModeTestEtancheite,
+    VehicleStatus? vehicleStatus,
+    String? vehicleBrand,
+    String? vehicleModel,
+    String? vehiclePlate,
     String? vehicleLocationLat,
     String? vehicleLocationLng,
+    double? sellPrice,
+    double? immediateSellPrice,
+    String? referralPlate1,
+    String? referralPlate2,
+    String? referralPlate3,
   }) {
     return Client(
-      id: id,
-      firstName: firstName,
-      lastName: lastName,
-      email: email,
-      phone: phone,
-      mode: mode,
-      vehicleBrand: vehicleBrand,
-      vehicleModel: vehicleModel,
-      vehiclePlate: vehiclePlate,
-      vehicleStatus: vehicleStatus,
+      id: id ?? this.id,
+      firstName: firstName ?? this.firstName,
+      lastName: lastName ?? this.lastName,
+      email: email ?? this.email,
+      phone: phone ?? this.phone,
+      isModeHivernage: isModeHivernage ?? this.isModeHivernage,
+      isModeChargeComplete: isModeChargeComplete ?? this.isModeChargeComplete,
+      isModeTestEtancheite: isModeTestEtancheite ?? this.isModeTestEtancheite,
+      vehicleStatus: vehicleStatus ?? this.vehicleStatus,
+      vehicleBrand: vehicleBrand ?? this.vehicleBrand,
+      vehicleModel: vehicleModel ?? this.vehicleModel,
+      vehiclePlate: vehiclePlate ?? this.vehiclePlate,
       vehicleLocationLat: vehicleLocationLat ?? this.vehicleLocationLat,
       vehicleLocationLng: vehicleLocationLng ?? this.vehicleLocationLng,
+      sellPrice: sellPrice ?? this.sellPrice,
       immediateSellPrice: immediateSellPrice ?? this.immediateSellPrice,
-      sellPrice: sellPrice,
-      referralPlate1: referralPlate1,
-      referralPlate2: referralPlate2,
-      referralPlate3: referralPlate3,
-      isSelected: isSelected ?? this.isSelected,
+      referralPlate1: referralPlate1 ?? this.referralPlate1,
+      referralPlate2: referralPlate2 ?? this.referralPlate2,
+      referralPlate3: referralPlate3 ?? this.referralPlate3,
     );
   }
 
@@ -74,7 +92,9 @@ class Client {
       lastName: json['lastName'].toString(),
       email: json['email'].toString(),
       phone: json['phone'].toString(),
-      mode: (json['mode'] as String?)?.toAppMode,
+      isModeHivernage: json['isModeHivernage'] as bool,
+      isModeChargeComplete: json['isModeChargeComplete'] as bool,
+      isModeTestEtancheite: json['isModeTestEtancheite'] as bool,
       vehicleBrand: json['vehicleBrand'].toString(),
       vehicleModel: json['vehicleModel'].toString(),
       vehiclePlate: json['vehiclePlate'].toString(),
@@ -90,7 +110,6 @@ class Client {
       referralPlate1: json['referralPlate1'] as String?,
       referralPlate2: json['referralPlate2'] as String?,
       referralPlate3: json['referralPlate3'] as String?,
-      isSelected: false,
     );
   }
 
@@ -98,7 +117,7 @@ class Client {
 
   @override
   String toString() {
-    return 'Client{id: $id, firstName: $firstName, lastName: $lastName, email: $email, phone: $phone, mode: $mode, isSelected: $isSelected, vehicleStatus: $vehicleStatus, vehicleBrand: $vehicleBrand, vehicleModel: $vehicleModel, vehiclePlate: $vehiclePlate, vehicleLocationLat: $vehicleLocationLat, vehicleLocationLng: $vehicleLocationLng, sellPrice: $sellPrice, immediateSellPrice: $immediateSellPrice, referralPlate1: $referralPlate1, referralPlate2: $referralPlate2, referralPlate3: $referralPlate3}';
+    return 'Client{id: $id, firstName: $firstName, lastName: $lastName, email: $email, phone: $phone, isModeHivernage: $isModeHivernage, isModeChargeComplete: $isModeChargeComplete, isModeTestEtancheite: $isModeTestEtancheite, vehicleStatus: $vehicleStatus, vehicleBrand: $vehicleBrand, vehicleModel: $vehicleModel, vehiclePlate: $vehiclePlate, vehicleLocationLat: $vehicleLocationLat, vehicleLocationLng: $vehicleLocationLng, sellPrice: $sellPrice, immediateSellPrice: $immediateSellPrice, referralPlate1: $referralPlate1, referralPlate2: $referralPlate2, referralPlate3: $referralPlate3}';
   }
 }
 
@@ -132,48 +151,6 @@ extension VehicleStatusStringExtensions on String {
       return VehicleStatus.vendu;
     } else {
       throw Exception("Invalid vehicle status: $this");
-    }
-  }
-}
-
-enum AppMode { hivernage, chargeComplete, testEtancheite }
-
-extension AppModeExtensions on AppMode {
-  String get label => switch (this) {
-    AppMode.hivernage => "Hivernage",
-    AppMode.chargeComplete => "Charge complète",
-    AppMode.testEtancheite => "Test d'étancheité",
-  };
-
-  String get value => switch (this) {
-    AppMode.hivernage => "hivernage",
-    AppMode.chargeComplete => "chargeComplete",
-    AppMode.testEtancheite => "testEtancheite",
-  };
-}
-
-extension AppModeStringExtensions on String {
-  AppMode get toAppMode {
-    if (toLowerCase() == 'hivernage'.toLowerCase()) {
-      return AppMode.hivernage;
-    } else if (toLowerCase() == 'chargeComplete'.toLowerCase()) {
-      return AppMode.chargeComplete;
-    } else if (toLowerCase() == 'testEtancheite'.toLowerCase()) {
-      return AppMode.testEtancheite;
-    } else {
-      throw Exception("Invalid app mode status: $this");
-    }
-  }
-
-  AppMode get toAppModeFromLabel {
-    if (toLowerCase() == AppMode.hivernage.label.toLowerCase()) {
-      return AppMode.hivernage;
-    } else if (toLowerCase() == AppMode.chargeComplete.label.toLowerCase()) {
-      return AppMode.chargeComplete;
-    } else if (toLowerCase() == AppMode.testEtancheite.label.toLowerCase()) {
-      return AppMode.testEtancheite;
-    } else {
-      throw Exception("Invalid app mode status: $this");
     }
   }
 }

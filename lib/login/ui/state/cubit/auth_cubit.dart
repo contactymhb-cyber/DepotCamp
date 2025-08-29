@@ -50,4 +50,13 @@ class AuthCubit extends Cubit<AuthState> {
   }
 
   User? get currentUser => _repository.getCurrentUser();
+
+  Future<void> resetPassword(String email) async {
+    final result = await _repository.resetPassword(email);
+
+    result.fold(
+      (String failure) => emit(AuthState.error(failure)),
+      (String message) => emit(AuthState.passwordResetSent(message)),
+    );
+  }
 }
