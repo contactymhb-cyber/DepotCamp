@@ -5,16 +5,20 @@ class ChatMetadata {
   final DateTime dateCreated;
   final String lastMessage;
   final DateTime lastMessageDate;
-  final bool read;
-  final int unreadCount;
+  final bool readByClient;
+  final bool readBySupport;
+  final int unreadCountForClient;
+  final int unreadCountForSupport;
 
   ChatMetadata({
     required this.uid,
     required this.dateCreated,
     required this.lastMessage,
     required this.lastMessageDate,
-    required this.read,
-    required this.unreadCount,
+    required this.readByClient,
+    required this.readBySupport,
+    required this.unreadCountForClient,
+    required this.unreadCountForSupport,
   });
 
   factory ChatMetadata.fromMap(Map<String, dynamic> data) {
@@ -23,13 +27,15 @@ class ChatMetadata {
       dateCreated: (data['dateCreated'] as Timestamp).toDate(),
       lastMessage: data['lastMessage'] ?? '',
       lastMessageDate: (data['lastMessageDate'] as Timestamp).toDate(),
-      read: data['read'] ?? true,
-      unreadCount: data['unreadCount'] ?? 0,
+      readByClient: data['readByClient'] ?? true,
+      readBySupport: data['readBySupport'] ?? true,
+      unreadCountForClient: data['unreadCountForClient'] ?? 0,
+      unreadCountForSupport: data['unreadCountForSupport'] ?? 0,
     );
   }
 
   @override
   String toString() {
-    return 'ChatMetadata{uid: $uid, dateCreated: $dateCreated, lastMessage: $lastMessage, lastMessageDate: $lastMessageDate, read: $read, unreadCount: $unreadCount}';
+    return 'ChatMetadata{uid: $uid, dateCreated: $dateCreated, lastMessage: $lastMessage, lastMessageDate: $lastMessageDate, readByClient: $readByClient, readBySupport: $readBySupport, unreadCountForClient: $unreadCountForClient, unreadCountForSupport: $unreadCountForSupport}';
   }
 }

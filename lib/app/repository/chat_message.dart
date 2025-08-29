@@ -7,7 +7,8 @@ class ChatMessage {
   final String senderName;
   final bool isSenderClient;
   final DateTime timestamp;
-  final bool isRead;
+  final bool isReadByClient;
+  final bool isReadBySupport;
   final String type;
 
   ChatMessage({
@@ -17,7 +18,8 @@ class ChatMessage {
     required this.senderName,
     required this.isSenderClient,
     required this.timestamp,
-    required this.isRead,
+    required this.isReadByClient,
+    required this.isReadBySupport,
     this.type = 'text',
   });
 
@@ -30,7 +32,8 @@ class ChatMessage {
       senderName: data['senderName'] ?? 'Support',
       isSenderClient: data['isSenderClient'] ?? false,
       timestamp: (data['timestamp'] as Timestamp).toDate(),
-      isRead: data['isRead'] ?? false,
+      isReadByClient: data['isReadByClient'] ?? false,
+      isReadBySupport: data['isReadBySupport'] ?? false,
       type: data['type'] ?? 'text',
     );
   }
@@ -42,13 +45,14 @@ class ChatMessage {
       'senderName': senderName,
       'isSenderClient': isSenderClient,
       'timestamp': Timestamp.fromDate(timestamp),
-      'isRead': isRead,
+      'isReadByClient': isReadByClient,
+      'isReadBySupport': isReadBySupport,
       'type': type,
     };
   }
 
   @override
   String toString() {
-    return 'ChatMessage{id: $id, message: $message, sender: $sender, senderName: $senderName, isSenderClient: $isSenderClient, timestamp: $timestamp, isRead: $isRead, type: $type}';
+    return 'ChatMessage{id: $id, message: $message, sender: $sender, senderName: $senderName, isSenderClient: $isSenderClient, timestamp: $timestamp, isReadByClient: $isReadByClient, isReadBySupport: $isReadBySupport, type: $type}';
   }
 }
