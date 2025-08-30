@@ -76,48 +76,40 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
             child: Stack(
               children: [
                 // ==== Background pattern ====
-                // Positioned.fill(
-                //   child: Image.asset(
-                //     'assets/images/bg_vehicles.png', // repeated vehicles image
-                //     fit: BoxFit.cover,
-                //   ),
-                // ),
+                Positioned.fill(
+                  child: Image.asset(
+                    'assets/images/chat_background.png',
+                    fit: BoxFit.cover,
+                    repeat: ImageRepeat.repeat,
+                  ),
+                ),
                 CustomScrollView(
                   controller: _scrollController,
                   slivers: [
                     SliverToBoxAdapter(
-                      child: SizedBox(
-                        width: 100.w,
-                        height: 100.w,
-                        child: FittedBox(
-                          child: Image.asset(
-                            'assets/icons/logo.png',
-                            fit: BoxFit.contain,
-                            height: 150.h,
-                          ),
-                        ),
+                      child: Image.asset(
+                        'assets/icons/logo-nobg.png',
+                        fit: BoxFit.contain,
+                        height: 150.h,
                       ),
                     ),
 
-                    SliverToBoxAdapter(child: verticalSpace(10)),
 
                     // ==== Live Chat banner ====
-                    SliverToBoxAdapter(child: horizontalSpace(6)),
                     SliverToBoxAdapter(
-                      child: SizedBox(
-                        width: 72.w,
-                        height: 72.w,
-                        child: FittedBox(
-                          child: Image.asset(
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          Image.asset(
                             'assets/icons/live-chat.png',
-                            fit: BoxFit.contain,
-                            width: 100.w,
+                            width: 150.w,
+                            height: 150.w,
                           ),
-                        ),
+                        ],
                       ),
                     ),
-
-                    SliverToBoxAdapter(child: verticalSpace(20)),
 
                     // ==== Chat bubbles ====
                     if (state.chatMessages.isEmpty)
@@ -132,11 +124,8 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                       )
                     else
                       SliverPadding(
-                        padding: EdgeInsets.symmetric(horizontal: 12),
+                        padding: EdgeInsets.symmetric(horizontal: 16.w),
                         sliver: SliverList.builder(
-                          // padding: EdgeInsets.symmetric(horizontal: 16.w),
-                          // controller: _scrollController,
-                          // reverse: true,
                           itemCount: state.chatMessages.length,
                           itemBuilder: (context, index) {
                             final reversedIndex =

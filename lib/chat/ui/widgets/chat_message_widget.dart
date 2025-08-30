@@ -1,4 +1,5 @@
 import 'package:depotcamp/app/repository/chat_message.dart';
+import 'package:depotcamp/app/ui/theme/colors_manager.dart';
 import 'package:flutter/material.dart';
 import "package:intl/intl.dart";
 
@@ -20,7 +21,7 @@ class MessageWidget extends StatelessWidget {
           maxWidth: MediaQuery.of(context).size.width * 0.75,
         ),
         decoration: BoxDecoration(
-          color: isClientMessage ? Colors.blue : Colors.grey[300],
+          color: isClientMessage ? ColorsManager.chatGreenColor : Colors.white,
           borderRadius: BorderRadius.only(
             topLeft: const Radius.circular(12),
             topRight: const Radius.circular(12),
