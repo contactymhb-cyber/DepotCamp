@@ -1,7 +1,6 @@
 import 'package:auto_route/annotations.dart';
 import 'package:depotcamp/app/repository/client.dart';
 import 'package:depotcamp/app/ui/theme/colors_manager.dart';
-import 'package:depotcamp/app/ui/theme/custom_text_styles.dart';
 import 'package:depotcamp/core/ui/helpers/dialogs.dart';
 import 'package:depotcamp/core/ui/helpers/spacing.dart';
 import 'package:depotcamp/home/ui/state/cubit/home_cubit.dart';
@@ -63,6 +62,9 @@ class _HomeScreenState extends State<HomeScreen> {
             },
             child: BlocBuilder<HomeCubit, HomeState>(
               builder: (context, state) {
+                if (state.loading) {
+                  return const Center(child: CircularProgressIndicator());
+                }
                 if (state.client == null) {
                   return Center(child: Text("Aucun client trouvé"));
                 } else {
@@ -110,8 +112,12 @@ class _HomeScreenState extends State<HomeScreen> {
                   // ==== Mon prix souhaité ====
                   Text(
                     'Mon prix souhaité',
-                    style: CustomTextStyles.font28GreenBold.copyWith(
-                      color: isSold ? Colors.grey[500] : null,
+                    style: GoogleFonts.poppins(
+                      fontSize: 30.sp,
+                      fontWeight: FontWeight.bold,
+                      color: isSold
+                          ? Colors.grey[500]
+                          : ColorsManager.mainBlueColor,
                     ),
                   ),
                   verticalSpace(10),
@@ -146,62 +152,100 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                     )
                   else
-                    Text(
-                      formatPrice(client.sellPrice, fallback: '--,00€*'),
-                      style: CustomTextStyles.font36MainBlueBold,
+                    ShaderMask(
+                      shaderCallback: (bounds) => LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [
+                          Color(0xFF8FA3C6), // #8FA3C6
+                          Color(
+                            0xFF8FA3C6,
+                          ), // Same color to create a sharper transition
+                          Color(0xFF002DB9), // #6B7BB9
+                        ],
+                        stops: [0.0, 0.5, 1.0],
+                      ).createShader(bounds),
+                      blendMode: BlendMode.srcIn,
+                      child: Text(
+                        formatPrice(client.sellPrice, fallback: '--,00€*'),
+                        style: GoogleFonts.poppins(
+                          fontSize: 50.sp,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
                     ),
                   verticalSpace(10),
 
                   // Actualiser button
                   SizedBox(
                     width: 200,
-                    child: TextButton(
-                      style: TextButton.styleFrom(
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(50.r),
-                        ),
-                        backgroundColor: isSold
-                            ? Colors.grey[300]
-                            : ColorsManager.mainGreenColor,
-                        foregroundColor: isSold
-                            ? Colors.grey[500]
-                            : Colors.white,
-                        padding: const EdgeInsets.symmetric(
-                          vertical: 12,
-                          horizontal: 24,
-                        ),
-                        textStyle: GoogleFonts.poppins(
-                          fontSize: 16.sp,
-                          fontWeight: FontWeight.w700,
-                        ),
+                    child: Container(
+                      decoration: BoxDecoration(
+                        gradient: isSold
+                            ? null
+                            : LinearGradient(
+                                begin: Alignment.topCenter,
+                                end: Alignment.bottomCenter,
+                                colors: [
+                                  Color(0xFFACDB7F), // light green
+                                  Color(
+                                    0xFFACDB7F,
+                                  ), // keep the same color a bit longer
+                                  Color(0xFF48B243), // dark green
+                                ],
+                                stops: [
+                                  0.0,
+                                  0.5,
+                                  1.0,
+                                ], // <- makes the "line" sharper
+                              ),
+                        color: isSold ? Colors.grey[300] : null,
+                        borderRadius: BorderRadius.circular(50.r),
                       ),
-                      onPressed: isSold
-                          ? null
-                          : () {
-                              Dialogs.showPriceDialog(
-                                context,
-                                client.sellPrice ?? 0,
+
+                      child: TextButton(
+                        style: TextButton.styleFrom(
+                          backgroundColor: Colors.transparent,
+                          foregroundColor: isSold
+                              ? Colors.grey[500]
+                              : Colors.white,
+                          padding: const EdgeInsets.symmetric(
+                            vertical: 12,
+                            horizontal: 24,
+                          ),
+                          textStyle: GoogleFonts.poppins(
+                            fontSize: 16.sp,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        onPressed: isSold
+                            ? null
+                            : () {
+                                Dialogs.showPriceDialog(
+                                  context,
+                                  client.sellPrice ?? 0,
+                                );
+                              },
+                        child: Builder(
+                          builder: (context) {
+                            if (state.updatingSellPrice) {
+                              return const CircularProgressIndicator(
+                                color: Colors.white,
+                                strokeWidth: 2,
+                                constraints: BoxConstraints.tightFor(
+                                  width: 24,
+                                  height: 24,
+                                ),
                               );
-                            },
-                      child: Builder(
-                        builder: (context) {
-                          if (state.updatingSellPrice) {
-                            return const CircularProgressIndicator(
-                              color: Colors.white,
-                              strokeWidth: 2,
-                              constraints: BoxConstraints.tightFor(
-                                width: 24,
-                                height: 24,
+                            }
+                            return Text(
+                              "ACTUALISER",
+                              style: TextStyle(
+                                color: isSold ? Colors.grey[500] : Colors.white,
                               ),
                             );
-                          }
-                          return Text(
-                            "ACTUALISER",
-                            style: TextStyle(
-                              color: isSold ? Colors.grey[500] : Colors.white,
-                            ),
-                          );
-                        },
+                          },
+                        ),
                       ),
                     ),
                   ),
@@ -214,7 +258,11 @@ class _HomeScreenState extends State<HomeScreen> {
                     child: Text(
                       'A tout moment, utilisez ce curseur pour ajuster votre prix net vendeur si nécessaire.\n*prix net vendeur, vous revenant.',
                       textAlign: TextAlign.start,
-                      style: CustomTextStyles.font14MainBlueBold,
+                      style: GoogleFonts.poppins(
+                        fontSize: 15.sp,
+                        fontWeight: FontWeight.bold,
+                        color: ColorsManager.mainBlueColor,
+                      ),
                     ),
                   ),
 
@@ -231,9 +279,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       border: isSold
                           ? Border.all(color: Colors.grey[300]!)
                           : Border.all(
-                              color: ColorsManager.mainGreenColor.withOpacity(
-                                0.3,
-                              ),
+                              color: Color(0xFF7CB342).withOpacity(0.3),
                             ),
                       boxShadow: [
                         BoxShadow(
@@ -245,10 +291,15 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                     child: Column(
                       children: [
+                        // Rachat immédiat title with green gradient
                         Text(
                           'Rachat immédiat',
-                          style: CustomTextStyles.font28GreenBold.copyWith(
-                            color: isSold ? Colors.grey[500] : null,
+                          style: GoogleFonts.poppins(
+                            fontSize: 30.sp,
+                            fontWeight: FontWeight.bold,
+                            color: isSold
+                                ? Colors.grey[500]
+                                : ColorsManager.mainGreenColor,
                           ),
                         ),
                         verticalSpace(10),
@@ -257,8 +308,12 @@ class _HomeScreenState extends State<HomeScreen> {
                             client.immediateSellPrice,
                             fallback: '--€*',
                           ),
-                          style: CustomTextStyles.font36GreyBold.copyWith(
-                            color: isSold ? Colors.grey[400] : null,
+                          style: GoogleFonts.poppins(
+                            fontSize: 50.sp,
+                            fontWeight: FontWeight.bold,
+                            color: isSold
+                                ? Colors.grey[400]
+                                : Color(0xFF9E9E9E),
                             decoration: isSold
                                 ? TextDecoration.lineThrough
                                 : null,
@@ -267,78 +322,98 @@ class _HomeScreenState extends State<HomeScreen> {
                         verticalSpace(10),
 
                         SizedBox(
-                          width: 200,
-                          child: TextButton(
-                            style: TextButton.styleFrom(
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(50.r),
-                              ),
-                              backgroundColor: isSold
-                                  ? Colors.grey[300]
-                                  : ColorsManager.mainGreenColor,
-                              foregroundColor: isSold
-                                  ? Colors.grey[500]
-                                  : Colors.white,
-                              padding: const EdgeInsets.symmetric(
-                                vertical: 12,
-                                horizontal: 24,
-                              ),
-                              textStyle: GoogleFonts.poppins(
-                                fontSize: 16.sp,
-                                fontWeight: FontWeight.w700,
-                              ),
+                          width: 200.w,
+                          child: Container(
+                            decoration: BoxDecoration(
+                              gradient: isSold
+                                  ? null
+                                  : LinearGradient(
+                                      begin: Alignment.topCenter,
+                                      end: Alignment.bottomCenter,
+                                      colors: [
+                                        Color(0xFFACDB7F), // light green
+                                        Color(
+                                          0xFFACDB7F,
+                                        ), // keep the same color a bit longer
+                                        Color(0xFF48B243), // dark green
+                                      ],
+                                      stops: [
+                                        0.0,
+                                        0.5,
+                                        2.0,
+                                      ], // <- makes the "line" sharper
+                                    ),
+                              color: isSold ? Colors.grey[300] : null,
+                              borderRadius: BorderRadius.circular(50.r),
                             ),
-                            onPressed: isSold
-                                ? null
-                                : () {
-                                    Dialogs.showSellConfirmationDialog(
-                                      context,
-                                      client.immediateSellPrice ?? 0,
-                                      onConfirm: () {
-                                        Navigator.of(context).pop();
-                                        context
-                                            .read<HomeCubit>()
-                                            .acceptImmediateSell();
-                                      },
+                            child: TextButton(
+                              style: TextButton.styleFrom(
+                                backgroundColor: Colors.transparent,
+                                foregroundColor: isSold
+                                    ? Colors.grey[500]
+                                    : Colors.white,
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 12,
+                                  horizontal: 24,
+                                ),
+                                textStyle: GoogleFonts.poppins(
+                                  fontSize: 16.sp,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                              onPressed: isSold
+                                  ? null
+                                  : () {
+                                      Dialogs.showSellConfirmationDialog(
+                                        context,
+                                        client.immediateSellPrice ?? 0,
+                                        onConfirm: () {
+                                          Navigator.of(context).pop();
+                                          context
+                                              .read<HomeCubit>()
+                                              .acceptImmediateSell();
+                                        },
+                                      );
+                                    },
+                              child: Builder(
+                                builder: (context) {
+                                  if (state.acceptingImmediateSell) {
+                                    return const CircularProgressIndicator(
+                                      color: Colors.white,
+                                      strokeWidth: 2,
+                                      constraints: BoxConstraints.tightFor(
+                                        width: 24,
+                                        height: 24,
+                                      ),
                                     );
-                                  },
-                            child: Builder(
-                              builder: (context) {
-                                if (state.acceptingImmediateSell) {
-                                  return const CircularProgressIndicator(
-                                    color: Colors.white,
-                                    strokeWidth: 2,
-                                    constraints: BoxConstraints.tightFor(
-                                      width: 24,
-                                      height: 24,
+                                  }
+                                  return Text(
+                                    "VENDRE",
+                                    style: TextStyle(
+                                      color: isSold
+                                          ? Colors.grey[500]
+                                          : Colors.white,
                                     ),
                                   );
-                                }
-                                return Text(
-                                  "VENDRE",
-                                  style: TextStyle(
-                                    color: isSold
-                                        ? Colors.grey[500]
-                                        : Colors.white,
-                                  ),
-                                );
-                              },
+                                },
+                              ),
                             ),
                           ),
                         ),
+
+                        verticalSpace(20),
+
+                        // Moved footer note inside the container
+                        Text(
+                          'Attention, votre paiement sera effectué en instantané dans les 24h sur votre compte bancaire.\n*prix net vendeur, vous revenant.',
+                          textAlign: TextAlign.start,
+                          style: GoogleFonts.poppins(
+                            fontSize: 15.sp,
+                            fontWeight: FontWeight.bold,
+                            color: ColorsManager.mainGreenColor,
+                          ),
+                        ),
                       ],
-                    ),
-                  ),
-
-                  verticalSpace(20),
-
-                  // Footer note
-                  Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 16.w),
-                    child: Text(
-                      'Attention, votre paiement sera effectué en instantané dans les 24h sur votre compte bancaire.\n*prix net vendeur, vous revenant.',
-                      textAlign: TextAlign.start,
-                      style: CustomTextStyles.font14MainGreenBold,
                     ),
                   ),
 
