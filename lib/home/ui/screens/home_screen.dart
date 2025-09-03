@@ -2,6 +2,7 @@ import 'package:auto_route/annotations.dart';
 import 'package:depotcamp/app/repository/client.dart';
 import 'package:depotcamp/app/ui/theme/colors_manager.dart';
 import 'package:depotcamp/core/ui/helpers/dialogs.dart';
+import 'package:depotcamp/core/ui/helpers/snackbars.dart';
 import 'package:depotcamp/core/ui/helpers/spacing.dart';
 import 'package:depotcamp/home/ui/state/cubit/home_cubit.dart';
 import 'package:depotcamp/home/ui/state/cubit/home_state.dart';
@@ -21,18 +22,6 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   final TextEditingController _sellPriceController = TextEditingController();
 
-  void _showSnackBarSuccess(String message) {
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(message)));
-  }
-
-  void _showSnackBarFailure(String failure) {
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(failure)));
-  }
-
   @override
   void dispose() {
     _sellPriceController.dispose();
@@ -48,11 +37,11 @@ class _HomeScreenState extends State<HomeScreen> {
           child: BlocListener<HomeCubit, HomeState>(
             listener: (context, state) {
               if (state.alertSuccess != null) {
-                _showSnackBarSuccess(state.alertSuccess!);
+                showSuccessSnackbar(context, state.alertSuccess!);
                 context.read<HomeCubit>().clearAlerts();
               }
               if (state.alertFailure != null) {
-                _showSnackBarFailure(state.alertFailure!);
+                showErrorSnackbar(context, state.alertFailure!);
                 context.read<HomeCubit>().clearAlerts();
               }
               if (state.client != null) {

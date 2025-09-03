@@ -64,7 +64,7 @@ class _ModeScreenState extends State<ModeScreen> {
                         height: 150.h,
                       ),
 
-                      verticalSpace(20),
+                      verticalSpace(15),
 
                       // ==== Title ====
                       Text(
@@ -82,7 +82,7 @@ class _ModeScreenState extends State<ModeScreen> {
                         textAlign: TextAlign.center,
                       ),
 
-                      verticalSpace(20),
+                      verticalSpace(15),
 
                       // ==== Mode hivernage ====
                       _buildToggleTile(
@@ -148,7 +148,7 @@ class _ModeScreenState extends State<ModeScreen> {
                             _currentlyUpdatingMode == 'etancheite',
                       ),
 
-                      verticalSpace(20),
+                      verticalSpace(15),
 
                       // ==== Footer note ====
                       Text(
@@ -157,7 +157,7 @@ class _ModeScreenState extends State<ModeScreen> {
                         textAlign: TextAlign.start,
                       ),
 
-                      verticalSpace(20),
+                      verticalSpace(15),
                     ],
                   ),
                 ),
