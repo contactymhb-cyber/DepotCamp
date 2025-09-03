@@ -113,7 +113,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   Text(
                     'Mon prix souhaité',
                     style: GoogleFonts.poppins(
-                      fontSize: 30.sp,
+                      fontSize: 28.sp,
                       fontWeight: FontWeight.bold,
                       color: isSold
                           ? Colors.grey[500]
@@ -295,7 +295,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         Text(
                           'Rachat immédiat',
                           style: GoogleFonts.poppins(
-                            fontSize: 30.sp,
+                            fontSize: 28.sp,
                             fontWeight: FontWeight.bold,
                             color: isSold
                                 ? Colors.grey[500]

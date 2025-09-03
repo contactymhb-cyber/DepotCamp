@@ -52,7 +52,9 @@ class LocationScreen extends StatelessWidget {
                     "Dans cette fonctionnalité, vous serez au courant en temps (quasi) réel de la localisation de votre véhicule. "
                     "Une vidange, un passage au contrôle technique ?\n"
                     "Nous mettons à jour automatiquement la situation géographique de votre véhicule !",
-                    style: CustomTextStyles.font14GreyRegular,
+                    style: CustomTextStyles.font14GreyRegular.copyWith(
+                      fontSize: 15.sp,
+                    ),
                     textAlign: TextAlign.start,
                   ),
                 ),

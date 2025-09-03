@@ -93,7 +93,7 @@ class _ReferralScreenState extends State<ReferralScreen> {
                   color: ColorsManager.greyColor.withOpacity(0.3),
                 ),
 
-                SizedBox(height: 20.h),
+                verticalSpace(15),
 
                 // Instruction text
                 Text(
@@ -283,7 +283,7 @@ class _ReferralScreenState extends State<ReferralScreen> {
                       height: 150.h,
                     ),
 
-                    verticalSpace(20),
+                    verticalSpace(15),
 
                     // ==== Title ====
                     Text(
@@ -297,11 +297,13 @@ class _ReferralScreenState extends State<ReferralScreen> {
                     // ==== Description ====
                     Text(
                       'Bienvenue dans notre nouveau programme de parrainage. Déjà 31500,00€ ont été reversés à nos fidèles clients. Une connaissance nous dépose son camping-car et nous le vendons ? Une prime de 500,00€ vous sera reversée. Vous pouvez parrainer autant de fois que vous le désirez.',
-                      style: CustomTextStyles.font14GreyRegular,
+                      style: CustomTextStyles.font14GreyRegular.copyWith(
+                        fontSize: 15.sp,
+                      ),
                       textAlign: TextAlign.start,
                     ),
 
-                    verticalSpace(20),
+                    verticalSpace(15),
 
                     // ==== Input container ====
                     Container(
@@ -324,12 +326,12 @@ class _ReferralScreenState extends State<ReferralScreen> {
                           Text(
                             'Inscrivez ici toutes les plaques d\'immatriculation des véhicules potentiellement déposés.',
                             style: CustomTextStyles.font14MainBlueBold.copyWith(
-                              fontSize: 18.sp,
+                              fontSize: 16.sp,
                             ),
                             textAlign: TextAlign.start,
                           ),
 
-                          verticalSpace(20),
+                          verticalSpace(15),
 
                           // ==== Plate inputs as clickable items ====
                           Padding(
@@ -349,17 +351,18 @@ class _ReferralScreenState extends State<ReferralScreen> {
                           Align(
                             alignment: Alignment.centerLeft,
                             child: Text(
-                              '*service sans obligation d\'achat',
-                              style: CustomTextStyles.font14GreyRegular,
+                              '*service gratuit',
+                              style: CustomTextStyles.font14GreyRegular
+                                  .copyWith(fontSize: 15.sp),
                             ),
                           ),
-
-                          verticalSpace(20),
 
                           // ==== Amount ====
                           Text(
                             _rewardsAmount,
-                            style: CustomTextStyles.font28GreenBold,
+                            style: CustomTextStyles.font28GreenBold.copyWith(
+                              fontSize: 40.sp,
+                            ),
                           ),
 
                           verticalSpace(10),
@@ -368,47 +371,73 @@ class _ReferralScreenState extends State<ReferralScreen> {
                           Row(
                             children: [
                               Expanded(
-                                child: TextButton(
-                                  style: TextButton.styleFrom(
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(50.r),
+                                child: Container(
+                                  margin: EdgeInsets.symmetric(horizontal: 25.w),
+                                  decoration: BoxDecoration(
+                                    gradient: LinearGradient(
+                                      begin: Alignment.topCenter,
+                                      end: Alignment.bottomCenter,
+                                      colors: [
+                                        Color(0xFFACDB7F), // light green
+                                        Color(
+                                          0xFFACDB7F,
+                                        ), // keep the same color a bit longer
+                                        Color(0xFF48B243), // dark green
+                                      ],
+                                      stops: [
+                                        0.0,
+                                        0.5,
+                                        2.0,
+                                      ], // <- makes the "line" sharper
                                     ),
-                                    backgroundColor:
-                                        ColorsManager.mainGreenColor,
-                                    foregroundColor: Colors.white,
-                                    padding: const EdgeInsets.symmetric(
-                                      vertical: 12,
-                                      horizontal: 24,
-                                    ),
-                                    textStyle: GoogleFonts.poppins(
-                                      fontSize: 16.sp,
-                                      fontWeight: FontWeight.bold,
-                                      color: Colors.white,
-                                    ),
+                                    color: Colors.grey[300],
+                                    borderRadius: BorderRadius.circular(50.r),
                                   ),
-                                  onPressed: () async {
-                                    await context
-                                        .read<HomeCubit>()
-                                        .updateReferralPlates([
-                                          _plate1Controller.text,
-                                          _plate2Controller.text,
-                                          _plate3Controller.text,
-                                        ]);
-                                  },
-                                  child: Builder(
-                                    builder: (context) {
-                                      if (state.updatingReferrals) {
-                                        return const CircularProgressIndicator(
-                                          color: Colors.white,
-                                          strokeWidth: 2,
-                                          constraints: BoxConstraints.tightFor(
-                                            width: 24,
-                                            height: 24,
-                                          ),
-                                        );
-                                      }
-                                      return Text("Réclamer mon argent");
+                                  child: TextButton(
+                                    style: TextButton.styleFrom(
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(
+                                          50.r,
+                                        ),
+                                      ),
+                                      backgroundColor: Colors
+                                          .transparent, // Changed to transparent
+                                      foregroundColor: Colors.white,
+                                      padding: const EdgeInsets.symmetric(
+                                        vertical: 12,
+                                        horizontal: 24,
+                                      ),
+                                      textStyle: GoogleFonts.poppins(
+                                        fontSize: 16.sp,
+                                        fontWeight: FontWeight.bold,
+                                        color: Colors.white,
+                                      ),
+                                    ),
+                                    onPressed: () async {
+                                      await context
+                                          .read<HomeCubit>()
+                                          .updateReferralPlates([
+                                            _plate1Controller.text,
+                                            _plate2Controller.text,
+                                            _plate3Controller.text,
+                                          ]);
                                     },
+                                    child: Builder(
+                                      builder: (context) {
+                                        if (state.updatingReferrals) {
+                                          return const CircularProgressIndicator(
+                                            color: Colors.white,
+                                            strokeWidth: 2,
+                                            constraints:
+                                                BoxConstraints.tightFor(
+                                                  width: 24,
+                                                  height: 24,
+                                                ),
+                                          );
+                                        }
+                                        return Text("Enreigistrer");
+                                      },
+                                    ),
                                   ),
                                 ),
                               ),
