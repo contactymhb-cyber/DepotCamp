@@ -70,6 +70,7 @@ extension FlavorExtensions on Flavor {
   String get apiVerifyClient => '$_baseUrl/verifyClient';
   String get apiResetPassword => '$_baseUrl/resetPassword';
   String get apiMarkChatAsReadByClient => '$_baseUrl/markChatAsReadByClient';
+  String get apiGetClientNotifications => '$_baseUrl/getClientNotifications';
 }
 
 extension _StringExtensions on String {

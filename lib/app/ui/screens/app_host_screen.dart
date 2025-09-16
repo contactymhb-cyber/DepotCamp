@@ -73,236 +73,265 @@ class _AppHostScreenState extends State<AppHostScreen> {
       ),
     ),
     drawer: Builder(
-  builder: (context) {
-    return SizedBox(
-      width: MediaQuery.of(context).size.width * .8,
-      child: Drawer(
-        child: Container(
-          decoration: BoxDecoration(
-            color: Colors.white,
-            boxShadow: <BoxShadow>[
-              BoxShadow(
-                color: ColorsManager.mainBlueColor.withOpacity(0.2),
-                blurRadius: 20.r,
-                spreadRadius: 2,
-                offset: const Offset(5, 0),
+      builder: (context) {
+        return SizedBox(
+          width: MediaQuery.of(context).size.width * .8,
+          child: Drawer(
+            child: Container(
+              decoration: BoxDecoration(
+                color: Colors.white,
+                boxShadow: <BoxShadow>[
+                  BoxShadow(
+                    color: ColorsManager.mainBlueColor.withOpacity(0.2),
+                    blurRadius: 20.r,
+                    spreadRadius: 2,
+                    offset: const Offset(5, 0),
+                  ),
+                ],
               ),
-            ],
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              // Header with app name - Reduced vertical padding
-              Container(
-                padding: EdgeInsets.symmetric(
-                  horizontal: 24.w,
-                  vertical: 30.h, // Reduced from 40.h
-                ),
-                decoration: BoxDecoration(
-                  color: ColorsManager.mainBlueColor,
-                  borderRadius: BorderRadius.only(
-                    bottomRight: Radius.circular(30.r),
-                  ),
-                  gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [
-                      ColorsManager.mainBlueColor,
-                      ColorsManager.mainBlueColor.withOpacity(0.9),
-                      ColorsManager.lightBlueColor,
-                    ],
-                  ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: ColorsManager.mainBlueColor.withOpacity(0.4),
-                      blurRadius: 15,
-                      spreadRadius: 2,
-                      offset: Offset(0, 4),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  // Header with app name - Reduced vertical padding
+                  Container(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 24.w,
+                      vertical: 30.h, // Reduced from 40.h
                     ),
-                  ],
-                ),
-                child: Center(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      // Smaller logo container
-                      Container(
-                        width: 80.w, // Reduced from 120.w
-                        height: 80.h, // Reduced from 120.h
-                        padding: EdgeInsets.all(8.w), // Reduced from 10.w
-                        decoration: BoxDecoration(
-                          color: Colors.white.withOpacity(0.2),
-                          shape: BoxShape.circle,
-                          border: Border.all(
-                            color: Colors.white.withOpacity(0.3),
-                            width: 2.w,
-                          ),
-                        ),
-                        child: ClipOval(
-                          child: Image.asset(
-                            'assets/icons/logo-nobg.png',
-                            fit: BoxFit.contain,
-                            errorBuilder: (context, error, stackTrace) {
-                              return Icon(
-                                Icons.local_shipping,
-                                size: 30.w, // Reduced from 40.w
-                                color: Colors.white,
-                              );
-                            },
-                          ),
-                        ),
+                    decoration: BoxDecoration(
+                      color: ColorsManager.mainBlueColor,
+                      borderRadius: BorderRadius.only(
+                        bottomRight: Radius.circular(30.r),
                       ),
-                      SizedBox(height: 12.h), // Reduced from 16.h
-
-                      // Main title
-                      Text(
-                        'DÉPÔTCAMP',
-                        style: CustomTextStyles.font22WhiteBold.copyWith( // Reduced from font22
-                          letterSpacing: 1.2, // Reduced from 1.5
-                          shadows: [
-                            Shadow(
-                              color: Colors.black.withOpacity(0.2),
-                              blurRadius: 4,
-                              offset: Offset(0, 2),
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [
+                          ColorsManager.mainBlueColor,
+                          ColorsManager.mainBlueColor.withOpacity(0.9),
+                          ColorsManager.lightBlueColor,
+                        ],
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: ColorsManager.mainBlueColor.withOpacity(0.4),
+                          blurRadius: 15,
+                          spreadRadius: 2,
+                          offset: Offset(0, 4),
+                        ),
+                      ],
+                    ),
+                    child: Center(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          // Smaller logo container
+                          Container(
+                            width: 80.w, // Reduced from 120.w
+                            height: 80.h, // Reduced from 120.h
+                            padding: EdgeInsets.all(8.w), // Reduced from 10.w
+                            decoration: BoxDecoration(
+                              color: Colors.white.withOpacity(0.2),
+                              shape: BoxShape.circle,
+                              border: Border.all(
+                                color: Colors.white.withOpacity(0.3),
+                                width: 2.w,
+                              ),
                             ),
-                          ],
-                        ),
-                        textAlign: TextAlign.center,
-                      ),
-                      SizedBox(height: 4.h), // Reduced from 6.h
-
-                      // Subtitle
-                      Text(
-                        'Votre partenaire de confiance',
-                        style: CustomTextStyles.font16WhiteRegular.copyWith( // Reduced from font16
-                          fontWeight: FontWeightHelper.medium,
-                          letterSpacing: 0.3, // Reduced from 0.5
-                        ),
-                        textAlign: TextAlign.center,
-                      ),
-
-                      // Decorative element
-                      SizedBox(height: 8.h), // Reduced from 12.h
-                      Container(
-                        width: 30.w, // Reduced from 40.w
-                        height: 2.h, // Reduced from 3.h
-                        decoration: BoxDecoration(
-                          color: ColorsManager.chatGreenColor,
-                          borderRadius: BorderRadius.circular(2.r),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-
-              SizedBox(height: 20.h), // Reduced from 30.h
-
-              // Navigation items - Use Flexible instead of Expanded for better space management
-              Flexible(
-                child: Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 12.w), // Reduced from 16.w
-                  child: Column(
-                    children: <Widget>[
-                      // Reduced margin and padding for all drawer items
-                      _DrawerItem(
-                        tab: AppTab.home,
-                        active: AutoTabsRouter.of(context).activeIndex == AppTab.home.tabIndex,
-                        onClick: (AppTab selected) {
-                          _scaffoldKey.currentState?.closeDrawer();
-                          AutoTabsRouter.of(context).setActiveIndex(selected.tabIndex);
-                        },
-                        compact: true, // Add this parameter to make items more compact
-                      ),
-                      _DrawerItem(
-                        tab: AppTab.location,
-                        active: AutoTabsRouter.of(context).activeIndex == AppTab.location.tabIndex,
-                        onClick: (AppTab selected) {
-                          _scaffoldKey.currentState?.closeDrawer();
-                          AutoTabsRouter.of(context).setActiveIndex(selected.tabIndex);
-                        },
-                        compact: true,
-                      ),
-                      _DrawerItem(
-                        tab: AppTab.referral,
-                        active: AutoTabsRouter.of(context).activeIndex == AppTab.referral.tabIndex,
-                        onClick: (AppTab selected) {
-                          _scaffoldKey.currentState?.closeDrawer();
-                          AutoTabsRouter.of(context).setActiveIndex(selected.tabIndex);
-                        },
-                        compact: true,
-                      ),
-                      _DrawerItem(
-                        tab: AppTab.mode,
-                        active: AutoTabsRouter.of(context).activeIndex == AppTab.mode.tabIndex,
-                        onClick: (AppTab selected) {
-                          _scaffoldKey.currentState?.closeDrawer();
-                          AutoTabsRouter.of(context).setActiveIndex(selected.tabIndex);
-                        },
-                        compact: true,
-                      ),
-                      _DrawerItem(
-                        tab: AppTab.chat,
-                        active: AutoTabsRouter.of(context).activeIndex == AppTab.chat.tabIndex,
-                        onClick: (AppTab selected) {
-                          _scaffoldKey.currentState?.closeDrawer();
-                          AutoTabsRouter.of(context).setActiveIndex(selected.tabIndex);
-                        },
-                        compact: true,
-                      ),
-                      _DrawerItem(
-                        tab: AppTab.notifications,
-                        active: AutoTabsRouter.of(context).activeIndex == AppTab.notifications.tabIndex,
-                        onClick: (AppTab selected) {
-                          _scaffoldKey.currentState?.closeDrawer();
-                          AutoTabsRouter.of(context).setActiveIndex(selected.tabIndex);
-                        },
-                        compact: true,
-                      ),
-                      SizedBox(height: 8.h), // Add spacing before logout
-                      _ListTileLogout(), // Make logout more compact
-                      
-                      // Footer with app info - Reduced padding
-                      Padding(
-                        padding: EdgeInsets.all(12.w), // Reduced from 20.w
-                        child: Center(
-                          child: Column(
-                            children: [
-                              Divider(
-                                color: ColorsManager.lightBlueColor.withOpacity(0.3),
-                                indent: 15.w, // Reduced from 20.w
-                                endIndent: 15.w, // Reduced from 20.w
+                            child: ClipOval(
+                              child: Image.asset(
+                                'assets/icons/logo-nobg.png',
+                                fit: BoxFit.contain,
+                                errorBuilder: (context, error, stackTrace) {
+                                  return Icon(
+                                    Icons.local_shipping,
+                                    size: 30.w, // Reduced from 40.w
+                                    color: Colors.white,
+                                  );
+                                },
                               ),
-                              SizedBox(height: 12.h), // Reduced from 16.h
-                              Text(
-                                'DepotCamp',
-                                style: CustomTextStyles.font16GreyMedium.copyWith( // Reduced from font14
-                                  fontWeight: FontWeightHelper.semiBold,
-                                  color: ColorsManager.mainBlueColor,
-                                ),
-                                textAlign: TextAlign.center,
-                              ),
-                              SizedBox(height: 2.h), // Reduced from 4.h
-                              Text(
-                                'Version 1.0.0',
-                                style: CustomTextStyles.font10GreyRegular, // Reduced from font12
-                                textAlign: TextAlign.center,
-                              ),
-                            ],
+                            ),
                           ),
-                        ),
+                          SizedBox(height: 12.h), // Reduced from 16.h
+                          // Main title
+                          Text(
+                            'DÉPÔTCAMP',
+                            style: CustomTextStyles.font22WhiteBold.copyWith(
+                              // Reduced from font22
+                              letterSpacing: 1.2, // Reduced from 1.5
+                              shadows: [
+                                Shadow(
+                                  color: Colors.black.withOpacity(0.2),
+                                  blurRadius: 4,
+                                  offset: Offset(0, 2),
+                                ),
+                              ],
+                            ),
+                            textAlign: TextAlign.center,
+                          ),
+                          SizedBox(height: 4.h), // Reduced from 6.h
+                          // Subtitle
+                          Text(
+                            'Votre partenaire de confiance',
+                            style: CustomTextStyles.font16WhiteRegular.copyWith(
+                              // Reduced from font16
+                              fontWeight: FontWeightHelper.medium,
+                              letterSpacing: 0.3, // Reduced from 0.5
+                            ),
+                            textAlign: TextAlign.center,
+                          ),
+
+                          // Decorative element
+                          SizedBox(height: 8.h), // Reduced from 12.h
+                          Container(
+                            width: 30.w, // Reduced from 40.w
+                            height: 2.h, // Reduced from 3.h
+                            decoration: BoxDecoration(
+                              color: ColorsManager.chatGreenColor,
+                              borderRadius: BorderRadius.circular(2.r),
+                            ),
+                          ),
+                        ],
                       ),
-                    ],
+                    ),
                   ),
-                ),
+
+                  SizedBox(height: 20.h), // Reduced from 30.h
+                  // Navigation items - Use Flexible instead of Expanded for better space management
+                  Flexible(
+                    child: Padding(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 12.w,
+                      ), // Reduced from 16.w
+                      child: Column(
+                        children: <Widget>[
+                          // Reduced margin and padding for all drawer items
+                          _DrawerItem(
+                            tab: AppTab.home,
+                            active:
+                                AutoTabsRouter.of(context).activeIndex ==
+                                AppTab.home.tabIndex,
+                            onClick: (AppTab selected) {
+                              _scaffoldKey.currentState?.closeDrawer();
+                              AutoTabsRouter.of(
+                                context,
+                              ).setActiveIndex(selected.tabIndex);
+                            },
+                            compact:
+                                true, // Add this parameter to make items more compact
+                          ),
+                          _DrawerItem(
+                            tab: AppTab.location,
+                            active:
+                                AutoTabsRouter.of(context).activeIndex ==
+                                AppTab.location.tabIndex,
+                            onClick: (AppTab selected) {
+                              _scaffoldKey.currentState?.closeDrawer();
+                              AutoTabsRouter.of(
+                                context,
+                              ).setActiveIndex(selected.tabIndex);
+                            },
+                            compact: true,
+                          ),
+                          _DrawerItem(
+                            tab: AppTab.referral,
+                            active:
+                                AutoTabsRouter.of(context).activeIndex ==
+                                AppTab.referral.tabIndex,
+                            onClick: (AppTab selected) {
+                              _scaffoldKey.currentState?.closeDrawer();
+                              AutoTabsRouter.of(
+                                context,
+                              ).setActiveIndex(selected.tabIndex);
+                            },
+                            compact: true,
+                          ),
+                          _DrawerItem(
+                            tab: AppTab.mode,
+                            active:
+                                AutoTabsRouter.of(context).activeIndex ==
+                                AppTab.mode.tabIndex,
+                            onClick: (AppTab selected) {
+                              _scaffoldKey.currentState?.closeDrawer();
+                              AutoTabsRouter.of(
+                                context,
+                              ).setActiveIndex(selected.tabIndex);
+                            },
+                            compact: true,
+                          ),
+                          _DrawerItem(
+                            tab: AppTab.chat,
+                            active:
+                                AutoTabsRouter.of(context).activeIndex ==
+                                AppTab.chat.tabIndex,
+                            onClick: (AppTab selected) {
+                              _scaffoldKey.currentState?.closeDrawer();
+                              AutoTabsRouter.of(
+                                context,
+                              ).setActiveIndex(selected.tabIndex);
+                            },
+                            compact: true,
+                          ),
+                          _DrawerItem(
+                            tab: AppTab.notifications,
+                            active:
+                                AutoTabsRouter.of(context).activeIndex ==
+                                AppTab.notifications.tabIndex,
+                            onClick: (AppTab selected) {
+                              _scaffoldKey.currentState?.closeDrawer();
+                              AutoTabsRouter.of(
+                                context,
+                              ).setActiveIndex(selected.tabIndex);
+                            },
+                            compact: true,
+                          ),
+                          SizedBox(height: 8.h), // Add spacing before logout
+                          _ListTileLogout(), // Make logout more compact
+                          // Footer with app info - Reduced padding
+                          Padding(
+                            padding: EdgeInsets.all(12.w), // Reduced from 20.w
+                            child: Center(
+                              child: Column(
+                                children: [
+                                  Divider(
+                                    color: ColorsManager.lightBlueColor
+                                        .withOpacity(0.3),
+                                    indent: 15.w, // Reduced from 20.w
+                                    endIndent: 15.w, // Reduced from 20.w
+                                  ),
+                                  SizedBox(height: 12.h), // Reduced from 16.h
+                                  Text(
+                                    'DepotCamp',
+                                    style: CustomTextStyles.font16GreyMedium
+                                        .copyWith(
+                                          // Reduced from font14
+                                          fontWeight: FontWeightHelper.semiBold,
+                                          color: ColorsManager.mainBlueColor,
+                                        ),
+                                    textAlign: TextAlign.center,
+                                  ),
+                                  SizedBox(height: 2.h), // Reduced from 4.h
+                                  Text(
+                                    'Version 1.0.0',
+                                    style: CustomTextStyles
+                                        .font10GreyRegular, // Reduced from font12
+                                    textAlign: TextAlign.center,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
-        ),
-      ),
-    );
-  },
-),
+        );
+      },
+    ),
   );
 }
 
@@ -321,7 +350,9 @@ class _DrawerItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    margin: EdgeInsets.only(bottom: compact ? 4.h : 8.h), // Adjust based on compact
+    margin: EdgeInsets.only(
+      bottom: compact ? 4.h : 8.h,
+    ), // Adjust based on compact
     decoration: BoxDecoration(
       color: active
           ? ColorsManager.mainBlueColor.withOpacity(0.1)
@@ -330,8 +361,8 @@ class _DrawerItem extends StatelessWidget {
     ),
     child: ListTile(
       contentPadding: EdgeInsets.symmetric(
-        horizontal: compact ? 12.w : 16.w, 
-        vertical: compact ? 6.h : 8.h
+        horizontal: compact ? 12.w : 16.w,
+        vertical: compact ? 6.h : 8.h,
       ),
       leading: Container(
         width: compact ? 36.w : 40.w,
@@ -354,7 +385,9 @@ class _DrawerItem extends StatelessWidget {
             ? CustomTextStyles.font14MainBlueBold
             : CustomTextStyles.font14DarkGreyRegular.copyWith(
                 fontWeight: FontWeightHelper.medium,
-                fontSize: compact ? 12.sp : 14.sp, // Adjust font size if compact
+                fontSize: compact
+                    ? 12.sp
+                    : 14.sp, // Adjust font size if compact
               ),
       ),
       trailing: active

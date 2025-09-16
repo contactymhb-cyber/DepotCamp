@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:dartz/dartz.dart';
 import 'package:depotcamp/app/repository/client.dart';
+import 'package:depotcamp/app/repository/notification.dart';
 import 'package:depotcamp/app/ui/environment.dart';
 import 'package:dio/dio.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -1161,6 +1162,121 @@ class Repository {
           return Left(
             data['error']?.toString() ??
                 'Erreur lors de la vérification du client',
+          );
+        }
+        return const Left('Erreur serveur');
+      }
+
+      return Left('Erreur inattendue (Code: ${response.statusCode})');
+    } on DioException catch (e) {
+      if (e.type == DioExceptionType.connectionTimeout) {
+        return const Left('Connexion expirée. Vérifiez votre connexion');
+      }
+      if (e.type == DioExceptionType.sendTimeout) {
+        return const Left('Envoi expiré. Connexion trop lente');
+      }
+      if (e.type == DioExceptionType.receiveTimeout) {
+        return const Left('Réception expirée. Le serveur met trop de temps');
+      }
+      if (e.type == DioExceptionType.connectionError) {
+        if (e.error is SocketException) {
+          return const Left('Aucune connexion internet');
+        }
+        return const Left('Erreur de connexion au serveur');
+      }
+      if (e.type == DioExceptionType.cancel) {
+        return const Left('Requête annulée');
+      }
+      if (e.type == DioExceptionType.badCertificate) {
+        return const Left('Certificat de sécurité invalide');
+      }
+      if (e.type == DioExceptionType.unknown) {
+        if (e.error is SocketException) {
+          return const Left('Aucune connexion internet disponible');
+        }
+        return Left('Erreur inconnue: ${e.message ?? "Erreur"}');
+      }
+      return Left('Erreur réseau: ${e.message ?? "Erreur inconnue"}');
+    } on SocketException {
+      return const Left('Aucune connexion internet');
+    } on TimeoutException {
+      return const Left('La requête a expiré');
+    } on FormatException {
+      return const Left('Format de réponse invalide');
+    } catch (e) {
+      return Left('Erreur inattendue: ${e.toString()}');
+    }
+  }
+
+  Future<Either<String, List<Notification>>> getClientNotifications({
+    required String uid,
+  }) async {
+    // Input validation
+    if (uid.trim().isEmpty) {
+      return const Left('UID est requis');
+    }
+
+    try {
+      final response = await dio.post(
+        Environment
+            .flavor
+            .apiGetClientNotifications, // Adjust based on your API structure
+        data: {'uid': uid.trim()},
+        options: Options(
+          validateStatus: (status) => status != null && status < 600,
+        ),
+      );
+
+      // Handle success
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        final data = response.data;
+        if (data is Map<String, dynamic>) {
+          final notificationsData = data['data'] as List<dynamic>?;
+          if (notificationsData != null) {
+            final notifications = notificationsData
+                .map(
+                  (item) => Notification.fromJson(item as Map<String, dynamic>),
+                )
+                .toList();
+            return Right(notifications);
+          }
+          return const Right([]);
+        }
+        return const Left('Format de réponse invalide');
+      }
+
+      // Handle specific error codes
+      if (response.statusCode == 400) {
+        final data = response.data;
+        if (data is Map<String, dynamic>) {
+          final error = data['error']?.toString() ?? 'UID invalide';
+          final details = data['details']?.toString();
+          if (details != null) {
+            return Left('$error: $details');
+          }
+          return Left(error);
+        }
+        return const Left('Données invalides');
+      }
+
+      if (response.statusCode == 404) {
+        final data = response.data;
+        if (data is Map<String, dynamic>) {
+          return Left(data['error']?.toString() ?? 'Client non trouvé');
+        }
+        return const Left('Client non trouvé');
+      }
+
+      if (response.statusCode == 405) {
+        return const Left('Méthode non autorisée');
+      }
+
+      if (response.statusCode == 500) {
+        final data = response.data;
+        if (data is Map<String, dynamic>) {
+          return Left(
+            data['error']?.toString() ??
+                'Erreur lors de la récupération des notifications',
           );
         }
         return const Left('Erreur serveur');
