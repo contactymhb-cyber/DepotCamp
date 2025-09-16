@@ -135,21 +135,21 @@ class _LoginScreenState extends State<LoginScreen> {
 
                     verticalSpace(20),
 
-                    Align(
-                      alignment: Alignment.centerRight,
-                      child: GestureDetector(
-                        onTap: () {
-                          Dialogs.showResetPasswordDialog(context);
-                        },
-                        child: Text(
-                          "Mot de passe oublié ?",
-                          style: CustomTextStyles.font18MainBlueMedium.copyWith(
-                            decoration: TextDecoration.underline,
-                            fontSize: 16.sp,
-                          ),
-                        ),
-                      ),
-                    ),
+                    // Align(
+                    //   alignment: Alignment.centerRight,
+                    //   child: GestureDetector(
+                    //     onTap: () {
+                    //       Dialogs.showResetPasswordDialog(context);
+                    //     },
+                    //     child: Text(
+                    //       "Mot de passe oublié ?",
+                    //       style: CustomTextStyles.font18MainBlueMedium.copyWith(
+                    //         decoration: TextDecoration.underline,
+                    //         fontSize: 16.sp,
+                    //       ),
+                    //     ),
+                    //   ),
+                    // ),
                     verticalSpace(20),
                     // ==== Login Button ====
                     DepotCampTextButton(

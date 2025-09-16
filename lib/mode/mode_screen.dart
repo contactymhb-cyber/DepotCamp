@@ -152,7 +152,7 @@ class _ModeScreenState extends State<ModeScreen> {
 
                       // ==== Footer note ====
                       Text(
-                        '*Une fois cochée, la demande est aussitôt à nos techniciens qui s\'occuperont de votre demande dans les plus brefs délais. Nous vous garantissons la bonne exécution de votre demande sous un délai maximum de 5 jours ouvrés.',
+                        '*Une fois cochée, la demande est aussitôt envoyée à nos techniciens qui s\'occuperont de votre demande dans les plus brefs délais. Nous vous garantissons la bonne exécution de votre demande sous un délai maximum de 5 jours ouvrés.',
                         style: CustomTextStyles.font14GreyRegular,
                         textAlign: TextAlign.start,
                       ),
