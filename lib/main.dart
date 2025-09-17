@@ -3,13 +3,11 @@ import 'package:depotcamp/app/repository/repository.dart';
 import 'package:depotcamp/app/ui/screens/app_widget.dart';
 import 'package:depotcamp/home/ui/state/cubit/home_cubit.dart';
 import 'package:depotcamp/login/ui/state/cubit/auth_cubit.dart';
-import 'package:device_preview/device_preview.dart';
 import 'package:dio/dio.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:pretty_dio_logger/pretty_dio_logger.dart';
@@ -60,48 +58,45 @@ Future<void> main() async {
   await notificationService.initialize();
 
   runApp(
-    DevicePreview(
-      enabled: !kReleaseMode, // Only enable in debug mode
-      builder: (context) => MultiRepositoryProvider(
+    MultiRepositoryProvider(
+      providers: [
+        RepositoryProvider<FirebaseApp>(create: (_) => firebaseApp),
+        RepositoryProvider<FirebaseCrashlytics>(create: (_) => crashlytics),
+        RepositoryProvider<FirebaseAuth>(create: (context) => firebaseAuth),
+        RepositoryProvider<FirebaseFirestore>(create: (context) => firestore),
+        RepositoryProvider<FirebaseFirestore>(create: (context) => firestore),
+        RepositoryProvider<FirebaseMessaging>(
+          create: (context) => firebaseMessaging,
+        ),
+        RepositoryProvider<Dio>(create: (context) => dio),
+        RepositoryProvider<NotificationService>(
+          create: (context) => notificationService,
+        ),
+      ],
+      child: MultiBlocProvider(
         providers: [
-          RepositoryProvider<FirebaseApp>(create: (_) => firebaseApp),
-          RepositoryProvider<FirebaseCrashlytics>(create: (_) => crashlytics),
-          RepositoryProvider<FirebaseAuth>(create: (context) => firebaseAuth),
-          RepositoryProvider<FirebaseFirestore>(create: (context) => firestore),
-          RepositoryProvider<FirebaseFirestore>(create: (context) => firestore),
-          RepositoryProvider<FirebaseMessaging>(
-            create: (context) => firebaseMessaging,
+          BlocProvider(
+            create: (context) => AuthCubit(
+              Repository(
+                auth: context.read<FirebaseAuth>(),
+                firestore: context.read<FirebaseFirestore>(),
+                firebaseMessaging: context.read(),
+                dio: context.read(),
+              ),
+            ),
           ),
-          RepositoryProvider<Dio>(create: (context) => dio),
-          RepositoryProvider<NotificationService>(
-            create: (context) => notificationService,
+          BlocProvider(
+            create: (context) => HomeCubit(
+              Repository(
+                auth: context.read<FirebaseAuth>(),
+                firestore: context.read<FirebaseFirestore>(),
+                firebaseMessaging: context.read(),
+                dio: context.read(),
+              ),
+            ),
           ),
         ],
-        child: MultiBlocProvider(
-          providers: [
-            BlocProvider(
-              create: (context) => AuthCubit(
-                Repository(
-                  auth: context.read<FirebaseAuth>(),
-                  firestore: context.read<FirebaseFirestore>(),
-                  firebaseMessaging: context.read(),
-                  dio: context.read(),
-                ),
-              ),
-            ),
-            BlocProvider(
-              create: (context) => HomeCubit(
-                Repository(
-                  auth: context.read<FirebaseAuth>(),
-                  firestore: context.read<FirebaseFirestore>(),
-                  firebaseMessaging: context.read(),
-                  dio: context.read(),
-                ),
-              ),
-            ),
-          ],
-          child: const AppWidget(),
-        ),
+        child: const AppWidget(),
       ),
     ),
   );
