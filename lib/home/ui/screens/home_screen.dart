@@ -21,11 +21,188 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   final TextEditingController _sellPriceController = TextEditingController();
+  double? _currentSliderValue;
+  double? _maxPrice;
 
   @override
   void dispose() {
     _sellPriceController.dispose();
     super.dispose();
+  }
+
+  void _initializeSliderValues(Client client) {
+    if (_maxPrice == null && client.sellPrice != null) {
+      _maxPrice = client.sellPrice!;
+      _currentSliderValue = client.sellPrice!;
+    }
+  }
+
+  void _onSliderChanged(double value) {
+    setState(() {
+      _currentSliderValue = value;
+    });
+  }
+
+  void _onSliderChangeEnd(double value) {
+    // Show confirmation dialog when user finishes adjusting the slider
+    _showPriceChangeConfirmation(value);
+  }
+
+  void _showPriceChangeConfirmation(double newPrice) {
+    showDialog(
+      context: context,
+      barrierDismissible: false, // Prevent dismissing during loading
+      builder: (BuildContext context) {
+        return BlocBuilder<HomeCubit, HomeState>(
+          builder: (context, state) {
+            return Dialog(
+              backgroundColor: Colors.white,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(20.r),
+              ),
+              child: Padding(
+                padding: EdgeInsets.all(24.w),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    // Title
+                    Text(
+                      "Confirmer le nouveau prix",
+                      style: GoogleFonts.poppins(
+                        fontSize: 20.sp,
+                        fontWeight: FontWeight.bold,
+                        color: ColorsManager.mainBlueColor,
+                      ),
+                    ),
+
+                    SizedBox(height: 16.h),
+
+                    // Divider
+                    Container(
+                      height: 1.h,
+                      color: Colors.grey.withOpacity(0.3),
+                    ),
+
+                    SizedBox(height: 20.h),
+
+                    // Confirmation text
+                    Text(
+                      'Voulez-vous confirmer votre nouveau prix souhaité ?',
+                      textAlign: TextAlign.center,
+                      style: GoogleFonts.poppins(
+                        fontSize: 16.sp,
+                        color: Colors.grey[700],
+                      ),
+                    ),
+
+                    SizedBox(height: 16.h),
+
+                    // New price display
+                    Container(
+                      padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 12.h),
+                      decoration: BoxDecoration(
+                        color: Colors.blue[50],
+                        borderRadius: BorderRadius.circular(12.r),
+                        border: Border.all(color: ColorsManager.mainBlueColor.withOpacity(0.3)),
+                      ),
+                      child: Text(
+                        '${newPrice.toStringAsFixed(0)}€',
+                        style: GoogleFonts.poppins(
+                          fontSize: 28.sp,
+                          fontWeight: FontWeight.bold,
+                          color: ColorsManager.mainBlueColor,
+                        ),
+                      ),
+                    ),
+
+                    SizedBox(height: 24.h),
+
+                    // Buttons
+                    Row(
+                      children: [
+                        // Cancel button
+                        Expanded(
+                          child: OutlinedButton(
+                            onPressed: state.updatingSellPrice ? null : () {
+                              // Reset slider to original value and close dialog
+                              setState(() {
+                                _currentSliderValue = _maxPrice;
+                              });
+                              Navigator.of(context).pop();
+                            },
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: state.updatingSellPrice ? Colors.grey : Colors.red,
+                              side: BorderSide(
+                                color: state.updatingSellPrice ? Colors.grey : Colors.red,
+                                width: 1.5.w,
+                              ),
+                              backgroundColor: Colors.white,
+                              padding: EdgeInsets.symmetric(vertical: 12.h),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(25.r),
+                              ),
+                            ),
+                            child: Text(
+                              "Annuler",
+                              style: GoogleFonts.poppins(
+                                fontSize: 16.sp,
+                                color: state.updatingSellPrice ? Colors.grey : Colors.red,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ),
+
+                        SizedBox(width: 16.w),
+
+                        // Confirm button with loading state
+                        Expanded(
+                          child: ElevatedButton(
+                            onPressed: state.updatingSellPrice ? null : () {
+                              context.read<HomeCubit>().updateSellPrice(newPrice);
+                            },
+                            style: ElevatedButton.styleFrom(
+                              padding: EdgeInsets.symmetric(vertical: 12.h),
+                              backgroundColor: state.updatingSellPrice ? Colors.grey[300] : Colors.green,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(25.r),
+                              ),
+                              elevation: 0,
+                            ),
+                            child: state.updatingSellPrice 
+                              ? SizedBox(
+                                  height: 20.h,
+                                  width: 20.w,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                                  ),
+                                )
+                              : Text(
+                                  "Confirmer",
+                                  style: GoogleFonts.poppins(
+                                    fontSize: 16.sp,
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
+        );
+      },
+    ).then((_) {
+      // Close dialog automatically when loading completes successfully
+      if (mounted && !context.read<HomeCubit>().state.updatingSellPrice) {
+        // Dialog was closed programmatically after successful update
+      }
+    });
   }
 
   @override
@@ -39,6 +216,10 @@ class _HomeScreenState extends State<HomeScreen> {
               if (state.alertSuccess != null) {
                 showSuccessSnackbar(context, state.alertSuccess!);
                 context.read<HomeCubit>().clearAlerts();
+                // Close dialog if it's open and update was successful
+                if (Navigator.canPop(context)) {
+                  Navigator.of(context).pop();
+                }
               }
               if (state.alertFailure != null) {
                 showErrorSnackbar(context, state.alertFailure!);
@@ -47,6 +228,11 @@ class _HomeScreenState extends State<HomeScreen> {
               if (state.client != null) {
                 _sellPriceController.text =
                     state.client!.sellPrice?.toStringAsFixed(0) ?? '';
+                // Update slider values when client data changes
+                if (state.client!.sellPrice != null) {
+                  _maxPrice = state.client!.sellPrice!;
+                  _currentSliderValue = state.client!.sellPrice!;
+                }
               }
             },
             child: BlocBuilder<HomeCubit, HomeState>(
@@ -59,6 +245,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 } else {
                   _sellPriceController.text =
                       state.client!.sellPrice?.toStringAsFixed(0) ?? '';
+                  _initializeSliderValues(state.client!);
                   return _buildContent(state, state.client!);
                 }
               },
@@ -141,111 +328,78 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                     )
                   else
-                    ShaderMask(
-                      shaderCallback: (bounds) => LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [
-                          Color(0xFF8FA3C6), // #8FA3C6
-                          Color(
-                            0xFF8FA3C6,
-                          ), // Same color to create a sharper transition
-                          Color(0xFF002DB9), // #6B7BB9
-                        ],
-                        stops: [0.0, 0.5, 1.0],
-                      ).createShader(bounds),
-                      blendMode: BlendMode.srcIn,
-                      child: Text(
-                        formatPrice(client.sellPrice, fallback: '--,00€*'),
-                        style: GoogleFonts.poppins(
-                          fontSize: 50.sp,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-                  verticalSpace(10),
-
-                  // Actualiser button
-                  SizedBox(
-                    width: 200,
-                    child: Container(
-                      decoration: BoxDecoration(
-                        gradient: isSold
-                            ? null
-                            : LinearGradient(
-                                begin: Alignment.topCenter,
-                                end: Alignment.bottomCenter,
-                                colors: [
-                                  Color(0xFFACDB7F), // light green
-                                  Color(
-                                    0xFFACDB7F,
-                                  ), // keep the same color a bit longer
-                                  Color(0xFF48B243), // dark green
-                                ],
-                                stops: [
-                                  0.0,
-                                  0.5,
-                                  1.0,
-                                ], // <- makes the "line" sharper
-                              ),
-                        color: isSold ? Colors.grey[300] : null,
-                        borderRadius: BorderRadius.circular(50.r),
-                      ),
-
-                      child: TextButton(
-                        style: TextButton.styleFrom(
-                          backgroundColor: Colors.transparent,
-                          foregroundColor: isSold
-                              ? Colors.grey[500]
-                              : Colors.white,
-                          padding: const EdgeInsets.symmetric(
-                            vertical: 12,
-                            horizontal: 24,
-                          ),
-                          textStyle: GoogleFonts.poppins(
-                            fontSize: 16.sp,
-                            fontWeight: FontWeight.w700,
+                    Column(
+                      children: [
+                        // Price display with gradient
+                        ShaderMask(
+                          shaderCallback: (bounds) => LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [
+                              Color(0xFF8FA3C6), // #8FA3C6
+                              Color(
+                                0xFF8FA3C6,
+                              ), // Same color to create a sharper transition
+                              Color(0xFF002DB9), // #6B7BB9
+                            ],
+                            stops: [0.0, 0.5, 1.0],
+                          ).createShader(bounds),
+                          blendMode: BlendMode.srcIn,
+                          child: Text(
+                            formatPrice(_currentSliderValue, fallback: '--,00€*'),
+                            style: GoogleFonts.poppins(
+                              fontSize: 50.sp,
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
                         ),
-                        onPressed: isSold
-                            ? null
-                            : () {
-                                Dialogs.showPriceDialog(
-                                  context,
-                                  client.sellPrice ?? 0,
-                                );
-                              },
-                        child: Builder(
-                          builder: (context) {
-                            if (state.updatingSellPrice) {
-                              return const CircularProgressIndicator(
-                                color: Colors.white,
-                                strokeWidth: 2,
-                                constraints: BoxConstraints.tightFor(
-                                  width: 24,
-                                  height: 24,
+                        
+                        
+                        // Slider
+                        if (_maxPrice != null && _currentSliderValue != null)
+                          Padding(
+                            padding: EdgeInsets.symmetric(horizontal: 26.w),
+                            child: Container(
+
+                              height: 40.h,
+                              child: SliderTheme(
+                                data: SliderTheme.of(context).copyWith(
+                                  trackHeight: 12.h,
+                                  activeTrackColor: Color(0xFF4A90E2), // Blue color like in image
+                                  inactiveTrackColor: Color(0xFFE0E0E0), // Light grey
+                                  thumbColor: Colors.white,
+                                  thumbShape: CustomSliderThumbShape(
+                                    thumbRadius: 16.r,
+                                    borderColor: Color(0xFF4A90E2),
+                                    borderWidth: 3.w,
+                                  ),
+                                  overlayShape: RoundSliderOverlayShape(
+                                    overlayRadius: 24.r,
+                                  ),
+                                  overlayColor: Color(0xFF4A90E2).withOpacity(0.1),
+                                  trackShape: RoundedRectSliderTrackShape(),
                                 ),
-                              );
-                            }
-                            return Text(
-                              "ACTUALISER",
-                              style: TextStyle(
-                                color: isSold ? Colors.grey[500] : Colors.white,
+                                child: Slider(
+                                  value: _currentSliderValue!,
+                                  min: 0,
+                                  max: _maxPrice!,
+                                  divisions: (_maxPrice! / 100).round(),
+                                  onChanged: state.updatingSellPrice ? null : _onSliderChanged,
+                                  onChangeEnd: state.updatingSellPrice ? null : _onSliderChangeEnd,
+                                ),
                               ),
-                            );
-                          },
-                        ),
-                      ),
+                            ),
+                          ),
+                      ],
                     ),
-                  ),
-
+                  
                   verticalSpace(20),
 
                   // Instruction text - Always visible
                   Padding(
                     padding: EdgeInsets.symmetric(horizontal: 16.w),
                     child: Text(
-                      'A tout moment, utilisez ce curseur pour ajuster votre prix net vendeur si nécessaire.\n*prix net vendeur, vous revenant.',
+                      'Utilisez le curseur ci-dessus pour ajuster votre prix net vendeur si nécessaire.\n*prix net vendeur, vous revenant.',
                       textAlign: TextAlign.start,
                       style: GoogleFonts.poppins(
                         fontSize: 15.sp,
@@ -329,7 +483,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                       stops: [
                                         0.0,
                                         0.5,
-                                        2.0,
+                                        1.0,
                                       ], // <- makes the "line" sharper
                                     ),
                               color: isSold ? Colors.grey[300] : null,
@@ -476,4 +630,53 @@ String? validatePrice(String? value) {
   }
 
   return null;
+}
+
+class CustomSliderThumbShape extends SliderComponentShape {
+  final double thumbRadius;
+  final Color borderColor;
+  final double borderWidth;
+
+  const CustomSliderThumbShape({
+    required this.thumbRadius,
+    required this.borderColor,
+    required this.borderWidth,
+  });
+
+  @override
+  Size getPreferredSize(bool isEnabled, bool isDiscrete) {
+    return Size.fromRadius(thumbRadius);
+  }
+
+  @override
+  void paint(
+    PaintingContext context,
+    Offset center, {
+    Animation<double>? activationAnimation,
+    Animation<double>? enableAnimation,
+    bool? isDiscrete,
+    TextPainter? labelPainter,
+    RenderBox? parentBox,
+    SliderThemeData? sliderTheme,
+    TextDirection? textDirection,
+    double? value,
+    double? textScaleFactor,
+    Size? sizeWithOverflow,
+  }) {
+    final Canvas canvas = context.canvas;
+
+    // Draw the border
+    final borderPaint = Paint()
+      ..color = borderColor
+      ..style = PaintingStyle.fill;
+
+    canvas.drawCircle(center, thumbRadius, borderPaint);
+
+    // Draw the white center
+    final centerPaint = Paint()
+      ..color = Colors.white
+      ..style = PaintingStyle.fill;
+
+    canvas.drawCircle(center, thumbRadius - borderWidth, centerPaint);
+  }
 }
