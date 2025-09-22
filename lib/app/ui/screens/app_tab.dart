@@ -13,7 +13,7 @@ enum AppTab {
 
 extension MainTabExtensions on AppTab {
   IconData get iconActive => switch (this) {
-    AppTab.home => Icons.home_filled,
+    AppTab.home => Icons.euro,
     AppTab.chat => Icons.chat_rounded,
     AppTab.referral => Icons.people,
     AppTab.location => Icons.location_on,
@@ -22,16 +22,16 @@ extension MainTabExtensions on AppTab {
   };
 
   String get label => switch (this) {
-    AppTab.home => "Accueil",
-    AppTab.chat => "Chat",
+    AppTab.home => "Gérer mon offre",
+    AppTab.chat => "Live Chat",
     AppTab.referral => "Parrainage",
     AppTab.location => "Localiser mon véhicule",
-    AppTab.mode => "Mode",
+    AppTab.mode => "Gérer ma cellule",
     AppTab.notifications => "Notifications", // Add this
   };
 
   IconData get iconInactive => switch (this) {
-    AppTab.home => Icons.home_outlined,
+    AppTab.home => Icons.euro,
     AppTab.chat => Icons.chat_outlined,
     AppTab.referral => Icons.people_alt_outlined,
     AppTab.location => Icons.location_on_outlined,
@@ -58,12 +58,12 @@ extension MainTabExtensions on AppTab {
   };
 
   AppTab fromIndex(int index) => switch (index) {
-    0 => AppTab.home,
-    1 => AppTab.location,
-    2 => AppTab.referral,
-    3 => AppTab.mode,
-    4 => AppTab.chat,
-    5 => AppTab.notifications, // Add this
+    0 => AppTab.chat,
+    1 => AppTab.home,
+    2 => AppTab.mode,
+    3 => AppTab.notifications,
+    4 => AppTab.referral,
+    5 => AppTab.location,
     _ => AppTab.home,
   };
 }

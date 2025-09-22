@@ -207,6 +207,19 @@ class _AppHostScreenState extends State<AppHostScreen> {
                         children: <Widget>[
                           // Reduced margin and padding for all drawer items
                           _DrawerItem(
+                            tab: AppTab.chat,
+                            active:
+                                AutoTabsRouter.of(context).activeIndex ==
+                                AppTab.chat.tabIndex,
+                            onClick: (AppTab selected) {
+                              _scaffoldKey.currentState?.closeDrawer();
+                              AutoTabsRouter.of(
+                                context,
+                              ).setActiveIndex(selected.tabIndex);
+                            },
+                            compact: true,
+                          ),
+                          _DrawerItem(
                             tab: AppTab.home,
                             active:
                                 AutoTabsRouter.of(context).activeIndex ==
@@ -221,49 +234,10 @@ class _AppHostScreenState extends State<AppHostScreen> {
                                 true, // Add this parameter to make items more compact
                           ),
                           _DrawerItem(
-                            tab: AppTab.location,
-                            active:
-                                AutoTabsRouter.of(context).activeIndex ==
-                                AppTab.location.tabIndex,
-                            onClick: (AppTab selected) {
-                              _scaffoldKey.currentState?.closeDrawer();
-                              AutoTabsRouter.of(
-                                context,
-                              ).setActiveIndex(selected.tabIndex);
-                            },
-                            compact: true,
-                          ),
-                          _DrawerItem(
-                            tab: AppTab.referral,
-                            active:
-                                AutoTabsRouter.of(context).activeIndex ==
-                                AppTab.referral.tabIndex,
-                            onClick: (AppTab selected) {
-                              _scaffoldKey.currentState?.closeDrawer();
-                              AutoTabsRouter.of(
-                                context,
-                              ).setActiveIndex(selected.tabIndex);
-                            },
-                            compact: true,
-                          ),
-                          _DrawerItem(
                             tab: AppTab.mode,
                             active:
                                 AutoTabsRouter.of(context).activeIndex ==
                                 AppTab.mode.tabIndex,
-                            onClick: (AppTab selected) {
-                              _scaffoldKey.currentState?.closeDrawer();
-                              AutoTabsRouter.of(
-                                context,
-                              ).setActiveIndex(selected.tabIndex);
-                            },
-                            compact: true,
-                          ),
-                          _DrawerItem(
-                            tab: AppTab.chat,
-                            active:
-                                AutoTabsRouter.of(context).activeIndex ==
-                                AppTab.chat.tabIndex,
                             onClick: (AppTab selected) {
                               _scaffoldKey.currentState?.closeDrawer();
                               AutoTabsRouter.of(
@@ -285,6 +259,34 @@ class _AppHostScreenState extends State<AppHostScreen> {
                             },
                             compact: true,
                           ),
+
+                          _DrawerItem(
+                            tab: AppTab.referral,
+                            active:
+                                AutoTabsRouter.of(context).activeIndex ==
+                                AppTab.referral.tabIndex,
+                            onClick: (AppTab selected) {
+                              _scaffoldKey.currentState?.closeDrawer();
+                              AutoTabsRouter.of(
+                                context,
+                              ).setActiveIndex(selected.tabIndex);
+                            },
+                            compact: true,
+                          ),
+                          _DrawerItem(
+                            tab: AppTab.location,
+                            active:
+                                AutoTabsRouter.of(context).activeIndex ==
+                                AppTab.location.tabIndex,
+                            onClick: (AppTab selected) {
+                              _scaffoldKey.currentState?.closeDrawer();
+                              AutoTabsRouter.of(
+                                context,
+                              ).setActiveIndex(selected.tabIndex);
+                            },
+                            compact: true,
+                          ),
+
                           SizedBox(height: 8.h), // Add spacing before logout
                           _ListTileLogout(), // Make logout more compact
                           // Footer with app info - Reduced padding

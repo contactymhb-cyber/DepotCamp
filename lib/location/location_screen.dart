@@ -7,8 +7,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
-import 'package:permission_handler/permission_handler.dart';
-import 'package:geolocator/geolocator.dart';
 
 @RoutePage()
 class LocationScreen extends StatefulWidget {
@@ -19,40 +17,9 @@ class LocationScreen extends StatefulWidget {
 }
 
 class _LocationScreenState extends State<LocationScreen> {
-  GoogleMapController? _mapController;
-  bool _locationPermissionGranted = false;
-  LatLng? _userLocation;
-
   @override
   void initState() {
     super.initState();
-    _checkLocationPermission();
-  }
-
-  Future<void> _checkLocationPermission() async {
-    final status = await Permission.locationWhenInUse.request();
-    if (status.isGranted) {
-      setState(() => _locationPermissionGranted = true);
-      _getUserLocation();
-    } else if (status.isDenied || status.isPermanentlyDenied) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Permission de localisation refusée')),
-      );
-    }
-  }
-
-  Future<void> _getUserLocation() async {
-    try {
-      final position = await Geolocator.getCurrentPosition(
-        desiredAccuracy: LocationAccuracy.high,
-      );
-      setState(() {
-        _userLocation = LatLng(position.latitude, position.longitude);
-        // Do NOT animate the map to user location
-      });
-    } catch (e) {
-      debugPrint("Erreur localisation: $e");
-    }
   }
 
   @override
@@ -100,17 +67,10 @@ class _LocationScreenState extends State<LocationScreen> {
                         return const Center(child: Text("Aucun client trouvé"));
                       }
 
-                      final lat =
-                          num.tryParse(
-                            state.client!.vehicleLocationLat.toString(),
-                          )?.toDouble() ??
-                          0.0;
-                      final lng =
-                          num.tryParse(
-                            state.client!.vehicleLocationLng.toString(),
-                          )?.toDouble() ??
-                          0.0;
-                      final LatLng depotCampLocation = LatLng(lat, lng);
+                      final LatLng depotCampLocation = LatLng(
+                        43.94854525350725,
+                        4.692372737406122,
+                      );
 
                       return Container(
                         decoration: BoxDecoration(
@@ -133,10 +93,7 @@ class _LocationScreenState extends State<LocationScreen> {
                             topRight: Radius.circular(10.r),
                           ),
                           child: GoogleMap(
-                            onMapCreated: (controller) {
-                              _mapController = controller;
-                              // No camera animation to user location
-                            },
+                            onMapCreated: (controller) {},
                             initialCameraPosition: CameraPosition(
                               target: depotCampLocation,
                               zoom: 13,
