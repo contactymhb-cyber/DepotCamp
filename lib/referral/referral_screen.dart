@@ -270,185 +270,202 @@ class _ReferralScreenState extends State<ReferralScreen> {
                     : 0);
           }
           return SafeArea(
-            child: SingleChildScrollView(
-              child: Padding(
-                padding: EdgeInsets.fromLTRB(24.w, 0.h, 24.w, 24.h),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    // ==== Logo ====
-                    Image.asset(
-                      'assets/icons/logo.png',
-                      fit: BoxFit.contain,
-                      height: 150.h,
-                    ),
+            child: Stack(
+              children: [
+                SingleChildScrollView(
+                  child: Padding(
+                    padding: EdgeInsets.fromLTRB(24.w, 0.h, 24.w, 24.h),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        // ==== Logo ====
+                        Image.asset(
+                          'assets/icons/logo.png',
+                          fit: BoxFit.contain,
+                          height: 150.h,
+                        ),
 
-                    verticalSpace(15),
+                        verticalSpace(15),
 
-                    // ==== Title ====
-                    Text(
-                      'Offre de parrainage',
-                      style: CustomTextStyles.font28MainBlueBold,
-                      textAlign: TextAlign.center,
-                    ),
+                        // ==== Title ====
+                        Text(
+                          'Offre de parrainage',
+                          style: CustomTextStyles.font28MainBlueBold,
+                          textAlign: TextAlign.center,
+                        ),
 
-                    verticalSpace(10),
+                        verticalSpace(10),
 
-                    // ==== Description ====
-                    Text(
-                      'Bienvenue dans notre nouveau programme de parrainage. Une connaissance nous dépose son camping-car et nous le vendons ? Une prime de 500,00€ vous sera reversée. Vous pouvez parrainer autant de fois que vous le désirez.',
-                      style: CustomTextStyles.font14GreyRegular.copyWith(
-                        fontSize: 15.sp,
-                      ),
-                      textAlign: TextAlign.start,
-                    ),
-
-                    verticalSpace(15),
-
-                    // ==== Input container ====
-                    Container(
-                      width: double.infinity,
-                      padding: EdgeInsets.all(16.w),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(12),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.grey.withOpacity(0.3),
-                            blurRadius: 5,
-                            offset: const Offset(0, 2),
+                        // ==== Description ====
+                        Text(
+                          'Bienvenue dans notre nouveau programme de parrainage. Une connaissance nous dépose son camping-car et nous le vendons ? Une prime de 500,00€ vous sera reversée. Vous pouvez parrainer autant de fois que vous le désirez.',
+                          style: CustomTextStyles.font14GreyRegular.copyWith(
+                            fontSize: 15.sp,
                           ),
-                        ],
-                      ),
-                      child: Column(
-                        children: [
-                          // ==== Input title ====
-                          Text(
-                            'Inscrivez ici toutes les plaques d\'immatriculation des véhicules potentiellement déposés.',
-                            style: CustomTextStyles.font14MainBlueBold.copyWith(
-                              fontSize: 16.sp,
-                            ),
-                            textAlign: TextAlign.start,
-                          ),
+                          textAlign: TextAlign.start,
+                        ),
 
-                          verticalSpace(15),
+                        verticalSpace(15),
 
-                          // ==== Plate inputs as clickable items ====
-                          Padding(
-                            padding: EdgeInsets.only(bottom: 12.h),
-                            child: _buildPlateItem(_plate1Controller.text, 1),
-                          ),
-                          Padding(
-                            padding: EdgeInsets.only(bottom: 12.h),
-                            child: _buildPlateItem(_plate2Controller.text, 2),
-                          ),
-                          Padding(
-                            padding: EdgeInsets.only(bottom: 12.h),
-                            child: _buildPlateItem(_plate3Controller.text, 3),
-                          ),
-
-                          // ==== Disclaimer ====
-                          Align(
-                            alignment: Alignment.centerLeft,
-                            child: Text(
-                              '*service gratuit',
-                              style: CustomTextStyles.font14GreyRegular
-                                  .copyWith(fontSize: 15.sp),
-                            ),
-                          ),
-
-                          // ==== Amount ====
-                          Text(
-                            _rewardsAmount,
-                            style: CustomTextStyles.font28GreenBold.copyWith(
-                              fontSize: 40.sp,
-                            ),
-                          ),
-
-                          verticalSpace(10),
-
-                          // ==== Claim button ====
-                          Row(
-                            children: [
-                              Expanded(
-                                child: Container(
-                                  margin: EdgeInsets.symmetric(horizontal: 25.w),
-                                  decoration: BoxDecoration(
-                                    gradient: LinearGradient(
-                                      begin: Alignment.topCenter,
-                                      end: Alignment.bottomCenter,
-                                      colors: [
-                                        Color(0xFFACDB7F), // light green
-                                        Color(
-                                          0xFFACDB7F,
-                                        ), // keep the same color a bit longer
-                                        Color(0xFF48B243), // dark green
-                                      ],
-                                      stops: [
-                                        0.0,
-                                        0.5,
-                                        2.0,
-                                      ], // <- makes the "line" sharper
-                                    ),
-                                    color: Colors.grey[300],
-                                    borderRadius: BorderRadius.circular(50.r),
-                                  ),
-                                  child: TextButton(
-                                    style: TextButton.styleFrom(
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(
-                                          50.r,
-                                        ),
-                                      ),
-                                      backgroundColor: Colors
-                                          .transparent, // Changed to transparent
-                                      foregroundColor: Colors.white,
-                                      padding: const EdgeInsets.symmetric(
-                                        vertical: 12,
-                                        horizontal: 24,
-                                      ),
-                                      textStyle: GoogleFonts.poppins(
-                                        fontSize: 16.sp,
-                                        fontWeight: FontWeight.bold,
-                                        color: Colors.white,
-                                      ),
-                                    ),
-                                    onPressed: () async {
-                                      await context
-                                          .read<HomeCubit>()
-                                          .updateReferralPlates([
-                                            _plate1Controller.text,
-                                            _plate2Controller.text,
-                                            _plate3Controller.text,
-                                          ]);
-                                    },
-                                    child: Builder(
-                                      builder: (context) {
-                                        if (state.updatingReferrals) {
-                                          return const CircularProgressIndicator(
-                                            color: Colors.white,
-                                            strokeWidth: 2,
-                                            constraints:
-                                                BoxConstraints.tightFor(
-                                                  width: 24,
-                                                  height: 24,
-                                                ),
-                                          );
-                                        }
-                                        return Text("Enreigistrer");
-                                      },
-                                    ),
-                                  ),
-                                ),
+                        // ==== Input container ====
+                        Container(
+                          width: double.infinity,
+                          padding: EdgeInsets.all(16.w),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(12),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.grey.withOpacity(0.3),
+                                blurRadius: 5,
+                                offset: const Offset(0, 2),
                               ),
                             ],
                           ),
-                        ],
-                      ),
+                          child: Column(
+                            children: [
+                              // ==== Input title ====
+                              Text(
+                                'Inscrivez ici toutes les plaques d\'immatriculation des véhicules potentiellement déposés.',
+                                style: CustomTextStyles.font14MainBlueBold.copyWith(
+                                  fontSize: 16.sp,
+                                ),
+                                textAlign: TextAlign.start,
+                              ),
+
+                              verticalSpace(15),
+
+                              // ==== Plate inputs as clickable items ====
+                              Padding(
+                                padding: EdgeInsets.only(bottom: 12.h),
+                                child: _buildPlateItem(_plate1Controller.text, 1),
+                              ),
+                              Padding(
+                                padding: EdgeInsets.only(bottom: 12.h),
+                                child: _buildPlateItem(_plate2Controller.text, 2),
+                              ),
+                              Padding(
+                                padding: EdgeInsets.only(bottom: 12.h),
+                                child: _buildPlateItem(_plate3Controller.text, 3),
+                              ),
+
+                              // ==== Disclaimer ====
+                              Align(
+                                alignment: Alignment.centerLeft,
+                                child: Text(
+                                  '*service gratuit',
+                                  style: CustomTextStyles.font14GreyRegular
+                                      .copyWith(fontSize: 15.sp),
+                                ),
+                              ),
+
+                              // ==== Amount ====
+                              Text(
+                                _rewardsAmount,
+                                style: CustomTextStyles.font28GreenBold.copyWith(
+                                  fontSize: 36.sp,
+                                ),
+                              ),
+
+                              verticalSpace(10),
+
+                              // ==== Claim button ====
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: Container(
+                                      margin: EdgeInsets.symmetric(
+                                        horizontal: 25.w,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        gradient: LinearGradient(
+                                          begin: Alignment.topCenter,
+                                          end: Alignment.bottomCenter,
+                                          colors: [
+                                            Color(0xFFACDB7F), // light green
+                                            Color(
+                                              0xFFACDB7F,
+                                            ), // keep the same color a bit longer
+                                            Color(0xFF48B243), // dark green
+                                          ],
+                                          stops: [
+                                            0.0,
+                                            0.5,
+                                            2.0,
+                                          ], // <- makes the "line" sharper
+                                        ),
+                                        color: Colors.grey[300],
+                                        borderRadius: BorderRadius.circular(50.r),
+                                      ),
+                                      child: TextButton(
+                                        style: TextButton.styleFrom(
+                                          shape: RoundedRectangleBorder(
+                                            borderRadius: BorderRadius.circular(
+                                              50.r,
+                                            ),
+                                          ),
+                                          backgroundColor: Colors
+                                              .transparent, // Changed to transparent
+                                          foregroundColor: Colors.white,
+                                          padding: const EdgeInsets.symmetric(
+                                            vertical: 12,
+                                            horizontal: 24,
+                                          ),
+                                          textStyle: GoogleFonts.poppins(
+                                            fontSize: 16.sp,
+                                            fontWeight: FontWeight.bold,
+                                            color: Colors.white,
+                                          ),
+                                        ),
+                                        onPressed: () async {
+                                          await context
+                                              .read<HomeCubit>()
+                                              .updateReferralPlates([
+                                                _plate1Controller.text,
+                                                _plate2Controller.text,
+                                                _plate3Controller.text,
+                                              ]);
+                                        },
+                                        child: Builder(
+                                          builder: (context) {
+                                            if (state.updatingReferrals) {
+                                              return const CircularProgressIndicator(
+                                                color: Colors.white,
+                                                strokeWidth: 2,
+                                                constraints:
+                                                    BoxConstraints.tightFor(
+                                                      width: 24,
+                                                      height: 24,
+                                                    ),
+                                              );
+                                            }
+                                            return Text("Enregistrer");
+                                          },
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
                     ),
-                  ],
+                  ),
                 ),
-              ),
+                
+                // ==== People Image - Bottom Right ====
+                Positioned(
+                  bottom: -10.h,
+                  right: -30.w,
+                  child: Image.asset(
+                    'assets/images/people.png',
+                    width: 200.w,
+                    height: 200.h,                  
+                  ),
+                ),
+              ],
             ),
           );
         },
