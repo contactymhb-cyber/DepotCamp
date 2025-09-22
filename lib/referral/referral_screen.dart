@@ -327,9 +327,8 @@ class _ReferralScreenState extends State<ReferralScreen> {
                               // ==== Input title ====
                               Text(
                                 'Inscrivez ici toutes les plaques d\'immatriculation des véhicules potentiellement déposés.',
-                                style: CustomTextStyles.font14MainBlueBold.copyWith(
-                                  fontSize: 16.sp,
-                                ),
+                                style: CustomTextStyles.font14MainBlueBold
+                                    .copyWith(fontSize: 16.sp),
                                 textAlign: TextAlign.start,
                               ),
 
@@ -338,15 +337,24 @@ class _ReferralScreenState extends State<ReferralScreen> {
                               // ==== Plate inputs as clickable items ====
                               Padding(
                                 padding: EdgeInsets.only(bottom: 12.h),
-                                child: _buildPlateItem(_plate1Controller.text, 1),
+                                child: _buildPlateItem(
+                                  _plate1Controller.text,
+                                  1,
+                                ),
                               ),
                               Padding(
                                 padding: EdgeInsets.only(bottom: 12.h),
-                                child: _buildPlateItem(_plate2Controller.text, 2),
+                                child: _buildPlateItem(
+                                  _plate2Controller.text,
+                                  2,
+                                ),
                               ),
                               Padding(
                                 padding: EdgeInsets.only(bottom: 12.h),
-                                child: _buildPlateItem(_plate3Controller.text, 3),
+                                child: _buildPlateItem(
+                                  _plate3Controller.text,
+                                  3,
+                                ),
                               ),
 
                               // ==== Disclaimer ====
@@ -362,9 +370,8 @@ class _ReferralScreenState extends State<ReferralScreen> {
                               // ==== Amount ====
                               Text(
                                 _rewardsAmount,
-                                style: CustomTextStyles.font28GreenBold.copyWith(
-                                  fontSize: 36.sp,
-                                ),
+                                style: CustomTextStyles.font28GreenBold
+                                    .copyWith(fontSize: 36.sp),
                               ),
 
                               verticalSpace(10),
@@ -395,7 +402,9 @@ class _ReferralScreenState extends State<ReferralScreen> {
                                           ], // <- makes the "line" sharper
                                         ),
                                         color: Colors.grey[300],
-                                        borderRadius: BorderRadius.circular(50.r),
+                                        borderRadius: BorderRadius.circular(
+                                          50.r,
+                                        ),
                                       ),
                                       child: TextButton(
                                         style: TextButton.styleFrom(
@@ -454,15 +463,15 @@ class _ReferralScreenState extends State<ReferralScreen> {
                     ),
                   ),
                 ),
-                
+
                 // ==== People Image - Bottom Right ====
                 Positioned(
-                  bottom: -10.h,
+                  bottom: 10.h,
                   right: -30.w,
                   child: Image.asset(
                     'assets/images/people.png',
-                    width: 200.w,
-                    height: 200.h,                  
+                    width: 150.w,
+                    height: 150.h,
                   ),
                 ),
               ],
