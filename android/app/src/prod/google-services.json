@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "479050043463",
+    "project_id": "depotcamp-prod",
+    "storage_bucket": "depotcamp-prod.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:479050043463:android:af0b5eac379ea4952de162",
+        "android_client_info": {
+          "package_name": "com.depotcamp.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA6Vh-IDzPQ50BVVcHsOVdALjvSHYRzHpo"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

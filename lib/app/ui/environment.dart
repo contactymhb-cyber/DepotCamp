@@ -37,11 +37,11 @@ extension FlavorExtensions on Flavor {
       case Flavor.prod:
         if (Platform.isAndroid) {
           return const FirebaseOptions(
-            apiKey: "",
-            appId: "",
-            messagingSenderId: "",
-            projectId: "",
-            storageBucket: "",
+            apiKey: "AIzaSyBDPQdbskttEh6rTBftHagbVNsnd6QEBnM",
+            appId: "1:479050043463:android:af0b5eac379ea4952de162",
+            messagingSenderId: "479050043463",
+            projectId: "depotcamp-prod",
+            storageBucket: "depotcamp-prod.firebasestorage.app",
           );
         } else if (Platform.isIOS) {
           throw const FormatException("Unsupported platform");
