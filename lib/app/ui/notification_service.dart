@@ -332,8 +332,9 @@ class NotificationService {
       // Navigate to notifications page for individual client files
       appRouter.push(AppHostRoute(children: [NotificationsRoute()]));
     } else {
-      // Keep existing behavior for grouped notifications (enVente, support, etc.)
-      appRouter.push(const AppHostRoute(children: [HomeRoute()]));
+      // For all other notifications (including "modification de Depot Camp"),
+      // navigate to notifications page instead of home
+      appRouter.push(AppHostRoute(children: [NotificationsRoute()]));
     }
   }
 
