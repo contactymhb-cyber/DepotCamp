@@ -9,6 +9,7 @@ import 'package:depotcamp/home/ui/state/cubit/home_state.dart';
 import 'package:flutter/material.dart' hide Notification;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:readmore/readmore.dart';
 
 @RoutePage()
 class NotificationsScreen extends StatefulWidget {
@@ -216,14 +217,24 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                       ),
                     ),
                     verticalSpace(6),
-                    Text(
+                    ReadMoreText(
                       notification.message,
+                      trimLines: 3,
+                      trimMode: TrimMode.Line,
+                      trimCollapsedText: 'Voir plus',
+                      trimExpandedText: 'Voir moins',
+                      moreStyle: CustomTextStyles.font14GreyRegular.copyWith(
+                        color: ColorsManager.mainBlueColor,
+                        fontWeight: FontWeight.w600,
+                      ),
+                      lessStyle: CustomTextStyles.font14GreyRegular.copyWith(
+                        color: ColorsManager.mainBlueColor,
+                        fontWeight: FontWeight.w600,
+                      ),
                       style: CustomTextStyles.font14GreyRegular.copyWith(
                         color: ColorsManager.darkGreyColor.withOpacity(0.85),
                         height: 1.4,
                       ),
-                      maxLines: 3,
-                      overflow: TextOverflow.ellipsis,
                     ),
                     verticalSpace(6),
                     Text(
