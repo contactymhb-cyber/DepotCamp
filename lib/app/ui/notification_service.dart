@@ -328,8 +328,13 @@ class NotificationService {
   void _navigateBasedOnData(Map<String, dynamic> data) {
     if (data['type'] == 'chat') {
       appRouter.push(AppHostRoute(children: [ChatRoute()]));
+    } else if (data['target'] == 'individual') {
+      // Navigate to notifications page for individual client files
+      appRouter.push(AppHostRoute(children: [NotificationsRoute()]));
     } else {
-      appRouter.push(const AppHostRoute(children: [HomeRoute()]));
+      // For all other notifications (including "modification de Depot Camp"),
+      // navigate to notifications page instead of home
+      appRouter.push(AppHostRoute(children: [NotificationsRoute()]));
     }
   }
 

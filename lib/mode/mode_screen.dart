@@ -64,7 +64,7 @@ class _ModeScreenState extends State<ModeScreen> {
                         height: 150.h,
                       ),
 
-                      verticalSpace(20),
+                      verticalSpace(15),
 
                       // ==== Title ====
                       Text(
@@ -82,7 +82,7 @@ class _ModeScreenState extends State<ModeScreen> {
                         textAlign: TextAlign.center,
                       ),
 
-                      verticalSpace(20),
+                      verticalSpace(15),
 
                       // ==== Mode hivernage ====
                       _buildToggleTile(
@@ -148,16 +148,16 @@ class _ModeScreenState extends State<ModeScreen> {
                             _currentlyUpdatingMode == 'etancheite',
                       ),
 
-                      verticalSpace(20),
+                      verticalSpace(15),
 
                       // ==== Footer note ====
                       Text(
-                        '*Une fois cochée, la demande est aussitôt à nos techniciens qui s\'occuperont de votre demande dans les plus brefs délais. Nous vous garantissons la bonne exécution de votre demande sous un délai maximum de 5 jours ouvrés.',
+                        '*Une fois cochée, la demande est aussitôt envoyée à nos techniciens qui s\'occuperont de votre demande dans les plus brefs délais. Nous vous garantissons la bonne exécution de votre demande sous un délai maximum de 5 jours ouvrés.',
                         style: CustomTextStyles.font14GreyRegular,
                         textAlign: TextAlign.start,
                       ),
 
-                      verticalSpace(20),
+                      verticalSpace(15),
                     ],
                   ),
                 ),

@@ -1,6 +1,7 @@
 import 'package:depotcamp/app/repository/chat_message.dart';
 import 'package:depotcamp/app/repository/chat_metadata.dart';
 import 'package:depotcamp/app/repository/client.dart';
+import 'package:depotcamp/app/repository/notification.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'home_state.freezed.dart';
@@ -20,5 +21,7 @@ abstract class HomeState with _$HomeState {
     @Default(false) bool updatingSellPrice,
     @Default(false) bool acceptingImmediateSell,
     @Default(false) bool sendingMessage,
-}) = _HomeState;
+    @Default([]) List<Notification> notifications, // Add this
+    @Default(false) bool loadingNotifications, // Add this
+  }) = _HomeState;
 }

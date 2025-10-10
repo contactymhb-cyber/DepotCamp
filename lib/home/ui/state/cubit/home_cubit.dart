@@ -230,4 +230,36 @@ class HomeCubit extends Cubit<HomeState> {
           emit(state.copyWith(alertSuccess: success, updatingReferrals: false)),
     );
   }
+
+  Future<void> getClientNotifications() async {
+    final uid = getCurrentUserId();
+    if (uid == null) {
+      emit(state.copyWith(alertFailure: "Utilisateur non connecté"));
+      return;
+    }
+
+    emit(state.copyWith(loadingNotifications: true));
+
+    final result = await _repository.getClientNotifications(uid: uid);
+
+    result.fold(
+      (failure) {
+        debugPrint("getClientNotifications failure: $failure");
+        emit(
+          state.copyWith(alertFailure: failure, loadingNotifications: false),
+        );
+      },
+      (notifications) {
+        debugPrint(
+          "getClientNotifications success: ${notifications.length} notifications",
+        );
+        emit(
+          state.copyWith(
+            notifications: notifications,
+            loadingNotifications: false,
+          ),
+        );
+      },
+    );
+  }
 }

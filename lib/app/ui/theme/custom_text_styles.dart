@@ -123,4 +123,22 @@ class CustomTextStyles {
     fontWeight: FontWeightHelper.bold,
     color: Colors.white,
   );
+
+  static TextStyle font22MainBlueBold = GoogleFonts.poppins(
+    fontSize: 22.sp,
+    fontWeight: FontWeightHelper.bold,
+    color: ColorsManager.mainBlueColor,
+  );
+
+  static TextStyle font18MainBlueBold = GoogleFonts.poppins(
+    fontSize: 18.sp,
+    fontWeight: FontWeightHelper.bold,
+    color: ColorsManager.mainBlueColor,
+  );
+
+  static TextStyle font16MainBlueBold = GoogleFonts.poppins(
+    fontSize: 16.sp,
+    fontWeight: FontWeightHelper.bold,
+    color: ColorsManager.mainBlueColor,
+  );
 }

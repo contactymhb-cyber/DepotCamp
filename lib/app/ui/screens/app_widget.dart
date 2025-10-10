@@ -1,6 +1,4 @@
 import 'package:depotcamp/app/ui/notification_service.dart';
-import 'package:depotcamp/app/ui/widgets/notification_widget.dart';
-import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';

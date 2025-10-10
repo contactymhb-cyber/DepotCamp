@@ -44,6 +44,11 @@ class AppRouter extends RootStackRouter {
           maintainState: false,
           path: "chat",
         ),
+        MaterialRoute(
+          page: NotificationsRoute.page,
+          maintainState: false,
+          path: "notifications",
+        ),
       ],
     ),
   ];
