@@ -195,21 +195,45 @@ class NotificationService {
     required FirebaseAuth auth,
     required FirebaseMessaging firebaseMessaging,
   }) async {
-    String? token = await _firebaseMessaging.getToken();
-    if (token != null) {
-      await _saveToken(
-        token: token,
-        dio: dio,
-        firestore: firestore,
-        auth: auth,
-        firebaseMessaging: firebaseMessaging,
-      );
-    }
+    try {
+      // For iOS, wait for APNS token first
+      if (Platform.isIOS) {
+        debugPrint('Waiting for APNS token...');
+        String? apnsToken = await _firebaseMessaging.getAPNSToken();
+        
+        // If APNS token is not available yet, wait and retry
+        if (apnsToken == null) {
+          debugPrint('APNS token not available yet, retrying...');
+          await Future.delayed(const Duration(seconds: 2));
+          apnsToken = await _firebaseMessaging.getAPNSToken();
+        }
+        
+        debugPrint('APNs Token: $apnsToken');
+        
+        // If still no APNS token, skip FCM token for now
+        // It will be obtained when token refresh happens
+        if (apnsToken == null) {
+          debugPrint('APNS token still not available, FCM token will be obtained later');
+          return;
+        }
+      }
 
-    // For iOS, we might need APNs token
-    if (Platform.isIOS) {
-      String? apnsToken = await _firebaseMessaging.getAPNSToken();
-      debugPrint('APNs Token: $apnsToken');
+      // Now get FCM token
+      String? token = await _firebaseMessaging.getToken();
+      if (token != null) {
+        await _saveToken(
+          token: token,
+          dio: dio,
+          firestore: firestore,
+          auth: auth,
+          firebaseMessaging: firebaseMessaging,
+        );
+      } else {
+        debugPrint('FCM token is null, will retry on token refresh');
+      }
+    } catch (e) {
+      debugPrint('Error getting FCM token: $e');
+      debugPrint('Token will be obtained on next refresh');
     }
   }
 
