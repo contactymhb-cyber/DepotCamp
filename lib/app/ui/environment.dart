@@ -71,7 +71,7 @@ extension FlavorExtensions on Flavor {
       case Flavor.dev:
         return 'https://us-central1-depot-camp---dev.cloudfunctions.net';
       case Flavor.prod:
-        throw Exception('Environment not supported');
+        return 'https://us-central1-depotcamp-prod.cloudfunctions.net';
     }
   }
 
