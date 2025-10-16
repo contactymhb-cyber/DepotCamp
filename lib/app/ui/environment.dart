@@ -30,7 +30,14 @@ extension FlavorExtensions on Flavor {
             storageBucket: "depot-camp---dev.firebasestorage.app",
           );
         } else if (Platform.isIOS) {
-          throw const FormatException("Unsupported platform");
+          return const FirebaseOptions(
+            apiKey: "AIzaSyBMeARB8QrK7OZLpEiMtbbRn9JB4S0eIy8",
+            appId: "1:822593962911:ios:58b64c778b219cbac1b3aa",
+            messagingSenderId: "822593962911",
+            projectId: "depot-camp---dev",
+            storageBucket: "depot-camp---dev.firebasestorage.app",
+            iosBundleId: "com.depotcamp.app.dev",
+          );
         } else {
           throw const FormatException("Unsupported platform");
         }
@@ -44,7 +51,14 @@ extension FlavorExtensions on Flavor {
             storageBucket: "depotcamp-prod.firebasestorage.app",
           );
         } else if (Platform.isIOS) {
-          throw const FormatException("Unsupported platform");
+          return const FirebaseOptions(
+            apiKey: "AIzaSyDk3L5dXyKyTOLGGrKMjplrJJQWiZRcidU",
+            appId: "1:479050043463:ios:7e3b07833c82eb1c2de162",
+            messagingSenderId: "479050043463",
+            projectId: "depotcamp-prod",
+            storageBucket: "depotcamp-prod.firebasestorage.app",
+            iosBundleId: "com.depotcamp.app",
+          );
         } else {
           throw const FormatException("Unsupported platform");
         }
