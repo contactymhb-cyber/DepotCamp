@@ -4,7 +4,7 @@ import "package:firebase_core/firebase_core.dart";
 class Environment {
   Environment._();
 
-  static const String _env = String.fromEnvironment("ENV", defaultValue: "dev");
+  static const String _env = String.fromEnvironment("ENV", defaultValue: "prod");
 
   static Flavor get flavor => _env.toFlavor;
 }
