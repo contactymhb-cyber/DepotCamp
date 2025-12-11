@@ -99,7 +99,7 @@ extension HomeStatePatterns on HomeState {
 /// ```
 
 @optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _HomeState value)?  $default,{required TResult orElse(),}){
-final dynamic _that = this;
+final _that = this;
 switch (_that) {
 case _HomeState() when $default != null:
 return $default(_that);case _:
@@ -121,7 +121,7 @@ return $default(_that);case _:
 /// ```
 
 @optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _HomeState value)  $default,){
-final dynamic _that = this;
+final _that = this;
 switch (_that) {
 case _HomeState():
 return $default(_that);case _:
@@ -142,7 +142,7 @@ return $default(_that);case _:
 /// ```
 
 @optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _HomeState value)?  $default,){
-final dynamic _that = this;
+final _that = this;
 switch (_that) {
 case _HomeState() when $default != null:
 return $default(_that);case _:
@@ -218,7 +218,7 @@ return $default(_that.client,_that.chatMessages,_that.chatMetadata,_that.loading
 
 
 class _HomeState extends HomeState {
-  const _HomeState({this.client = null, final  List<ChatMessage> chatMessages = const [], this.chatMetadata = null, this.loading = false, this.alertFailure = null, this.alertSuccess = null, this.updatingMode = false, this.updatingReferrals = false, this.updatingSellPrice = false, this.acceptingImmediateSell = false, this.sendingMessage = false, final  List<NotificationEntity> notifications = const [], this.loadingNotifications = false}): _chatMessages = chatMessages,_notifications = notifications,super._();
+   _HomeState({this.client = null, final  List<ChatMessage> chatMessages = const <ChatMessage>[], this.chatMetadata = null, this.loading = false, this.alertFailure = null, this.alertSuccess = null, this.updatingMode = false, this.updatingReferrals = false, this.updatingSellPrice = false, this.acceptingImmediateSell = false, this.sendingMessage = false, final  List<NotificationEntity> notifications = const <NotificationEntity>[], this.loadingNotifications = false}): _chatMessages = chatMessages,_notifications = notifications,super._();
   
 
 @override@JsonKey() final  Client? client;

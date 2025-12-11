@@ -25,6 +25,7 @@
 - Dependency Injection: **GetIt** by default.  
   - Each feature has `{feature}_injection.dart` (at feature root) with `injectFeatureDependencies(GetIt)`.  
   - Global `lib/app_dependency_tree.dart` holds one GetIt instance and `initAppDependencies()` that calls each feature’s injection function.
+  - **Never directly inject dependencies in `app_dependency_tree.dart`**. All dependency registrations must be done in their respective feature injection files (e.g., `app_injection.dart`, `home_injection.dart`, `login_injection.dart`). The `app_dependency_tree.dart` should only call the feature injection functions, not register dependencies directly. This includes Firebase services, data sources, repositories, use cases, and any other dependencies - they must all be registered in their feature's injection file.
 
 ## Naming Conventions
 - Use cases: file by action `get_user_profile.dart`; class `UseCaseGetUserProfile` implementing a use case from `core/domain/usecases/master_usecases.dart`.
@@ -45,6 +46,7 @@
 - Prefer `freezed` for UI state to leverage `copyWith`; if not using `freezed` and using sealed state classes, all state classes must extend `Equatable`.
 - **Always specify variable and field types explicitly**, even when the inferred type is obvious; do not use `var`/implicit dynamic. Example: `final User user = User(...);` and `final dynamic raw = ...;`.
 - Data sources must expose an abstract class + implementation. If the abstract contract grows to 10+ functions, split into separate files (interface file and implementation file). Otherwise, keep both in the same file with the abstract class first and its implementation immediately below.
+- **Never create a function that returns a Widget.** When a widget needs to be created, it must be created as a class widget. If that widget is only used in a single place and has no potential for reuse, create it as a private class widget prefixed with `_` in the same file as the screen/widget. If that widget can be used in more than one place, it must be moved to its own separate file and placed in the `presentation/widgets/` folder of the corresponding feature.
 - If you add environments to a Flutter project, they must follow the pattern shown below and be placed at `app/environment/environment.dart`:
 ```dart
 import "dart:io";

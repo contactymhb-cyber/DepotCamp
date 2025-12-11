@@ -5,6 +5,7 @@ import "package:depotcamp/app/presentation/theme/font_weight_helper.dart";
 import "package:depotcamp/core/presentation/helpers/spacing.dart";
 import "package:depotcamp/home/presentation/state/cubit/home_cubit.dart";
 import "package:depotcamp/home/presentation/state/cubit/home_state.dart";
+import "package:depotcamp/referral/presentation/widgets/plate_item_widget.dart";
 import "package:flutter/material.dart";
 import "package:flutter_bloc/flutter_bloc.dart";
 import "package:flutter_screenutil/flutter_screenutil.dart";
@@ -333,23 +334,23 @@ class _ReferralScreenState extends State<ReferralScreen> {
                               // ==== Plate inputs as clickable items ====
                               Padding(
                                 padding: EdgeInsets.only(bottom: 12.h),
-                                child: _buildPlateItem(
-                                  _plate1Controller.text,
-                                  1,
+                                child: PlateItemWidget(
+                                  plateValue: _plate1Controller.text,
+                                  onTap: () => _showPlateDialog(context, 1),
                                 ),
                               ),
                               Padding(
                                 padding: EdgeInsets.only(bottom: 12.h),
-                                child: _buildPlateItem(
-                                  _plate2Controller.text,
-                                  2,
+                                child: PlateItemWidget(
+                                  plateValue: _plate2Controller.text,
+                                  onTap: () => _showPlateDialog(context, 2),
                                 ),
                               ),
                               Padding(
                                 padding: EdgeInsets.only(bottom: 12.h),
-                                child: _buildPlateItem(
-                                  _plate3Controller.text,
-                                  3,
+                                child: PlateItemWidget(
+                                  plateValue: _plate3Controller.text,
+                                  onTap: () => _showPlateDialog(context, 3),
                                 ),
                               ),
 
@@ -474,59 +475,6 @@ class _ReferralScreenState extends State<ReferralScreen> {
             ),
           );
         },
-      ),
-    );
-
-  Widget _buildPlateItem(String plateValue, int plateNumber) => GestureDetector(
-      onTap: () {
-        _showPlateDialog(context, plateNumber);
-      },
-      child: Container(
-        height: 60.h,
-        decoration: BoxDecoration(
-          color: ColorsManager.greyColor.withValues(alpha: 0.07),
-          border: Border.all(color: Colors.black.withValues(alpha: 0.8), width: 2),
-          boxShadow: <BoxShadow>[
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.1),
-              blurRadius: 6,
-              offset: const Offset(0, 3),
-            ),
-          ],
-          borderRadius: BorderRadius.circular(8.r),
-        ),
-        child: Row(
-          children: <Widget>[
-            Container(
-              width: 40.w,
-              height: 60.h,
-              color: const Color(0xFF002DB9),
-              alignment: Alignment.center,
-              child: Image.asset(
-                "assets/icons/eu_stars.png",
-                fit: BoxFit.contain,
-              ),
-            ),
-            Expanded(
-              child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: 12.w),
-                child: Center(
-                  child: Text(
-                    plateValue.isNotEmpty ? plateValue : "XX-XXX-XX",
-                    style: plateValue.isNotEmpty
-                        ? CustomTextStyles.font28GreenBold.copyWith(
-                            color: Colors.black,
-                          )
-                        : CustomTextStyles.font28MainBlueBold.copyWith(
-                            color: Colors.black.withValues(alpha: 0.5),
-                          ),
-                    textAlign: TextAlign.center,
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
       ),
     );
 }

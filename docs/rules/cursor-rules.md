@@ -9,3 +9,16 @@
 - Always write maintainable, testable, robust code that follows clean architecture and uses a good dependency injection framework.
 - When the project is a Flutter project, strictly follow the rules in `rules/cursor-flutter-rules.md`.
 
+## Documentation
+
+- **Any documentation that Cursor generates after a task or change in code must be placed in `docs/generated/` folder.** This includes:
+  - Post-implementation documentation for major refactorings
+  - Architecture decision records (ADRs)
+  - Migration guides and changelogs
+  - Code explanation documents
+  - Implementation guides for complex features
+  - Any other generated documentation meant to explain, guide, or document changes
+- Documentation files should be named with dates (YYYY-MM-DD format) and descriptive titles (e.g., `widget-refactoring-2024-12-11.md`)
+- Each generated document should include: date, type, status, overview, changes made, impact analysis, and verification steps
+- **Always check the documentation files under `docs/generated/` folder for more context and to understand what happened previously or to get more information before starting work on a task.**
+

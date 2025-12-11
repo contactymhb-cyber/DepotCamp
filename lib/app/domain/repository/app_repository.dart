@@ -1,4 +1,6 @@
 import "package:dartz/dartz.dart";
+import "package:depotcamp/app/domain/entities/app_version.dart";
+import "package:depotcamp/core/domain/entities/failures.dart";
 
 /// Contract for app-level operations that talk to remote services.
 abstract class AppRepository {
@@ -7,4 +9,6 @@ abstract class AppRepository {
     required String token,
     required String email,
   });
+
+  Future<Either<Failure, AppVersion>> getAppVersion();
 }

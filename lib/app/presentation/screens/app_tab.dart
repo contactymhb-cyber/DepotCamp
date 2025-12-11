@@ -9,7 +9,8 @@ enum AppTab {
   location,
   mode,
   notifications,
-} // Add notifications
+  anomalyDetector,
+}
 
 extension MainTabExtensions on AppTab {
   IconData get iconActive => switch (this) {
@@ -18,7 +19,8 @@ extension MainTabExtensions on AppTab {
     AppTab.referral => Icons.people,
     AppTab.location => Icons.location_on,
     AppTab.mode => Icons.privacy_tip,
-    AppTab.notifications => Icons.notifications, // Add this
+    AppTab.notifications => Icons.notifications,
+    AppTab.anomalyDetector => Icons.search,
   };
 
   String get label => switch (this) {
@@ -27,7 +29,8 @@ extension MainTabExtensions on AppTab {
     AppTab.referral => "Parrainage",
     AppTab.location => "Localiser mon véhicule",
     AppTab.mode => "Gérer ma cellule",
-    AppTab.notifications => "Notifications", // Add this
+    AppTab.notifications => "Notifications",
+    AppTab.anomalyDetector => "Détecteur d'anomalie",
   };
 
   IconData get iconInactive => switch (this) {
@@ -36,7 +39,8 @@ extension MainTabExtensions on AppTab {
     AppTab.referral => Icons.people_alt_outlined,
     AppTab.location => Icons.location_on_outlined,
     AppTab.mode => Icons.privacy_tip_outlined,
-    AppTab.notifications => Icons.notifications_none, // Add this
+    AppTab.notifications => Icons.notifications_none,
+    AppTab.anomalyDetector => Icons.search_outlined,
   };
 
   PageRouteInfo get router => switch (this) {
@@ -45,7 +49,8 @@ extension MainTabExtensions on AppTab {
     AppTab.referral => const ReferralRoute(),
     AppTab.location => const LocationRoute(),
     AppTab.mode => const ModeRoute(),
-    AppTab.notifications => const NotificationsRoute(), // Add this
+    AppTab.notifications => const NotificationsRoute(),
+    AppTab.anomalyDetector => const AnomalyDetectorRoute(),
   };
 
   int get tabIndex => switch (this) {
@@ -54,7 +59,8 @@ extension MainTabExtensions on AppTab {
     AppTab.referral => 2,
     AppTab.mode => 3,
     AppTab.chat => 4,
-    AppTab.notifications => 5, // Add this
+    AppTab.notifications => 5,
+    AppTab.anomalyDetector => 6,
   };
 
   AppTab fromIndex(int index) => switch (index) {
@@ -64,6 +70,7 @@ extension MainTabExtensions on AppTab {
     3 => AppTab.notifications,
     4 => AppTab.referral,
     5 => AppTab.location,
+    6 => AppTab.anomalyDetector,
     _ => AppTab.home,
   };
 }
@@ -75,7 +82,8 @@ extension AppTabFromIndexExtensions on int {
     2 => AppTab.referral,
     3 => AppTab.mode,
     4 => AppTab.chat,
-    5 => AppTab.notifications, // Add this
+    5 => AppTab.notifications,
+    6 => AppTab.anomalyDetector,
     _ => AppTab.home,
   };
 }

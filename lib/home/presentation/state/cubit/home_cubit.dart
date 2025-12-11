@@ -62,7 +62,7 @@ class HomeCubit extends Cubit<HomeState> {
        _useCaseAcceptImmediateSell = useCaseAcceptImmediateSell,
        _useCaseGetClientNotifications = useCaseGetClientNotifications,
        _useCaseGetCurrentUser = useCaseGetCurrentUser,
-       super(const HomeState());
+       super(HomeState());
 
   @override
   Future<void> close() {
@@ -183,7 +183,10 @@ class HomeCubit extends Cubit<HomeState> {
 
   String? getCurrentUserId() {
     final Either<String, UserEntity?> result = _useCaseGetCurrentUser();
-    return result.fold((String failure) => null, (UserEntity? user) => user?.uid);
+    return result.fold(
+      (String failure) => null,
+      (UserEntity? user) => user?.uid,
+    );
   }
 
   UserEntity? getCurrentUser() {
@@ -216,7 +219,9 @@ class HomeCubit extends Cubit<HomeState> {
     if (uid == null) return;
     emit(state.copyWith(acceptingImmediateSell: true));
 
-    final Either<String, String> result = await _useCaseAcceptImmediateSell(uid);
+    final Either<String, String> result = await _useCaseAcceptImmediateSell(
+      uid,
+    );
     result.fold(
       (String failure) => emit(
         state.copyWith(alertFailure: failure, acceptingImmediateSell: false),
@@ -279,7 +284,8 @@ class HomeCubit extends Cubit<HomeState> {
 
     emit(state.copyWith(loadingNotifications: true));
 
-    final Either<String, List<NotificationEntity>> result = await _useCaseGetClientNotifications(uid);
+    final Either<String, List<NotificationEntity>> result =
+        await _useCaseGetClientNotifications(uid);
 
     result.fold(
       (String failure) {

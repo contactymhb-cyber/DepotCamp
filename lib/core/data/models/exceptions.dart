@@ -65,3 +65,11 @@ class InvalidInputException extends BaseException {
   Failure get toFailure =>
       ValidationFailure(code: code, message: message, stacktrace: stacktrace);
 }
+
+class UnknownException extends BaseException {
+  const UnknownException({super.code, super.message, super.stacktrace});
+
+  @override
+  Failure get toFailure =>
+      UnknownFailure(code: code, message: message, stacktrace: stacktrace);
+}

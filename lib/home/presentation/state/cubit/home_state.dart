@@ -8,9 +8,9 @@ part "home_state.freezed.dart";
 
 @freezed
 abstract class HomeState with _$HomeState {
-  const factory HomeState({
+  factory HomeState({
     @Default(null) Client? client,
-    @Default(<dynamic>[]) List<ChatMessage> chatMessages,
+    @Default(<ChatMessage>[]) List<ChatMessage> chatMessages,
     @Default(null) ChatMetadata? chatMetadata,
     @Default(false) bool loading,
     @Default(null) String? alertFailure,
@@ -20,8 +20,9 @@ abstract class HomeState with _$HomeState {
     @Default(false) bool updatingSellPrice,
     @Default(false) bool acceptingImmediateSell,
     @Default(false) bool sendingMessage,
-    @Default(<dynamic>[]) List<NotificationEntity> notifications,
+    @Default(<NotificationEntity>[]) List<NotificationEntity> notifications,
     @Default(false) bool loadingNotifications,
   }) = _HomeState;
+
   const HomeState._();
 }

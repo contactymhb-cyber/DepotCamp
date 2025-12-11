@@ -1,10 +1,15 @@
 import "package:auto_route/auto_route.dart";
+import "package:dartz/dartz.dart" as dartz;
+import "package:depotcamp/app/domain/entities/app_version.dart";
+import "package:depotcamp/app/domain/usecases/get_app_version.dart";
 import "package:depotcamp/app/presentation/router/app_router.gr.dart";
 import "package:depotcamp/app/presentation/screens/app_tab.dart";
 import "package:depotcamp/app/presentation/theme/colors_manager.dart";
 import "package:depotcamp/app/presentation/theme/custom_text_styles.dart";
 import "package:depotcamp/app/presentation/theme/font_weight_helper.dart";
+import "package:depotcamp/app_dependency_tree.dart";
 import "package:depotcamp/home/presentation/state/cubit/home_cubit.dart";
+import "package:depotcamp/home/presentation/state/cubit/home_state.dart";
 import "package:depotcamp/login/presentation/state/cubit/auth_cubit.dart";
 import "package:flutter/material.dart";
 import "package:flutter_bloc/flutter_bloc.dart";
@@ -21,13 +26,32 @@ class AppHostScreen extends StatefulWidget {
 class _AppHostScreenState extends State<AppHostScreen> {
   final GlobalKey<AutoTabsRouterState> _key = GlobalKey();
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey();
-  bool _drawerDisplayed = false;
+  String _appVersion = "1.1";
 
   @override
   void initState() {
     super.initState();
     context.read<HomeCubit>().watchClient();
     context.read<HomeCubit>().watchChat();
+    _loadAppVersion();
+  }
+
+  Future<void> _loadAppVersion() async {
+    final UseCaseGetAppVersion useCase = getIt<UseCaseGetAppVersion>();
+    final dartz.Either<String, AppVersion> result = await useCase();
+    result.fold(
+      (String error) {
+        debugPrint("Failed to load app version: $error");
+        // Keep default version on error
+      },
+      (AppVersion version) {
+        if (mounted) {
+          setState(() {
+            _appVersion = version.version;
+          });
+        }
+      },
+    );
   }
 
   @override
@@ -35,6 +59,175 @@ class _AppHostScreenState extends State<AppHostScreen> {
     context.read<HomeCubit>().close();
     super.dispose();
   }
+
+  Widget _buildDrawerHeader(BuildContext context) => Container(
+    height: 220.h,
+    width: double.infinity,
+    child: Stack(
+      fit: StackFit.expand,
+      children: <Widget>[
+        // Background image placeholder
+        Image.asset(
+          "assets/images/drawer_header_placeholder.png",
+          fit: BoxFit.cover,
+          errorBuilder:
+              (BuildContext context, Object error, StackTrace? stackTrace) =>
+                  Container(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: <Color>[
+                          Colors.orange.shade300,
+                          Colors.orange.shade500,
+                          Colors.brown.shade400,
+                        ],
+                      ),
+                    ),
+                  ),
+        ),
+        // Overlay gradient for better text readability
+        Container(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: <Color>[
+                Colors.transparent,
+                Colors.black.withValues(alpha: 0.3),
+              ],
+            ),
+          ),
+        ),
+        // Logo and text content
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 20.h),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: <Widget>[
+              // Logo: Dépôt and Camp - centered horizontally
+              Padding(
+                padding: EdgeInsets.only(top: 40.h),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: <Widget>[
+                    // Logo: Dépôt and Camp
+                    Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      // Dépôt in red
+                      Text(
+                        "Dépôt",
+                        style: TextStyle(
+                          fontSize: 32.sp,
+                          fontWeight: FontWeight.w900,
+                          color: Colors.red.shade700,
+                          shadows: <Shadow>[
+                            const Shadow(
+                              color: Colors.white,
+                              blurRadius: 2,
+                              offset: Offset(1, 1),
+                            ),
+                            const Shadow(
+                              color: Colors.white,
+                              blurRadius: 2,
+                              offset: Offset(-1, -1),
+                            ),
+                            const Shadow(
+                              color: Colors.white,
+                              blurRadius: 2,
+                              offset: Offset(1, -1),
+                            ),
+                            const Shadow(
+                              color: Colors.white,
+                              blurRadius: 2,
+                              offset: Offset(-1, 1),
+                            ),
+                          ],
+                        ),
+                      ),
+                      SizedBox(width: 4.w),
+                      // Camp in blue
+                      Text(
+                        "Camp",
+                        style: TextStyle(
+                          fontSize: 32.sp,
+                          fontWeight: FontWeight.w900,
+                          color: ColorsManager.mainBlueColor,
+                          shadows: <Shadow>[
+                            const Shadow(
+                              color: Colors.white,
+                              blurRadius: 2,
+                              offset: Offset(1, 1),
+                            ),
+                            const Shadow(
+                              color: Colors.white,
+                              blurRadius: 2,
+                              offset: Offset(-1, -1),
+                            ),
+                            const Shadow(
+                              color: Colors.white,
+                              blurRadius: 2,
+                              offset: Offset(1, -1),
+                            ),
+                            const Shadow(
+                              color: Colors.white,
+                              blurRadius: 2,
+                              offset: Offset(-1, 1),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  SizedBox(height: 4.h),
+                  // Camping-Car-Van subtitle - centered
+                  Text(
+                    "Camping-Car-Van",
+                    style: TextStyle(
+                      fontSize: 12.sp,
+                      fontWeight: FontWeight.w500,
+                      color: Colors.white,
+                      shadows: <Shadow>[
+                        Shadow(
+                          color: Colors.black.withValues(alpha: 0.5),
+                          blurRadius: 4,
+                          offset: const Offset(0, 1),
+                        ),
+                      ],
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                ],
+                ),
+              ),
+              // Promotional text at bottom - centered
+              Center(
+                child: Text(
+                  "Nouveau ! Gérez tout en 1 clic !",
+                  style: TextStyle(
+                    fontSize: 16.sp,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.white,
+                    shadows: <Shadow>[
+                      Shadow(
+                        color: Colors.black.withValues(alpha: 0.7),
+                        blurRadius: 6,
+                        offset: const Offset(0, 2),
+                      ),
+                    ],
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    ),
+  );
 
   @override
   Widget build(BuildContext context) => AutoTabsScaffold(
@@ -47,35 +240,32 @@ class _AppHostScreenState extends State<AppHostScreen> {
       AppTab.mode.router,
       AppTab.chat.router,
       AppTab.notifications.router,
+      AppTab.anomalyDetector.router,
     ],
     resizeToAvoidBottomInset: true,
     appBarBuilder: (BuildContext context, TabsRouter tabsRouter) => AppBar(
       backgroundColor: Colors.white,
       elevation: 0,
-      leading: GestureDetector(
-        onTap: () {
-          if (_drawerDisplayed) {
-            _scaffoldKey.currentState?.closeDrawer();
-            setState(() => _drawerDisplayed = false);
+      leading: IconButton(
+        icon: Icon(Icons.menu, color: ColorsManager.mainBlueColor, size: 36.sp),
+        onPressed: () {
+          final ScaffoldState? state = _scaffoldKey.currentState;
+          final bool isOpen = state?.isDrawerOpen ?? false;
+          if (isOpen) {
+            state?.closeDrawer();
           } else {
-            _scaffoldKey.currentState?.openDrawer();
-            setState(() => _drawerDisplayed = true);
+            state?.openDrawer();
           }
         },
-        child: Container(
-          padding: EdgeInsets.all(10.w),
-          child: Icon(
-            Icons.menu,
-            color: ColorsManager.mainBlueColor,
-            size: 36.sp,
-          ),
-        ),
       ),
     ),
     drawer: Builder(
       builder: (BuildContext context) => SizedBox(
         width: MediaQuery.of(context).size.width * .8,
         child: Drawer(
+          shape: const RoundedRectangleBorder(
+            borderRadius: BorderRadius.zero,
+          ),
           child: Container(
             decoration: BoxDecoration(
               color: Colors.white,
@@ -91,255 +281,136 @@ class _AppHostScreenState extends State<AppHostScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                // Header with app name - Reduced vertical padding
-                Container(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: 24.w,
-                    vertical: 30.h, // Reduced from 40.h
-                  ),
-                  decoration: BoxDecoration(
-                    color: ColorsManager.mainBlueColor,
-                    borderRadius: BorderRadius.only(
-                      bottomRight: Radius.circular(30.r),
-                    ),
-                    gradient: LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: <Color>[
-                        ColorsManager.mainBlueColor,
-                        ColorsManager.mainBlueColor.withValues(alpha: 0.9),
-                        ColorsManager.lightBlueColor,
-                      ],
-                    ),
-                    boxShadow: <BoxShadow>[
-                      BoxShadow(
-                        color: ColorsManager.mainBlueColor.withValues(
-                          alpha: 0.4,
-                        ),
-                        blurRadius: 15,
-                        spreadRadius: 2,
-                        offset: const Offset(0, 4),
-                      ),
-                    ],
-                  ),
-                  child: Center(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: <Widget>[
-                        // Smaller logo container
-                        Container(
-                          width: 80.w,
-                          // Reduced from 120.w
-                          height: 80.h,
-                          // Reduced from 120.h
-                          padding: EdgeInsets.all(8.w),
-                          // Reduced from 10.w
-                          decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.2),
-                            shape: BoxShape.circle,
-                            border: Border.all(
-                              color: Colors.white.withValues(alpha: 0.3),
-                              width: 2.w,
-                            ),
-                          ),
-                          child: ClipOval(
-                            child: Image.asset(
-                              "assets/icons/logo-nobg.png",
-                              fit: BoxFit.contain,
-                              errorBuilder:
-                                  (
-                                    BuildContext context,
-                                    Object error,
-                                    StackTrace? stackTrace,
-                                  ) => Icon(
-                                    Icons.local_shipping,
-                                    size: 30.w, // Reduced from 40.w
-                                    color: Colors.white,
+                // Header with background image, logo, and promotional text
+                _buildDrawerHeader(context),
+                // Navigation items
+                Expanded(
+                  child: BlocBuilder<HomeCubit, HomeState>(
+                    builder: (BuildContext context, HomeState state) =>
+                        SingleChildScrollView(
+                          child: Column(
+                            children: <Widget>[
+                                _DrawerItem(
+                                  tab: AppTab.chat,
+                                  active:
+                                      AutoTabsRouter.of(context).activeIndex ==
+                                      AppTab.chat.tabIndex,
+                                  badgeCount:
+                                      state
+                                          .chatMetadata
+                                          ?.unreadCountForClient ??
+                                      0,
+                                  onClick: (AppTab selected) {
+                                    _scaffoldKey.currentState?.closeDrawer();
+                                    AutoTabsRouter.of(
+                                      context,
+                                    ).setActiveIndex(selected.tabIndex);
+                                  },
+                                ),
+                                _DrawerItem(
+                                  tab: AppTab.home,
+                                  active:
+                                      AutoTabsRouter.of(context).activeIndex ==
+                                      AppTab.home.tabIndex,
+                                  onClick: (AppTab selected) {
+                                    _scaffoldKey.currentState?.closeDrawer();
+                                    AutoTabsRouter.of(
+                                      context,
+                                    ).setActiveIndex(selected.tabIndex);
+                                  },
+                                ),
+                                _DrawerItem(
+                                  tab: AppTab.mode,
+                                  active:
+                                      AutoTabsRouter.of(context).activeIndex ==
+                                      AppTab.mode.tabIndex,
+                                  onClick: (AppTab selected) {
+                                    _scaffoldKey.currentState?.closeDrawer();
+                                    AutoTabsRouter.of(
+                                      context,
+                                    ).setActiveIndex(selected.tabIndex);
+                                  },
+                                ),
+                                _DrawerItem(
+                                  tab: AppTab.notifications,
+                                  active:
+                                      AutoTabsRouter.of(context).activeIndex ==
+                                      AppTab.notifications.tabIndex,
+                                  badgeCount: state.notifications.length > 0
+                                      ? state.notifications.length
+                                      : 0,
+                                  onClick: (AppTab selected) {
+                                    _scaffoldKey.currentState?.closeDrawer();
+                                    AutoTabsRouter.of(
+                                      context,
+                                    ).setActiveIndex(selected.tabIndex);
+                                  },
+                                ),
+                                _DrawerItem(
+                                  tab: AppTab.referral,
+                                  active:
+                                      AutoTabsRouter.of(context).activeIndex ==
+                                      AppTab.referral.tabIndex,
+                                  onClick: (AppTab selected) {
+                                    _scaffoldKey.currentState?.closeDrawer();
+                                    AutoTabsRouter.of(
+                                      context,
+                                    ).setActiveIndex(selected.tabIndex);
+                                  },
+                                ),
+                                _DrawerItem(
+                                  tab: AppTab.anomalyDetector,
+                                  active:
+                                      AutoTabsRouter.of(context).activeIndex ==
+                                      AppTab.anomalyDetector.tabIndex,
+                                  onClick: (AppTab selected) {
+                                    _scaffoldKey.currentState?.closeDrawer();
+                                    AutoTabsRouter.of(
+                                      context,
+                                    ).setActiveIndex(selected.tabIndex);
+                                  },
+                                ),
+                                _DrawerItem(
+                                  tab: AppTab.location,
+                                  active:
+                                      AutoTabsRouter.of(context).activeIndex ==
+                                      AppTab.location.tabIndex,
+                                  onClick: (AppTab selected) {
+                                    _scaffoldKey.currentState?.closeDrawer();
+                                    AutoTabsRouter.of(
+                                      context,
+                                    ).setActiveIndex(selected.tabIndex);
+                                  },
+                                ),
+                                SizedBox(height: 8.h),
+                                const _ListTileLogout(),
+                                // Footer with version
+                                Padding(
+                                  padding: EdgeInsets.only(
+                                    top: 8.h,
+                                    bottom: 16.h,
+                                    left: 12.w,
+                                    right: 12.w,
                                   ),
-                            ),
-                          ),
-                        ),
-                        SizedBox(height: 12.h), // Reduced from 16.h
-                        // Main title
-                        Text(
-                          "DÉPÔTCAMP",
-                          style: CustomTextStyles.font22WhiteBold.copyWith(
-                            // Reduced from font22
-                            letterSpacing: 1.2, // Reduced from 1.5
-                            shadows: <Shadow>[
-                              Shadow(
-                                color: Colors.black.withValues(alpha: 0.2),
-                                blurRadius: 4,
-                                offset: const Offset(0, 2),
-                              ),
-                            ],
-                          ),
-                          textAlign: TextAlign.center,
-                        ),
-                        SizedBox(height: 4.h), // Reduced from 6.h
-                        // Subtitle
-                        Text(
-                          "Votre partenaire de confiance",
-                          style: CustomTextStyles.font16WhiteRegular.copyWith(
-                            // Reduced from font16
-                            fontWeight: FontWeightHelper.medium,
-                            letterSpacing: 0.3, // Reduced from 0.5
-                          ),
-                          textAlign: TextAlign.center,
-                        ),
-
-                        // Decorative element
-                        SizedBox(height: 8.h), // Reduced from 12.h
-                        Container(
-                          width: 30.w, // Reduced from 40.w
-                          height: 2.h, // Reduced from 3.h
-                          decoration: BoxDecoration(
-                            color: ColorsManager.chatGreenColor,
-                            borderRadius: BorderRadius.circular(2.r),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-
-                SizedBox(height: 20.h),
-                // Reduced from 30.h
-                // Navigation items - Use Flexible instead of Expanded for better space management
-                Flexible(
-                  child: Padding(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: 12.w,
-                    ), // Reduced from 16.w
-                    child: Column(
-                      children: <Widget>[
-                        // Reduced margin and padding for all drawer items
-                        _DrawerItem(
-                          tab: AppTab.chat,
-                          active:
-                              AutoTabsRouter.of(context).activeIndex ==
-                              AppTab.chat.tabIndex,
-                          onClick: (AppTab selected) {
-                            _scaffoldKey.currentState?.closeDrawer();
-                            AutoTabsRouter.of(
-                              context,
-                            ).setActiveIndex(selected.tabIndex);
-                          },
-                          compact: true,
-                        ),
-                        _DrawerItem(
-                          tab: AppTab.home,
-                          active:
-                              AutoTabsRouter.of(context).activeIndex ==
-                              AppTab.home.tabIndex,
-                          onClick: (AppTab selected) {
-                            _scaffoldKey.currentState?.closeDrawer();
-                            AutoTabsRouter.of(
-                              context,
-                            ).setActiveIndex(selected.tabIndex);
-                          },
-                          compact:
-                              true, // Add this parameter to make items more compact
-                        ),
-                        _DrawerItem(
-                          tab: AppTab.mode,
-                          active:
-                              AutoTabsRouter.of(context).activeIndex ==
-                              AppTab.mode.tabIndex,
-                          onClick: (AppTab selected) {
-                            _scaffoldKey.currentState?.closeDrawer();
-                            AutoTabsRouter.of(
-                              context,
-                            ).setActiveIndex(selected.tabIndex);
-                          },
-                          compact: true,
-                        ),
-                        _DrawerItem(
-                          tab: AppTab.notifications,
-                          active:
-                              AutoTabsRouter.of(context).activeIndex ==
-                              AppTab.notifications.tabIndex,
-                          onClick: (AppTab selected) {
-                            _scaffoldKey.currentState?.closeDrawer();
-                            AutoTabsRouter.of(
-                              context,
-                            ).setActiveIndex(selected.tabIndex);
-                          },
-                          compact: true,
-                        ),
-
-                        _DrawerItem(
-                          tab: AppTab.referral,
-                          active:
-                              AutoTabsRouter.of(context).activeIndex ==
-                              AppTab.referral.tabIndex,
-                          onClick: (AppTab selected) {
-                            _scaffoldKey.currentState?.closeDrawer();
-                            AutoTabsRouter.of(
-                              context,
-                            ).setActiveIndex(selected.tabIndex);
-                          },
-                          compact: true,
-                        ),
-                        _DrawerItem(
-                          tab: AppTab.location,
-                          active:
-                              AutoTabsRouter.of(context).activeIndex ==
-                              AppTab.location.tabIndex,
-                          onClick: (AppTab selected) {
-                            _scaffoldKey.currentState?.closeDrawer();
-                            AutoTabsRouter.of(
-                              context,
-                            ).setActiveIndex(selected.tabIndex);
-                          },
-                          compact: true,
-                        ),
-
-                        SizedBox(height: 8.h),
-                        // Add spacing before logout
-                        const _ListTileLogout(),
-                        // Make logout more compact
-                        // Footer with app info - Reduced padding
-                        Padding(
-                          padding: EdgeInsets.all(12.w),
-                          // Reduced from 20.w
-                          child: Center(
-                            child: Column(
-                              children: <Widget>[
-                                Divider(
-                                  color: ColorsManager.lightBlueColor
-                                      .withValues(alpha: 0.3),
-                                  indent: 15.w, // Reduced from 20.w
-                                  endIndent: 15.w, // Reduced from 20.w
-                                ),
-                                SizedBox(height: 12.h),
-                                // Reduced from 16.h
-                                Text(
-                                  "DepotCamp",
-                                  style: CustomTextStyles.font16GreyMedium
-                                      .copyWith(
-                                        // Reduced from font14
-                                        fontWeight: FontWeightHelper.semiBold,
-                                        color: ColorsManager.mainBlueColor,
-                                      ),
-                                  textAlign: TextAlign.center,
-                                ),
-                                SizedBox(height: 2.h),
-                                // Reduced from 4.h
-                                Text(
-                                  "Version 1.0.0",
-                                  style: CustomTextStyles.font10GreyRegular,
-                                  // Reduced from font12
-                                  textAlign: TextAlign.center,
+                                  child: Center(
+                                    child: Text(
+                                      "version $_appVersion",
+                                      style: CustomTextStyles.font14GreyRegular
+                                          .copyWith(
+                                            fontSize: 13.sp,
+                                            color: ColorsManager.darkGreyColor
+                                                .withValues(alpha: 0.7),
+                                            fontWeight: FontWeightHelper.medium,
+                                          ),
+                                      textAlign: TextAlign.center,
+                                    ),
+                                  ),
                                 ),
                               ],
                             ),
                           ),
                         ),
-                      ],
-                    ),
                   ),
-                ),
               ],
             ),
           ),
@@ -354,63 +425,64 @@ class _DrawerItem extends StatelessWidget {
     required this.tab,
     required this.active,
     required this.onClick,
-    this.compact = false, // Add this parameter
+    this.badgeCount = 0,
   });
 
   final AppTab tab;
   final bool active;
   final ValueChanged<AppTab> onClick;
-  final bool compact; // Add this
+  final int badgeCount;
 
   @override
   Widget build(BuildContext context) => Container(
-    margin: EdgeInsets.only(
-      bottom: compact ? 4.h : 8.h,
-    ), // Adjust based on compact
+    margin: EdgeInsets.only(bottom: 2.h),
     decoration: BoxDecoration(
       color: active
-          ? ColorsManager.mainBlueColor.withValues(alpha: 0.1)
+          ? ColorsManager.greyColor.withValues(alpha: 0.15)
           : Colors.transparent,
-      borderRadius: BorderRadius.circular(12.r),
     ),
-    child: ListTile(
-      contentPadding: EdgeInsets.symmetric(
-        horizontal: compact ? 12.w : 16.w,
-        vertical: compact ? 6.h : 8.h,
-      ),
-      leading: Container(
-        width: compact ? 36.w : 40.w,
-        height: compact ? 36.h : 40.h,
-        decoration: BoxDecoration(
-          color: active
-              ? ColorsManager.mainBlueColor
-              : ColorsManager.lightBlueColor.withValues(alpha: 0.2),
-          shape: BoxShape.circle,
-        ),
+      child: ListTile(
+      contentPadding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 4.h),
+      leading: Padding(
+        padding: EdgeInsets.only(left: 16.w),
         child: Icon(
           active ? tab.iconActive : tab.iconInactive,
-          size: compact ? 18.w : 20.w,
-          color: active ? Colors.white : ColorsManager.mainBlueColor,
+          size: 24.sp,
+          color: ColorsManager.darkGreyColor,
         ),
       ),
-      title: Text(
-        tab.label,
-        style: active
-            ? CustomTextStyles.font14MainBlueBold
-            : CustomTextStyles.font14DarkGreyRegular.copyWith(
-                fontWeight: FontWeightHelper.medium,
-                fontSize: compact
-                    ? 12.sp
-                    : 14.sp, // Adjust font size if compact
+      title: Row(
+        children: <Widget>[
+          Expanded(
+            child: Text(
+              tab.label,
+              style: CustomTextStyles.font14DarkGreyRegular.copyWith(
+                fontWeight: active
+                    ? FontWeightHelper.semiBold
+                    : FontWeightHelper.medium,
+                fontSize: 15.sp,
+                color: ColorsManager.darkGreyColor,
               ),
+            ),
+          ),
+          if (badgeCount > 0)
+            Container(
+              padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 2.h),
+              decoration: BoxDecoration(
+                color: Colors.red,
+                shape: BoxShape.circle,
+              ),
+              child: Text(
+                badgeCount > 99 ? "99+" : badgeCount.toString(),
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 11.sp,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+        ],
       ),
-      trailing: active
-          ? Icon(
-              Icons.arrow_forward_ios,
-              size: compact ? 14.w : 16.w,
-              color: ColorsManager.mainBlueColor,
-            )
-          : null,
       onTap: () => onClick(tab),
     ),
   );
@@ -426,133 +498,155 @@ class _ListTileLogout extends StatelessWidget {
       borderRadius: BorderRadius.circular(12.r),
       color: Colors.transparent,
     ),
-    child: ListTile(
-      contentPadding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
-      leading: Container(
-        width: 40.w,
-        height: 40.h,
-        decoration: BoxDecoration(
-          color: ColorsManager.redColor.withValues(alpha: 0.2),
-          shape: BoxShape.circle,
+    child: Column(
+      children: <Widget>[
+        Divider(
+          color: ColorsManager.greyColor.withValues(alpha: 0.3),
+          height: 1,
         ),
-        child: Icon(Icons.logout, size: 20.w, color: ColorsManager.redColor),
-      ),
-      title: Text("Se déconnecter", style: CustomTextStyles.font14RedBold),
-      onTap: () async {
-        final bool? shouldLogout = await showDialog<bool>(
-          context: context,
-          builder: (BuildContext context) => Dialog(
-            backgroundColor: Colors.white,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(20.r),
-            ),
-            child: Padding(
-              padding: EdgeInsets.all(24.w),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: <Widget>[
-                  // Icon
-                  Container(
-                    width: 60.w,
-                    height: 60.h,
-                    decoration: BoxDecoration(
-                      color: ColorsManager.redColor.withValues(alpha: 0.1),
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(
-                      Icons.logout,
-                      size: 30.w,
-                      color: ColorsManager.redColor,
-                    ),
-                  ),
-
-                  SizedBox(height: 16.h),
-
-                  // Title
-                  Text(
-                    "Déconnexion",
-                    style: CustomTextStyles.font14RedBold.copyWith(
-                      fontSize: 20.sp,
-                      color: ColorsManager.redColor,
-                    ),
-                  ),
-
-                  SizedBox(height: 12.h),
-
-                  // Message
-                  Text(
-                    "Voulez-vous vraiment vous déconnecter ?",
-                    textAlign: TextAlign.center,
-                    style: CustomTextStyles.font16GreyMedium,
-                  ),
-
-                  SizedBox(height: 24.h),
-
-                  // Buttons
-                  Row(
-                    children: <Widget>[
-                      // Cancel Button
-                      Expanded(
-                        child: OutlinedButton(
-                          onPressed: () => Navigator.of(context).pop(false),
-                          style: OutlinedButton.styleFrom(
-                            padding: EdgeInsets.symmetric(vertical: 14.h),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12.r),
-                            ),
-                            side: const BorderSide(
-                              color: ColorsManager.mainBlueColor,
-                              width: 1.5,
-                            ),
-                          ),
-                          child: Text(
-                            "Annuler",
-                            style: CustomTextStyles.font14MainBlueBold,
-                          ),
-                        ),
-                      ),
-
-                      SizedBox(width: 16.w),
-
-                      // Logout Button
-                      Expanded(
-                        child: ElevatedButton(
-                          onPressed: () => Navigator.of(context).pop(true),
-                          style: ElevatedButton.styleFrom(
-                            padding: EdgeInsets.symmetric(vertical: 14.h),
-                            backgroundColor: ColorsManager.redColor,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12.r),
-                            ),
-                            elevation: 0,
-                          ),
-                          child: Text(
-                            "Se déconnecter",
-                            style: CustomTextStyles.font14RedBold.copyWith(
-                              color: Colors.white,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
+        ListTile(
+          contentPadding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
+          leading: Padding(
+            padding: EdgeInsets.only(left: 16.w),
+            child: Container(
+              width: 40.w,
+              height: 40.h,
+              decoration: BoxDecoration(
+                color: ColorsManager.redColor.withValues(alpha: 0.1),
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                Icons.logout,
+                size: 20.sp,
+                color: ColorsManager.redColor,
               ),
             ),
           ),
-        );
+          title: Text(
+            "Se déconnecter",
+            style: CustomTextStyles.font14DarkGreyRegular.copyWith(
+              fontWeight: FontWeightHelper.semiBold,
+              fontSize: 15.sp,
+              color: ColorsManager.redColor,
+            ),
+          ),
+          onTap: () async {
+            final bool? shouldLogout = await showDialog<bool>(
+              context: context,
+              builder: (BuildContext context) => Dialog(
+                backgroundColor: Colors.white,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(20.r),
+                ),
+                child: Padding(
+                  padding: EdgeInsets.all(24.w),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      // Icon
+                      Container(
+                        width: 60.w,
+                        height: 60.h,
+                        decoration: BoxDecoration(
+                          color: ColorsManager.redColor.withValues(alpha: 0.1),
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(
+                          Icons.logout,
+                          size: 30.w,
+                          color: ColorsManager.redColor,
+                        ),
+                      ),
 
-        if (shouldLogout ?? false) {
-          if (!context.mounted) return;
-          await context.read<AuthCubit>().logout();
+                      SizedBox(height: 16.h),
 
-          if (!context.mounted) return;
-          context.router.pushAndPopUntil(
-            const LoginRoute(),
-            predicate: (_) => false,
-          );
-        }
-      },
+                      // Title
+                      Text(
+                        "Déconnexion",
+                        style: CustomTextStyles.font14RedBold.copyWith(
+                          fontSize: 20.sp,
+                          color: ColorsManager.redColor,
+                        ),
+                      ),
+
+                      SizedBox(height: 12.h),
+
+                      // Message
+                      Text(
+                        "Voulez-vous vraiment vous déconnecter ?",
+                        textAlign: TextAlign.center,
+                        style: CustomTextStyles.font16GreyMedium,
+                      ),
+
+                      SizedBox(height: 24.h),
+
+                      // Buttons
+                      Row(
+                        children: <Widget>[
+                          // Cancel Button
+                          Expanded(
+                            child: OutlinedButton(
+                              onPressed: () => Navigator.of(context).pop(false),
+                              style: OutlinedButton.styleFrom(
+                                padding: EdgeInsets.symmetric(vertical: 14.h),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12.r),
+                                ),
+                                side: const BorderSide(
+                                  color: ColorsManager.mainBlueColor,
+                                  width: 1.5,
+                                ),
+                              ),
+                              child: Text(
+                                "Annuler",
+                                style: CustomTextStyles.font14MainBlueBold,
+                              ),
+                            ),
+                          ),
+
+                          SizedBox(width: 16.w),
+
+                          // Logout Button
+                          Expanded(
+                            child: ElevatedButton(
+                              onPressed: () => Navigator.of(context).pop(true),
+                              style: ElevatedButton.styleFrom(
+                                padding: EdgeInsets.symmetric(vertical: 14.h),
+                                backgroundColor: ColorsManager.redColor,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12.r),
+                                ),
+                                elevation: 0,
+                              ),
+                              child: Text(
+                                "Se déconnecter",
+                                style: CustomTextStyles.font14RedBold.copyWith(
+                                  color: Colors.white,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            );
+
+            if (shouldLogout ?? false) {
+              if (!context.mounted) return;
+              await context.read<AuthCubit>().logout();
+
+              if (!context.mounted) return;
+              context.router.pushAndPopUntil(
+                const LoginRoute(),
+                predicate: (_) => false,
+              );
+            }
+          },
+        ),
+      ],
     ),
   );
 }
