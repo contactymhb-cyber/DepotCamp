@@ -1,19 +1,13 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:depotcamp/app/repository/repository.dart';
-import 'package:depotcamp/app/ui/screens/app_widget.dart';
-import 'package:depotcamp/home/ui/state/cubit/home_cubit.dart';
-import 'package:depotcamp/login/ui/state/cubit/auth_cubit.dart';
-import 'package:dio/dio.dart';
-import 'package:firebase_auth/firebase_auth.dart';
-import 'package:firebase_core/firebase_core.dart';
-import 'package:firebase_crashlytics/firebase_crashlytics.dart';
-import 'package:firebase_messaging/firebase_messaging.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:pretty_dio_logger/pretty_dio_logger.dart';
-
-import 'app/ui/environment.dart';
-import 'app/ui/notification_service.dart';
+import "package:cloud_firestore/cloud_firestore.dart";
+import "package:depotcamp/app/presentation/environment.dart";
+import "package:depotcamp/app/presentation/notification_service.dart";
+import "package:depotcamp/app/presentation/screens/depot_camp_app.dart";
+import "package:depotcamp/app_dependency_tree.dart";
+import "package:firebase_auth/firebase_auth.dart";
+import "package:firebase_core/firebase_core.dart";
+import "package:firebase_crashlytics/firebase_crashlytics.dart";
+import "package:firebase_messaging/firebase_messaging.dart";
+import "package:flutter/material.dart";
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -29,75 +23,18 @@ Future<void> main() async {
   final FirebaseMessaging firebaseMessaging = FirebaseMessaging.instance;
   await firebaseApp.setAutomaticDataCollectionEnabled(true);
   await crashlytics.setCrashlyticsCollectionEnabled(true);
-  final Dio dio = Dio()
-    ..interceptors.addAll([
-      PrettyDioLogger(
-        enabled: true,
-        responseHeader: true,
-        error: true,
-        request: true,
-        requestBody: true,
-        requestHeader: true,
-        responseBody: true,
-      ),
-      // AuthorizationInterceptor(),
 
-      // Response interceptor (handles auth errors)
-      // ResponseInterceptor(
-      //   onTokenExpired: () async => firebaseAuth.signOut(),
-      //   onUnauthorized: () async => firebaseAuth.signOut(),
-      // ),
-    ]);
-  final NotificationService notificationService = NotificationService(
-    dio: dio,
+  // Initialize dependency injection (includes Dio and NotificationService)
+  await initAppDependencies(
+    firebaseApp: firebaseApp,
+    crashlytics: crashlytics,
     firebaseAuth: firebaseAuth,
     firestore: firestore,
     firebaseMessaging: firebaseMessaging,
   );
 
-  await notificationService.initialize();
+  // Initialize NotificationService after dependency injection
+  await getIt<NotificationService>().initialize();
 
-  runApp(
-    MultiRepositoryProvider(
-      providers: [
-        RepositoryProvider<FirebaseApp>(create: (_) => firebaseApp),
-        RepositoryProvider<FirebaseCrashlytics>(create: (_) => crashlytics),
-        RepositoryProvider<FirebaseAuth>(create: (context) => firebaseAuth),
-        RepositoryProvider<FirebaseFirestore>(create: (context) => firestore),
-        RepositoryProvider<FirebaseFirestore>(create: (context) => firestore),
-        RepositoryProvider<FirebaseMessaging>(
-          create: (context) => firebaseMessaging,
-        ),
-        RepositoryProvider<Dio>(create: (context) => dio),
-        RepositoryProvider<NotificationService>(
-          create: (context) => notificationService,
-        ),
-      ],
-      child: MultiBlocProvider(
-        providers: [
-          BlocProvider(
-            create: (context) => AuthCubit(
-              Repository(
-                auth: context.read<FirebaseAuth>(),
-                firestore: context.read<FirebaseFirestore>(),
-                firebaseMessaging: context.read(),
-                dio: context.read(),
-              ),
-            ),
-          ),
-          BlocProvider(
-            create: (context) => HomeCubit(
-              Repository(
-                auth: context.read<FirebaseAuth>(),
-                firestore: context.read<FirebaseFirestore>(),
-                firebaseMessaging: context.read(),
-                dio: context.read(),
-              ),
-            ),
-          ),
-        ],
-        child: const AppWidget(),
-      ),
-    ),
-  );
+  runApp(const DepotCampApp());
 }
