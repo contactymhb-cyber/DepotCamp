@@ -294,10 +294,14 @@ class _AppHostScreenState extends State<AppHostScreen> {
                                       AutoTabsRouter.of(context).activeIndex ==
                                       AppTab.chat.tabIndex,
                                   badgeCount:
-                                      state
-                                          .chatMetadata
-                                          ?.unreadCountForClient ??
-                                      0,
+                                      // Hide badge when actively viewing chat
+                                      AutoTabsRouter.of(context).activeIndex ==
+                                              AppTab.chat.tabIndex
+                                          ? 0
+                                          : (state
+                                                  .chatMetadata
+                                                  ?.unreadCountForClient ??
+                                              0),
                                   onClick: (AppTab selected) {
                                     _scaffoldKey.currentState?.closeDrawer();
                                     AutoTabsRouter.of(
@@ -465,17 +469,28 @@ class _DrawerItem extends StatelessWidget {
           ),
           if (badgeCount > 0)
             Container(
-              padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 2.h),
-              decoration: const BoxDecoration(
-                color: Colors.red,
-                shape: BoxShape.circle,
+              constraints: BoxConstraints(
+                minWidth: 20.w,
+                minHeight: 20.h,
               ),
-              child: Text(
-                badgeCount > 99 ? "99+" : badgeCount.toString(),
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 11.sp,
-                  fontWeight: FontWeight.w600,
+              padding: EdgeInsets.symmetric(
+                horizontal: badgeCount > 9 ? 6.w : 4.w,
+                vertical: 3.h,
+              ),
+              decoration: BoxDecoration(
+                color: Colors.red,
+                borderRadius: BorderRadius.circular(10.r),
+              ),
+              child: Center(
+                child: Text(
+                  badgeCount > 99 ? "99+" : badgeCount.toString(),
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 10.sp,
+                    fontWeight: FontWeight.w700,
+                    height: 1.0,
+                  ),
+                  textAlign: TextAlign.center,
                 ),
               ),
             ),

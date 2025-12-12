@@ -19,27 +19,50 @@ class ChatScreen extends StatefulWidget {
 
 class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   final ScrollController _scrollController = ScrollController();
+  bool _hasMarkedAsReadOnInit = false;
 
   @override
   void initState() {
-    WidgetsBinding.instance.addPostFrameCallback((Duration time) async {
-      if (time.inSeconds > 2) {
-        await context.read<HomeCubit>().markChatAsRead();
-      }
-      await _scrollToBottom();
-    });
-    WidgetsBinding.instance.addObserver(this);
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    
+    // Mark messages as read immediately when screen opens
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && !_hasMarkedAsReadOnInit) {
+        _hasMarkedAsReadOnInit = true;
+        _markMessagesAsRead();
+        _scrollToBottom();
+      }
+    });
   }
 
   @override
-  Future<void> didChangeAppLifecycleState(AppLifecycleState state) async {
-    if (state == AppLifecycleState.resumed) {
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    super.didChangeAppLifecycleState(state);
+    // Mark as read when app returns from background while viewing chat
+    if (state == AppLifecycleState.resumed && mounted) {
+      _markMessagesAsRead();
+    }
+  }
+
+  /// Marks all chat messages as read
+  Future<void> _markMessagesAsRead() async {
+    if (!mounted) return;
+    
+    try {
       await context.read<HomeCubit>().markChatAsRead();
+      debugPrint("✅ Chat messages marked as read");
+    } catch (error) {
+      debugPrint("❌ Failed to mark messages as read: $error");
     }
   }
 
   Future<void> _scrollToBottom() async {
+    if (!mounted || !_scrollController.hasClients) return;
+    
+    // Small delay to ensure messages are rendered
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+    
     if (_scrollController.hasClients) {
       await _scrollController.animateTo(
         _scrollController.position.maxScrollExtent,
@@ -51,6 +74,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _scrollController.dispose();
     super.dispose();
   }
@@ -58,9 +82,11 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext context) => BlocConsumer<HomeCubit, HomeState>(
       listener: (BuildContext context, HomeState state) async {
-        if (state.chatMessages.isNotEmpty) {
-          await context.read<HomeCubit>().markChatAsRead();
+        // Mark as read when new messages arrive while viewing chat
+        if (state.chatMessages.isNotEmpty && mounted) {
+          await _markMessagesAsRead();
         }
+        // Auto-scroll to bottom when messages update
         await _scrollToBottom();
       },
       builder: (BuildContext context, HomeState state) => Scaffold(

@@ -39,7 +39,8 @@ The Chat Attachments feature enables users to send images, videos, and files thr
 
 - WhatsApp-style attachment menu
 - Preview screen with carousel for multiple images
-- Thumbnail generation for videos
+- **Automatic video thumbnail generation** from first frame
+- Video playback in preview screen
 - Download progress indicators
 - Tap to view full-screen media
 - Cached media loads instantly
@@ -83,6 +84,7 @@ All dependencies are registered in `lib/chat/chat_injection.dart`:
 - **Data Sources**: `StorageDataSource`, `FilePickerDataSource`, `MediaCacheManager`
 - **Repository**: `ChatRepository`
 - **Use Cases**: `UseCaseUploadAttachment`, `UseCasePickImages`, `UseCasePickVideo`, `UseCasePickFile`
+- **Utilities**: `VideoThumbnailGenerator` for extracting video thumbnails
 
 Dependencies are injected into `HomeCubit` via constructor injection, following the project's DI pattern.
 
@@ -126,6 +128,28 @@ graph TD
     G -->|Image| H[Photo zoom/pan]
     G -->|Video| I[Video playback]
     G -->|File| J[Open in external app]
+```
+
+### 3. Video Thumbnail Generation Flow
+
+```mermaid
+graph TD
+    A[User selects video to send] --> B[Video uploads to Firebase Storage]
+    B --> C{Video upload successful?}
+    C -->|Yes| D[Extract first frame using video_thumbnail]
+    C -->|No| E[Show error, stop process]
+    D --> F{Thumbnail extracted?}
+    F -->|Yes| G[Save thumbnail to temp directory]
+    F -->|No| H[Log warning, continue without thumbnail]
+    G --> I[Upload thumbnail to Firebase Storage]
+    I --> J{Thumbnail uploaded?}
+    J -->|Yes| K[Get thumbnail download URL]
+    J -->|No| H
+    K --> L[Delete temporary thumbnail file]
+    L --> M[Send message API with video + thumbnail URLs]
+    H --> N[Send message API with video URL only]
+    M --> O[Message saved to Firestore with thumbnail]
+    N --> P[Message saved to Firestore without thumbnail]
 ```
 
 ---
@@ -282,6 +306,44 @@ class AttachmentValidator {
 }
 ```
 
+#### Video Thumbnail Generator
+**File**: `lib/chat/domain/utils/video_thumbnail_generator.dart`
+
+Extracts thumbnails from video files:
+
+```dart
+class VideoThumbnailGenerator {
+  static Future<String?> generateThumbnail(String videoPath) async {
+    // Extract first frame as JPEG thumbnail
+    // Returns path to temporary thumbnail file
+    final thumbnailPath = await VideoThumbnail.thumbnailFile(
+      video: videoPath,
+      imageFormat: ImageFormat.JPEG,
+      maxHeight: 300,
+      quality: 75,
+    );
+    
+    return thumbnailPath;
+  }
+  
+  static Future<void> deleteThumbnail(String thumbnailPath) async {
+    // Clean up temporary thumbnail file
+    final file = File(thumbnailPath);
+    if (await file.exists()) {
+      await file.delete();
+    }
+  }
+}
+```
+
+**Key Features**:
+- Extracts first frame from video
+- JPEG format for compatibility
+- Configurable quality (75%)
+- Maximum height of 300px to reduce size
+- Automatic cleanup of temporary files
+- Error handling for unsupported formats
+
 ### 3. State Management
 
 #### Home State Extension
@@ -316,8 +378,21 @@ class HomeCubit extends Cubit<HomeState> {
   Future<void> sendAttachment(AttachmentItem attachment) async {
     // 1. Add to attachmentsBeingUploaded
     // 2. Upload file with progress tracking
-    // 3. Send message via API
-    // 4. Remove from attachmentsBeingUploaded
+    // 3. For videos: Generate and upload thumbnail
+    // 4. Send message via API with attachment + thumbnail URLs
+    // 5. Remove from attachmentsBeingUploaded
+  }
+  
+  // Generate and upload video thumbnail
+  Future<String?> _generateAndUploadThumbnail(
+    String videoPath,
+    String uid,
+    String messageId,
+  ) async {
+    // 1. Extract thumbnail from video using video_thumbnail
+    // 2. Upload thumbnail to Firebase Storage
+    // 3. Delete temporary thumbnail file
+    // 4. Return thumbnail download URL
   }
   
   // Cancel upload
@@ -360,6 +435,7 @@ AttachmentPreviewScreen(
 
 **Features for Single Attachment**:
 - Full-screen preview
+- **Video playback** with play/pause controls and progress bar
 - Caption input with send button **in same row** (improved UX)
 - Send button is a green circular icon to the right of caption field
 - File info display (name, size)
@@ -443,6 +519,8 @@ lib/chat/
 │   │   ├── pick_images.dart                     # Pick images use case
 │   │   ├── pick_video.dart                      # Pick video use case
 │   │   └── upload_attachment.dart               # Upload use case
+│   ├── utils/
+│   │   └── video_thumbnail_generator.dart       # Video thumbnail extraction
 │   └── validators/
 │       └── attachment_validator.dart            # File validation
 │
@@ -477,6 +555,7 @@ dependencies:
   photo_view: ^0.15.1
   url_launcher: ^6.3.1
   uuid: ^4.5.1
+  video_thumbnail: ^0.5.3  # For video thumbnail generation
 ```
 
 ### 2. Android Configuration
@@ -504,7 +583,38 @@ dependencies:
 <string>Enregistrer des vidéos pour les envoyer dans le chat</string>
 ```
 
-### 4. Firebase Storage Rules
+### 4. Firebase Storage Structure
+
+All chat attachments are stored in Firebase Storage following this structure:
+
+```
+/chats/
+  └── {clientUid}/                    # e.g., hLOQvqb2ZKTtDHo3fMK4m9995To2
+      └── {messageId}/                # e.g., 9b391f23-ea2e-4253-a056-ea7d18da6c05
+          ├── photo.jpg               # Original file with its name
+          ├── video.mp4               # Original video file
+          └── thumbnail_{messageId}.jpg  # Auto-generated thumbnail (for videos only)
+```
+
+**Examples:**
+
+**Image Message:**
+```
+/chats/hLOQvqb2ZKTtDHo3fMK4m9995To2/abc123-uuid/IMG_001.jpg
+```
+
+**Video Message (with thumbnail):**
+```
+/chats/hLOQvqb2ZKTtDHo3fMK4m9995To2/xyz789-uuid/video.mp4
+/chats/hLOQvqb2ZKTtDHo3fMK4m9995To2/xyz789-uuid/thumbnail_xyz789-uuid.jpg
+```
+
+**File Message:**
+```
+/chats/hLOQvqb2ZKTtDHo3fMK4m9995To2/def456-uuid/document.pdf
+```
+
+### 5. Firebase Storage Rules
 
 **Path**: `/chats/{clientUid}/{messageId}/{filename}`
 
@@ -516,8 +626,9 @@ match /chats/{clientUid}/{messageId}/{filename} {
   // Allow authenticated users to read any chat attachments
   allow read: if request.auth != null;
   
-  // Validate file size (50MB max)
-  allow write: if request.resource.size < 50 * 1024 * 1024;
+  // Validate file size (50MB max for attachments, 1MB for thumbnails)
+  allow write: if (filename.matches('thumbnail_.*') && request.resource.size < 1 * 1024 * 1024)
+                || request.resource.size < 50 * 1024 * 1024;
 }
 ```
 
@@ -624,8 +735,18 @@ context.read<HomeCubit>().cancelAttachmentUpload(attachmentId);
 1. Tap paperclip icon
 2. Select "Vidéo"
 3. Choose a video (max 50MB)
-4. Add optional caption
-5. Tap "Envoyer"
+4. Preview screen shows:
+   - Video player with play/pause controls
+   - Progress bar for playback
+   - Caption input field at bottom
+   - Green send button in same row as caption
+5. **Play video to preview** (optional)
+6. Add optional caption
+7. Tap green send button
+8. Video appears immediately in chat with upload progress
+9. **Thumbnail is automatically generated** from first frame
+10. Thumbnail and video both uploaded to Firebase Storage
+11. Message persists with thumbnail in chat history
 
 #### Sending a File
 
@@ -705,9 +826,13 @@ testWidgets('uploads and displays attachment', (tester) async {
 **Video Upload**:
 - [ ] Video upload works
 - [ ] Videos over 50MB are rejected
+- [ ] Video playback in preview screen works
 - [ ] Caption is saved and displayed
 - [ ] Progress indicator shows during upload
-- [ ] Thumbnail displays in chat
+- [ ] **Thumbnail is automatically generated** from first frame
+- [ ] **Thumbnail uploads to Firebase Storage**
+- [ ] **Thumbnail URL is saved in Firestore**
+- [ ] Thumbnail displays in chat messages
 - [ ] Tap to play video works
 - [ ] Video caching works on second view
 
@@ -737,24 +862,42 @@ The backend `sendMessage` Firebase Function needs to be updated to handle attach
 
 ### Required Changes Summary
 
-1. **API Payload**: Accept new fields (`type`, `attachmentUrl`, etc.)
-2. **Firestore Document**: Store attachment metadata
-3. **Validation**: Validate attachment fields
+1. **API Payload**: Accept new fields (`type`, `attachmentUrl`, `thumbnailUrl`, etc.)
+2. **Firestore Document**: Store attachment metadata including thumbnail URL
+3. **Validation**: Validate attachment fields and thumbnail URL
 4. **Security**: Verify file ownership
+
+**See detailed backend documentation:**
+- `docs/backend/chat-attachments-api-changes.md` - Complete API changes
+- `docs/backend/video-thumbnail-api-update.md` - Video thumbnail integration
 
 ### Example API Call
 
 ```dart
+// For images or files
 final response = await dio.post(
   '/sendMessage',
   data: {
     'clientUid': clientUid,
     'message': message.caption ?? '',
-    'type': 'image', // or 'video', 'file'
+    'type': 'image', // or 'file'
     'attachmentUrl': downloadUrl,
     'attachmentFileName': 'photo.jpg',
     'attachmentFileSize': 1024000,
-    'thumbnailUrl': thumbnailUrl, // for videos
+  },
+);
+
+// For videos (includes thumbnailUrl)
+final response = await dio.post(
+  '/sendMessage',
+  data: {
+    'clientUid': clientUid,
+    'message': message.caption ?? '',
+    'type': 'video',
+    'attachmentUrl': videoDownloadUrl,
+    'attachmentFileName': 'video.mp4',
+    'attachmentFileSize': 5024000,
+    'thumbnailUrl': thumbnailDownloadUrl, // Auto-generated from first frame
   },
 );
 ```
@@ -780,7 +923,8 @@ Custom cache manager with LRU strategy:
 ### Upload Optimization
 
 - Compress images before upload (TODO: future enhancement)
-- Generate thumbnails for videos (TODO: backend)
+- ✅ **Automatic video thumbnail generation** (first frame, 300px height, JPEG)
+- ✅ **Parallel thumbnail upload** (video + thumbnail uploaded together)
 - Parallel uploads for multiple files
 - Resume capability (TODO: future enhancement)
 
@@ -834,6 +978,35 @@ flutter run --release
 - Check file is not corrupted
 - Test with different video format
 
+#### 6. Video Thumbnail Not Generated
+
+**Error**: `MissingPluginException(No implementation found for method file on channel plugins.justsoft.xyz/video_thumbnail)`
+
+**Solution**:
+This means the `video_thumbnail` plugin is not properly registered with native code. **Hot reload/hot restart won't work for new plugins!**
+
+```bash
+# Stop the app completely
+cd /path/to/project
+
+# Clean and rebuild
+flutter clean
+flutter pub get
+
+# Full rebuild (not hot reload!)
+flutter run
+```
+
+**Root Cause**: 
+- New native plugins require native code compilation
+- Hot reload only updates Dart code, not native platform code
+- Full rebuild is required to register the plugin
+
+**Prevention**:
+- Always do a full rebuild after adding new packages with native code
+- Check if package has Android/iOS folders (indicates native code)
+- Restart the app completely, don't use hot restart
+
 #### 5. Out of Memory
 
 **Error**: App crashes with OOM error
@@ -850,13 +1023,14 @@ flutter run --release
 ### Planned Features
 
 1. **Image Compression**: Compress images before upload to save bandwidth
-2. **Video Thumbnails**: Generate thumbnails on upload
+2. ✅ ~~**Video Thumbnails**: Generate thumbnails on upload~~ **COMPLETED**
 3. **Multiple File Types**: Support for audio, location, contacts
 4. **Offline Queue**: Queue uploads when offline, send when online
 5. **Resume Uploads**: Resume interrupted uploads
 6. **Gallery View**: View all media in chat history
 7. **Download Manager**: Batch download chat media
 8. **Storage Analytics**: Track storage usage per chat
+9. **Manual Download**: Option to manually download attachments with progress
 
 ### Performance Improvements
 
@@ -896,10 +1070,12 @@ Add analytics tracking for:
 - [file_picker Package](https://pub.dev/packages/file_picker)
 - [cached_network_image Package](https://pub.dev/packages/cached_network_image)
 - [video_player Package](https://pub.dev/packages/video_player)
+- [video_thumbnail Package](https://pub.dev/packages/video_thumbnail)
 
 ### Internal Documentation
 
 - [Backend API Changes](../backend/chat-attachments-api-changes.md)
+- [Video Thumbnail API Update](../backend/video-thumbnail-api-update.md)
 - [Flutter Architecture Rules](../rules/cursor-flutter-rules.md)
 - [Project Rules](../rules/cursor-rules.md)
 
@@ -907,7 +1083,25 @@ Add analytics tracking for:
 
 ## Changelog
 
-### Version 1.1.1 (Current)
+### Version 1.1.2 (Current)
+
+**Video Thumbnail Feature:**
+- ✅ **Automatic Thumbnail Generation**: Videos now automatically generate thumbnails from first frame
+- ✅ **Thumbnail Upload**: Thumbnails uploaded to Firebase Storage alongside videos
+- ✅ **Thumbnail Storage**: Thumbnail URLs saved in Firestore for each video message
+- ✅ **Thumbnail Display**: Video messages show thumbnail with play icon in chat
+- ✅ **Video Playback in Preview**: Users can preview videos before sending with play/pause controls
+- ✅ **Robust Error Handling**: Enhanced logging and debugging for thumbnail generation
+- ✅ **Package Integration**: Added `video_thumbnail: ^0.5.3` for reliable thumbnail extraction
+- ✅ **Backend Documentation**: Complete API update guide for thumbnail support
+
+**Technical Details:**
+- Path: `/chats/{clientUid}/{messageId}/thumbnail_{messageId}.jpg`
+- Format: JPEG with 75% quality
+- Max Height: 300px for optimal performance
+- Auto-cleanup: Temporary thumbnail files deleted after upload
+
+### Version 1.1.1
 
 **UI/UX Improvements:**
 - ✅ **Single Attachment Preview**: Send button moved to same row as caption input for better ergonomics
@@ -947,4 +1141,4 @@ For questions or issues related to this feature:
 
 **Last Updated**: January 2025  
 **Author**: Development Team  
-**Version**: 1.1.0
+**Version**: 1.1.2
