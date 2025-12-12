@@ -14,7 +14,7 @@ class AppVersionDataSourceImpl implements AppVersionDataSource {
       );
     } catch (e, st) {
       throw UnknownException(
-        message: "Failed to retrieve app version: ${e.toString()}",
+        message: "Failed to retrieve app version: $e",
         stacktrace: st,
       );
     }

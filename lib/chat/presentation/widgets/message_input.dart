@@ -1,5 +1,8 @@
 import "package:depotcamp/app/presentation/theme/colors_manager.dart";
 import "package:depotcamp/app/presentation/theme/custom_text_styles.dart";
+import "package:depotcamp/chat/domain/entities/attachment_item.dart";
+import "package:depotcamp/chat/presentation/screens/attachment_preview_screen.dart";
+import "package:depotcamp/chat/presentation/widgets/attachment_menu_bottom_sheet.dart";
 import "package:depotcamp/core/presentation/helpers/spacing.dart";
 import "package:depotcamp/home/presentation/state/cubit/home_cubit.dart";
 import "package:depotcamp/home/presentation/state/cubit/home_state.dart";
@@ -45,6 +48,53 @@ class _MessageInputState extends State<MessageInput> {
           child: IntrinsicHeight(
             child: Row(
               children: <Widget>[
+                // Attachment button
+                Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: <Widget>[
+                    GestureDetector(
+                      onTap: state.sendingMessage
+                          ? null
+                          : () {
+                              AttachmentMenuBottomSheet.show(
+                                context,
+                                onAttachmentsSelected: (List<AttachmentItem> attachments) {
+                                  if (attachments.isNotEmpty) {
+                                    Navigator.push(
+                                      context,
+                                      MaterialPageRoute<void>(
+                                        builder: (BuildContext context) =>
+                                            AttachmentPreviewScreen(
+                                          attachments: attachments,
+                                        ),
+                                      ),
+                                    );
+                                  }
+                                },
+                              );
+                            },
+                      child: Container(
+                        width: 45.w,
+                        height: 45.w,
+                        padding: const EdgeInsets.all(10),
+                        decoration: BoxDecoration(
+                          color: state.sendingMessage
+                              ? Colors.grey.shade300
+                              : Colors.grey.shade200,
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(
+                          Icons.attach_file,
+                          color: state.sendingMessage
+                              ? Colors.grey.shade400
+                              : ColorsManager.darkGreyColor,
+                          size: 20.sp,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                horizontalSpace(10),
                 Expanded(
                   child: TextFormField(
                     enabled: !state.sendingMessage,

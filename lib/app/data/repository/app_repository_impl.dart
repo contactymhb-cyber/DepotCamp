@@ -28,7 +28,7 @@ class AppRepositoryImpl implements AppRepository {
     try {
       final AppVersion version = await _versionDataSource.getAppVersion();
       return Right(version);
-    } on BaseException catch (e, st) {
+    } on BaseException catch (e) {
       return Left(e.toFailure);
     } catch (e, st) {
       return Left(

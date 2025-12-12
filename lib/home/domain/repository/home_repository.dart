@@ -19,6 +19,11 @@ abstract class HomeRepository {
     required bool isSenderClient,
     required String clientUid,
     required String senderUid,
+    String? type,
+    String? attachmentUrl,
+    String? attachmentFileName,
+    int? attachmentFileSize,
+    String? thumbnailUrl,
   });
 
   Future<Either<Failure, String>> setMode({

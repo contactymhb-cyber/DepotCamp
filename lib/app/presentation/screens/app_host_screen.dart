@@ -103,14 +103,12 @@ class _AppHostScreenState extends State<AppHostScreen> {
         Padding(
           padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 20.h),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.center,
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: <Widget>[
               // Logo: Dépôt and Camp - centered horizontally
               Padding(
                 padding: EdgeInsets.only(top: 40.h),
                 child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.center,
                   children: <Widget>[
                     // Logo: Dépôt and Camp
                     Row(
@@ -124,23 +122,23 @@ class _AppHostScreenState extends State<AppHostScreen> {
                           fontSize: 32.sp,
                           fontWeight: FontWeight.w900,
                           color: Colors.red.shade700,
-                          shadows: <Shadow>[
-                            const Shadow(
+                          shadows: const <Shadow>[
+                            Shadow(
                               color: Colors.white,
                               blurRadius: 2,
                               offset: Offset(1, 1),
                             ),
-                            const Shadow(
+                            Shadow(
                               color: Colors.white,
                               blurRadius: 2,
                               offset: Offset(-1, -1),
                             ),
-                            const Shadow(
+                            Shadow(
                               color: Colors.white,
                               blurRadius: 2,
                               offset: Offset(1, -1),
                             ),
-                            const Shadow(
+                            Shadow(
                               color: Colors.white,
                               blurRadius: 2,
                               offset: Offset(-1, 1),
@@ -156,23 +154,23 @@ class _AppHostScreenState extends State<AppHostScreen> {
                           fontSize: 32.sp,
                           fontWeight: FontWeight.w900,
                           color: ColorsManager.mainBlueColor,
-                          shadows: <Shadow>[
-                            const Shadow(
+                          shadows: const <Shadow>[
+                            Shadow(
                               color: Colors.white,
                               blurRadius: 2,
                               offset: Offset(1, 1),
                             ),
-                            const Shadow(
+                            Shadow(
                               color: Colors.white,
                               blurRadius: 2,
                               offset: Offset(-1, -1),
                             ),
-                            const Shadow(
+                            Shadow(
                               color: Colors.white,
                               blurRadius: 2,
                               offset: Offset(1, -1),
                             ),
-                            const Shadow(
+                            Shadow(
                               color: Colors.white,
                               blurRadius: 2,
                               offset: Offset(-1, 1),
@@ -264,7 +262,7 @@ class _AppHostScreenState extends State<AppHostScreen> {
         width: MediaQuery.of(context).size.width * .8,
         child: Drawer(
           shape: const RoundedRectangleBorder(
-            borderRadius: BorderRadius.zero,
+            
           ),
           child: Container(
             decoration: BoxDecoration(
@@ -336,7 +334,7 @@ class _AppHostScreenState extends State<AppHostScreen> {
                                   active:
                                       AutoTabsRouter.of(context).activeIndex ==
                                       AppTab.notifications.tabIndex,
-                                  badgeCount: state.notifications.length > 0
+                                  badgeCount: state.notifications.isNotEmpty
                                       ? state.notifications.length
                                       : 0,
                                   onClick: (AppTab selected) {
@@ -468,7 +466,7 @@ class _DrawerItem extends StatelessWidget {
           if (badgeCount > 0)
             Container(
               padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 2.h),
-              decoration: BoxDecoration(
+              decoration: const BoxDecoration(
                 color: Colors.red,
                 shape: BoxShape.circle,
               ),

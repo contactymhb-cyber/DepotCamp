@@ -19,6 +19,11 @@ class UseCaseSendMessage
       isSenderClient: param.isSenderClient,
       clientUid: param.clientUid,
       senderUid: param.senderUid,
+      type: param.type,
+      attachmentUrl: param.attachmentUrl,
+      attachmentFileName: param.attachmentFileName,
+      attachmentFileSize: param.attachmentFileSize,
+      thumbnailUrl: param.thumbnailUrl,
     );
 
     return result.fold((Failure failure) {

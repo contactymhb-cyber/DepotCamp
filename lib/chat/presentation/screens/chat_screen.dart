@@ -1,6 +1,7 @@
 import "package:auto_route/annotations.dart";
 import "package:depotcamp/chat/presentation/widgets/chat_message_widget.dart";
 import "package:depotcamp/chat/presentation/widgets/message_input.dart";
+import "package:depotcamp/chat/presentation/widgets/uploading_attachment_widget.dart";
 import "package:depotcamp/core/presentation/helpers/spacing.dart";
 import "package:depotcamp/home/presentation/state/cubit/home_cubit.dart";
 import "package:depotcamp/home/presentation/state/cubit/home_state.dart";
@@ -109,12 +110,19 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
 
                     // ==== Chat bubbles ====
                     if (state.chatMessages.isEmpty)
-                      const SliverToBoxAdapter(
-                        child: Center(
-                          child: Text(
-                            "No messages yet.\nStart a conversation!",
-                            textAlign: TextAlign.center,
-                            style: TextStyle(color: Colors.grey),
+                      SliverToBoxAdapter(
+                        child: Padding(
+                          padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 16.h),
+                          child: Center(
+                            child: Text(
+                              "Bonjour ${state.client?.firstName ?? "client"}, nous sommes là pour vous aider. Écrivez-nous ici tout ce que vous voulez 😀",
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                color: Colors.grey.shade700,
+                                fontSize: 16.sp,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
                           ),
                         ),
                       )
@@ -122,13 +130,29 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                       SliverPadding(
                         padding: EdgeInsets.symmetric(horizontal: 16.w),
                         sliver: SliverList.builder(
-                          itemCount: state.chatMessages.length,
+                          itemCount: state.chatMessages.length +
+                              state.attachmentsBeingUploaded.length,
                           itemBuilder: (BuildContext context, int index) {
-                            final int reversedIndex =
-                                state.chatMessages.length - 1 - index;
-                            return MessageWidget(
-                              message: state.chatMessages[reversedIndex],
-                            );
+                            // Show completed messages first (reversed order)
+                            // Firestore returns descending (newest first), we reverse to ascending
+                            // so when scrolled to bottom, newest messages are visible
+                            if (index < state.chatMessages.length) {
+                              final int reversedIndex =
+                                  state.chatMessages.length - 1 - index;
+                              return MessageWidget(
+                                message: state.chatMessages[reversedIndex],
+                              );
+                            } else {
+                              // Show uploading attachments AFTER messages (at bottom)
+                              // They're already in chronological order (oldest first)
+                              // so newest upload appears at the very bottom
+                              final int uploadingIndex =
+                                  index - state.chatMessages.length;
+                              return UploadingAttachmentWidget(
+                                attachment:
+                                    state.attachmentsBeingUploaded[uploadingIndex],
+                              );
+                            }
                           },
                         ),
                       ),

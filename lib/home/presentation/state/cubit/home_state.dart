@@ -1,5 +1,6 @@
 import "package:depotcamp/app/domain/entities/client.dart";
 import "package:depotcamp/app/domain/entities/notification_entity.dart";
+import "package:depotcamp/chat/domain/entities/attachment_item.dart";
 import "package:depotcamp/home/domain/entities/chat_message.dart";
 import "package:depotcamp/home/domain/entities/chat_metadata.dart";
 import "package:freezed_annotation/freezed_annotation.dart";
@@ -22,6 +23,8 @@ abstract class HomeState with _$HomeState {
     @Default(false) bool sendingMessage,
     @Default(<NotificationEntity>[]) List<NotificationEntity> notifications,
     @Default(false) bool loadingNotifications,
+    @Default(<AttachmentItem>[]) List<AttachmentItem> attachmentsBeingUploaded,
+    @Default(false) bool pickingAttachment,
   }) = _HomeState;
 
   const HomeState._();

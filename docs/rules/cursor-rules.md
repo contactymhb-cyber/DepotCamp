@@ -1,5 +1,11 @@
 # General Work Rules
 
+- **Always ask for any resources, information, or clarification if you need them before starting work.** Never make assumptions when details are missing or unclear. This includes:
+  - Asking for design specifications, mockups, or screenshots
+  - Requesting clarification on requirements or expected behavior
+  - Confirming technical decisions or architecture choices
+  - Verifying integration details or API specifications
+  - Seeking additional context from documentation or previous work
 - Never commit or push to GitHub (even if MCP GitHub access is available); leave all git add/commit/push decisions to the user.
 - When an MCP for Supabase or Firebase is available for the current project, execute needed actions/queries directly (don’t offload to the user) to prepare DB/backend.
 - After completing a task, ensure syntax correctness for the relevant stack (e.g., React → TypeScript; Flutter → Dart; etc.).

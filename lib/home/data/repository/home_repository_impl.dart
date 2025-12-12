@@ -46,6 +46,11 @@ class HomeRepositoryImpl implements HomeRepository {
     required bool isSenderClient,
     required String clientUid,
     required String senderUid,
+    String? type,
+    String? attachmentUrl,
+    String? attachmentFileName,
+    int? attachmentFileSize,
+    String? thumbnailUrl,
   }) async {
     try {
       await _sourceApi.sendMessage(
@@ -53,6 +58,11 @@ class HomeRepositoryImpl implements HomeRepository {
         isSenderClient: isSenderClient,
         clientUid: clientUid,
         senderUid: senderUid,
+        type: type,
+        attachmentUrl: attachmentUrl,
+        attachmentFileName: attachmentFileName,
+        attachmentFileSize: attachmentFileSize,
+        thumbnailUrl: thumbnailUrl,
       );
       return const Right(null);
     } catch (e, st) {

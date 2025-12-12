@@ -7,6 +7,7 @@ import "package:firebase_auth/firebase_auth.dart";
 import "package:firebase_core/firebase_core.dart";
 import "package:firebase_crashlytics/firebase_crashlytics.dart";
 import "package:firebase_messaging/firebase_messaging.dart";
+import "package:firebase_storage/firebase_storage.dart";
 import "package:flutter/material.dart";
 
 Future<void> main() async {
@@ -21,6 +22,9 @@ Future<void> main() async {
     app: firebaseApp,
   );
   final FirebaseMessaging firebaseMessaging = FirebaseMessaging.instance;
+  final FirebaseStorage firebaseStorage = FirebaseStorage.instanceFor(
+    app: firebaseApp,
+  );
   await firebaseApp.setAutomaticDataCollectionEnabled(true);
   await crashlytics.setCrashlyticsCollectionEnabled(true);
 
@@ -31,6 +35,7 @@ Future<void> main() async {
     firebaseAuth: firebaseAuth,
     firestore: firestore,
     firebaseMessaging: firebaseMessaging,
+    firebaseStorage: firebaseStorage,
   );
 
   // Initialize NotificationService after dependency injection

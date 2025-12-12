@@ -5,12 +5,22 @@ class ParamsSendMessage extends Params {
   final bool isSenderClient;
   final String clientUid;
   final String senderUid;
+  final String? type;
+  final String? attachmentUrl;
+  final String? attachmentFileName;
+  final int? attachmentFileSize;
+  final String? thumbnailUrl;
 
   const ParamsSendMessage({
     required this.message,
     required this.isSenderClient,
     required this.clientUid,
     required this.senderUid,
+    this.type,
+    this.attachmentUrl,
+    this.attachmentFileName,
+    this.attachmentFileSize,
+    this.thumbnailUrl,
   });
 }
 

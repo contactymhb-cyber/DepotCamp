@@ -12,6 +12,11 @@ abstract class HomeSourceApi {
     required bool isSenderClient,
     required String clientUid,
     required String senderUid,
+    String? type,
+    String? attachmentUrl,
+    String? attachmentFileName,
+    int? attachmentFileSize,
+    String? thumbnailUrl,
   });
 
   Future<String> setMode({
@@ -112,8 +117,16 @@ class HomeSourceApiImpl implements HomeSourceApi {
     required bool isSenderClient,
     required String clientUid,
     required String senderUid,
+    String? type,
+    String? attachmentUrl,
+    String? attachmentFileName,
+    int? attachmentFileSize,
+    String? thumbnailUrl,
   }) async {
-    if (message.trim().isEmpty) {
+    // Validate based on type
+    final String messageType = type ?? "text";
+    
+    if (messageType == "text" && message.trim().isEmpty) {
       throw Exception("Le message ne peut pas être vide");
     }
     if (clientUid.trim().isEmpty) {
@@ -127,14 +140,33 @@ class HomeSourceApiImpl implements HomeSourceApi {
     }
 
     try {
+      final Map<String, Object> requestData = <String, Object>{
+        "message": message.trim(),
+        "isSenderClient": isSenderClient,
+        "clientUid": clientUid.trim(),
+        "senderUid": senderUid.trim(),
+      };
+
+      // Add attachment fields if present
+      if (type != null) {
+        requestData["type"] = type;
+      }
+      if (attachmentUrl != null) {
+        requestData["attachmentUrl"] = attachmentUrl;
+      }
+      if (attachmentFileName != null) {
+        requestData["attachmentFileName"] = attachmentFileName;
+      }
+      if (attachmentFileSize != null) {
+        requestData["attachmentFileSize"] = attachmentFileSize;
+      }
+      if (thumbnailUrl != null) {
+        requestData["thumbnailUrl"] = thumbnailUrl;
+      }
+
       final Response response = await _dio.post(
         Environment.flavor.apiSendMessage,
-        data: <String, Object>{
-          "message": message.trim(),
-          "isSenderClient": isSenderClient,
-          "clientUid": clientUid.trim(),
-          "senderUid": senderUid.trim(),
-        },
+        data: requestData,
         options: Options(
           validateStatus: (int? status) => status != null && status < 600,
         ),

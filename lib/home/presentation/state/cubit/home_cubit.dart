@@ -1,8 +1,16 @@
 import "dart:async";
+import "dart:io";
 
 import "package:dartz/dartz.dart";
 import "package:depotcamp/app/domain/entities/client.dart";
 import "package:depotcamp/app/domain/entities/notification_entity.dart";
+import "package:depotcamp/chat/domain/entities/attachment_item.dart";
+import "package:depotcamp/chat/domain/usecases/pick_file.dart";
+import "package:depotcamp/chat/domain/usecases/pick_images.dart";
+import "package:depotcamp/chat/domain/usecases/pick_video.dart";
+import "package:depotcamp/chat/domain/usecases/upload_attachment.dart";
+import "package:depotcamp/chat/domain/utils/video_thumbnail_generator.dart";
+import "package:depotcamp/chat/domain/validators/attachment_validator.dart";
 import "package:depotcamp/home/domain/entities/chat_message.dart";
 import "package:depotcamp/home/domain/entities/chat_metadata.dart";
 import "package:depotcamp/home/domain/entities/params.dart";
@@ -21,6 +29,8 @@ import "package:depotcamp/login/domain/entities/user_entity.dart";
 import "package:depotcamp/login/domain/usecases/get_current_user.dart";
 import "package:flutter/cupertino.dart";
 import "package:flutter_bloc/flutter_bloc.dart";
+import "package:path/path.dart" as path_helper;
+import "package:uuid/uuid.dart";
 
 class HomeCubit extends Cubit<HomeState> {
   final UseCaseWatchClient _useCaseWatchClient;
@@ -34,6 +44,10 @@ class HomeCubit extends Cubit<HomeState> {
   final UseCaseAcceptImmediateSell _useCaseAcceptImmediateSell;
   final UseCaseGetClientNotifications _useCaseGetClientNotifications;
   final UseCaseGetCurrentUser _useCaseGetCurrentUser;
+  final UseCasePickImages _useCasePickImages;
+  final UseCasePickVideo _useCasePickVideo;
+  final UseCasePickFile _useCasePickFile;
+  final UseCaseUploadAttachment _useCaseUploadAttachment;
 
   StreamSubscription<Client?>? _clientSubscription;
   StreamSubscription<List<ChatMessage>>? _messagesSubscription;
@@ -51,6 +65,10 @@ class HomeCubit extends Cubit<HomeState> {
     required UseCaseAcceptImmediateSell useCaseAcceptImmediateSell,
     required UseCaseGetClientNotifications useCaseGetClientNotifications,
     required UseCaseGetCurrentUser useCaseGetCurrentUser,
+    required UseCasePickImages useCasePickImages,
+    required UseCasePickVideo useCasePickVideo,
+    required UseCasePickFile useCasePickFile,
+    required UseCaseUploadAttachment useCaseUploadAttachment,
   }) : _useCaseWatchClient = useCaseWatchClient,
        _useCaseWatchMessages = useCaseWatchMessages,
        _useCaseGetChatMetadata = useCaseGetChatMetadata,
@@ -62,6 +80,10 @@ class HomeCubit extends Cubit<HomeState> {
        _useCaseAcceptImmediateSell = useCaseAcceptImmediateSell,
        _useCaseGetClientNotifications = useCaseGetClientNotifications,
        _useCaseGetCurrentUser = useCaseGetCurrentUser,
+       _useCasePickImages = useCasePickImages,
+       _useCasePickVideo = useCasePickVideo,
+       _useCasePickFile = useCasePickFile,
+       _useCaseUploadAttachment = useCaseUploadAttachment,
        super(HomeState());
 
   @override
@@ -306,5 +328,366 @@ class HomeCubit extends Cubit<HomeState> {
         );
       },
     );
+  }
+
+  /// -----------------------
+  /// 📎 ATTACHMENT METHODS
+  /// -----------------------
+
+  /// Pick multiple images from gallery
+  Future<List<AttachmentItem>?> pickImages() async {
+    emit(state.copyWith(pickingAttachment: true));
+
+    final Either<String, List<String>> result = await _useCasePickImages();
+
+    emit(state.copyWith(pickingAttachment: false));
+
+    return result.fold(
+      (String error) {
+        emit(state.copyWith(alertFailure: error));
+        return null;
+      },
+      (List<String> imagePaths) async {
+        if (imagePaths.isEmpty) {
+          return null;
+        }
+
+        // Validate images
+        final String? validationError =
+            await AttachmentValidator.validateImages(imagePaths);
+        if (validationError != null) {
+          emit(state.copyWith(alertFailure: validationError));
+          return null;
+        }
+
+        // Create AttachmentItem for each image
+        final List<AttachmentItem> attachments = <AttachmentItem>[];
+        for (final String imagePath in imagePaths) {
+          final File file = File(imagePath);
+          final int fileSize = await file.length();
+          final String fileName = path_helper.basename(imagePath);
+
+          attachments.add(
+            AttachmentItem(
+              id: const Uuid().v4(),
+              localPath: imagePath,
+              type: AttachmentType.image,
+              fileName: fileName,
+              fileSize: fileSize,
+            ),
+          );
+        }
+
+        return attachments;
+      },
+    );
+  }
+
+  /// Pick a single video from gallery
+  Future<AttachmentItem?> pickVideo() async {
+    emit(state.copyWith(pickingAttachment: true));
+
+    final Either<String, String?> result = await _useCasePickVideo();
+
+    emit(state.copyWith(pickingAttachment: false));
+
+    return result.fold(
+      (String error) {
+        emit(state.copyWith(alertFailure: error));
+        return null;
+      },
+      (String? videoPath) async {
+        if (videoPath == null) {
+          return null;
+        }
+
+        // Validate video
+        final String? validationError = await AttachmentValidator.validateAttachment(
+          videoPath,
+          AttachmentType.video,
+        );
+        if (validationError != null) {
+          emit(state.copyWith(alertFailure: validationError));
+          return null;
+        }
+
+        final File file = File(videoPath);
+        final int fileSize = await file.length();
+        final String fileName = path_helper.basename(videoPath);
+
+        return AttachmentItem(
+          id: const Uuid().v4(),
+          localPath: videoPath,
+          type: AttachmentType.video,
+          fileName: fileName,
+          fileSize: fileSize,
+        );
+      },
+    );
+  }
+
+  /// Pick any file from device
+  Future<AttachmentItem?> pickFile() async {
+    emit(state.copyWith(pickingAttachment: true));
+
+    final Either<String, String?> result = await _useCasePickFile();
+
+    emit(state.copyWith(pickingAttachment: false));
+
+    return result.fold(
+      (String error) {
+        emit(state.copyWith(alertFailure: error));
+        return null;
+      },
+      (String? filePath) async {
+        if (filePath == null) {
+          return null;
+        }
+
+        // Detect file type
+        final AttachmentType type =
+            AttachmentValidator.detectAttachmentType(filePath);
+
+        // Validate file
+        final String? validationError = await AttachmentValidator.validateAttachment(
+          filePath,
+          type,
+        );
+        if (validationError != null) {
+          emit(state.copyWith(alertFailure: validationError));
+          return null;
+        }
+
+        final File file = File(filePath);
+        final int fileSize = await file.length();
+        final String fileName = path_helper.basename(filePath);
+
+        return AttachmentItem(
+          id: const Uuid().v4(),
+          localPath: filePath,
+          type: type,
+          fileName: fileName,
+          fileSize: fileSize,
+        );
+      },
+    );
+  }
+
+  /// Upload and send an attachment
+  Future<void> sendAttachment(AttachmentItem attachment) async {
+    final String? uid = getCurrentUserId();
+    if (uid == null) {
+      emit(state.copyWith(alertFailure: "Utilisateur non connecté"));
+      return;
+    }
+
+    // Generate unique message ID
+    final String messageId = const Uuid().v4();
+
+    // Add to uploading list
+    final List<AttachmentItem> updatedList = <AttachmentItem>[
+      ...state.attachmentsBeingUploaded,
+      attachment.copyWith(isUploading: true, uploadProgress: 0.0),
+    ];
+    emit(state.copyWith(attachmentsBeingUploaded: updatedList));
+
+    // Upload file
+    final Either<String, String> uploadResult = await _useCaseUploadAttachment(
+      ParamsUploadAttachment(
+        localPath: attachment.localPath,
+        clientUid: uid,
+        messageId: messageId,
+        onProgress: (double progress) {
+          _updateUploadProgress(attachment.id, progress);
+        },
+      ),
+    );
+
+    uploadResult.fold(
+      (String error) {
+        // Upload failed - update attachment with error and show error message
+        final List<AttachmentItem> errorList =
+            state.attachmentsBeingUploaded.map((AttachmentItem item) {
+          if (item.id == attachment.id) {
+            return item.copyWith(
+              isUploading: false,
+              errorMessage: error,
+            );
+          }
+          return item;
+        }).toList();
+        emit(state.copyWith(
+          attachmentsBeingUploaded: errorList,
+          alertFailure: error,
+        ));
+      },
+      (String downloadUrl) async {
+        // File uploaded successfully
+        debugPrint("═══════════════════════════════════════");
+        debugPrint("✅ VIDEO FILE UPLOADED: $downloadUrl");
+        debugPrint("═══════════════════════════════════════");
+        
+        String? thumbnailUrl;
+
+        // Generate and upload thumbnail for videos
+        if (attachment.type == AttachmentType.video) {
+          debugPrint("═══════════════════════════════════════");
+          debugPrint("🎬 VIDEO DETECTED - STARTING THUMBNAIL GENERATION");
+          debugPrint("Video path: ${attachment.localPath}");
+          debugPrint("Video type: ${attachment.type}");
+          debugPrint("═══════════════════════════════════════");
+          
+          thumbnailUrl = await _generateAndUploadThumbnail(
+            attachment.localPath,
+            uid,
+            messageId,
+          );
+          
+          debugPrint("═══════════════════════════════════════");
+          if (thumbnailUrl != null) {
+            debugPrint("✅ ✅ ✅ THUMBNAIL SUCCESS: $thumbnailUrl");
+          } else {
+            debugPrint("❌ ❌ ❌ THUMBNAIL FAILED - NULL RETURNED");
+          }
+          debugPrint("═══════════════════════════════════════");
+        } else {
+          debugPrint("ℹ️ Not a video attachment, type: ${attachment.type}");
+        }
+
+        // Now send message via API
+        debugPrint("═══════════════════════════════════════");
+        debugPrint("📨 SENDING TO API");
+        debugPrint("thumbnailUrl value: ${thumbnailUrl ?? 'NULL'}");
+        debugPrint("═══════════════════════════════════════");
+        final Either<String, void> sendResult = await _useCaseSendMessage(
+          ParamsSendMessage(
+            message: attachment.caption ?? "",
+            isSenderClient: true,
+            clientUid: uid,
+            senderUid: uid,
+            type: attachment.typeString,
+            attachmentUrl: downloadUrl,
+            attachmentFileName: attachment.fileName,
+            attachmentFileSize: attachment.fileSize,
+            thumbnailUrl: thumbnailUrl,
+          ),
+        );
+
+        sendResult.fold(
+          (String error) {
+            // API call failed - update attachment with error and show error message
+            final List<AttachmentItem> errorList =
+                state.attachmentsBeingUploaded.map((AttachmentItem item) {
+              if (item.id == attachment.id) {
+                return item.copyWith(
+                  isUploading: false,
+                  errorMessage: "Échec de l'envoi: $error",
+                );
+              }
+              return item;
+            }).toList();
+            emit(state.copyWith(
+              attachmentsBeingUploaded: errorList,
+              alertFailure: error,
+            ));
+          },
+          (_) {
+            // Success - remove from uploading list (NO success message)
+            final List<AttachmentItem> completedList =
+                state.attachmentsBeingUploaded
+                    .where((AttachmentItem item) => item.id != attachment.id)
+                    .toList();
+            emit(state.copyWith(attachmentsBeingUploaded: completedList));
+          },
+        );
+      },
+    );
+  }
+
+  /// Update upload progress for an attachment
+  void _updateUploadProgress(String attachmentId, double progress) {
+    final List<AttachmentItem> updatedList =
+        state.attachmentsBeingUploaded.map((AttachmentItem item) {
+      if (item.id == attachmentId) {
+        return item.copyWith(uploadProgress: progress);
+      }
+      return item;
+    }).toList();
+    emit(state.copyWith(attachmentsBeingUploaded: updatedList));
+  }
+
+  /// Cancel an attachment upload
+  void cancelAttachmentUpload(String attachmentId) {
+    final List<AttachmentItem> updatedList = state.attachmentsBeingUploaded
+        .where((AttachmentItem item) => item.id != attachmentId)
+        .toList();
+    emit(state.copyWith(attachmentsBeingUploaded: updatedList));
+  }
+
+  /// Generate thumbnail for video and upload it
+  Future<String?> _generateAndUploadThumbnail(
+    String videoPath,
+    String clientUid,
+    String messageId,
+  ) async {
+    try {
+      debugPrint("📸 Starting thumbnail generation for video: $videoPath");
+      
+      // Generate thumbnail from video
+      final String? thumbnailPath =
+          await VideoThumbnailGenerator.generateThumbnail(videoPath);
+
+      if (thumbnailPath == null) {
+        debugPrint("❌ Failed to generate thumbnail - thumbnailPath is null");
+        return null;
+      }
+
+      debugPrint("✅ Thumbnail generated at: $thumbnailPath");
+      
+      // Verify thumbnail file exists
+      final File thumbnailFile = File(thumbnailPath);
+      if (!await thumbnailFile.exists()) {
+        debugPrint("❌ Thumbnail file does not exist at path: $thumbnailPath");
+        return null;
+      }
+      
+      final int fileSize = await thumbnailFile.length();
+      debugPrint("✅ Thumbnail file exists, size: ${fileSize} bytes");
+
+      // Upload thumbnail to Storage
+      final String thumbnailFileName = "thumbnail_$messageId.jpg";
+      debugPrint("📤 Uploading thumbnail as: $thumbnailFileName");
+      
+      final Either<String, String> uploadResult = await _useCaseUploadAttachment(
+        ParamsUploadAttachment(
+          localPath: thumbnailPath,
+          clientUid: clientUid,
+          messageId: messageId,
+          fileName: thumbnailFileName,
+          onProgress: (double progress) {
+            debugPrint("📊 Thumbnail upload progress: ${(progress * 100).toInt()}%");
+          },
+        ),
+      );
+
+      // Delete temporary thumbnail file
+      debugPrint("🗑️ Deleting temporary thumbnail file");
+      await VideoThumbnailGenerator.deleteThumbnail(thumbnailPath);
+
+      return uploadResult.fold(
+        (String error) {
+          debugPrint("❌ Failed to upload thumbnail: $error");
+          return null;
+        },
+        (String url) {
+          debugPrint("✅ Thumbnail uploaded successfully: $url");
+          return url;
+        },
+      );
+    } catch (e, stackTrace) {
+      debugPrint("❌ Error in thumbnail generation/upload: $e");
+      debugPrint("Stack trace: $stackTrace");
+      return null;
+    }
   }
 }

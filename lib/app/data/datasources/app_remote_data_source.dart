@@ -122,7 +122,7 @@ class AppRemoteDataSourceImpl implements AppRemoteDataSource {
       return Left<String, String>(
         "Erreur réseau: ${e.message ?? "Erreur inconnue"}",
       );
-    } catch (error, stackTrace) {
+    } catch (error) {
       return Left<String, String>("Erreur inattendue: $error");
     }
   }

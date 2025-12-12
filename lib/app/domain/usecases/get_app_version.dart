@@ -1,8 +1,8 @@
 import "package:dartz/dartz.dart";
 import "package:depotcamp/app/domain/entities/app_version.dart";
+import "package:depotcamp/app/domain/repository/app_repository.dart";
 import "package:depotcamp/core/domain/entities/failures.dart";
 import "package:depotcamp/core/domain/usecases/master_usecases.dart";
-import "package:depotcamp/app/domain/repository/app_repository.dart";
 import "package:flutter/foundation.dart";
 
 class UseCaseGetAppVersion

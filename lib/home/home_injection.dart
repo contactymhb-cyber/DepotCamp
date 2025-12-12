@@ -85,6 +85,10 @@ void injectHomeDependencies(GetIt getIt) {
       useCaseAcceptImmediateSell: getIt(),
       useCaseGetClientNotifications: getIt(),
       useCaseGetCurrentUser: getIt(),
+      useCasePickImages: getIt(),
+      useCasePickVideo: getIt(),
+      useCasePickFile: getIt(),
+      useCaseUploadAttachment: getIt(),
     ),
   );
 }

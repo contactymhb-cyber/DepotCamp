@@ -45,5 +45,11 @@
 	<true/>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Accéder à vos photos pour les envoyer dans le chat</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Prendre des photos pour les envoyer dans le chat</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Enregistrer des vidéos pour les envoyer dans le chat</string>
 </dict>
 </plist>
