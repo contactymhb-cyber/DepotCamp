@@ -39,6 +39,11 @@ abstract class HomeSourceApi {
   Future<String> acceptImmediateSell(String uid);
 
   Future<List<NotificationModel>> getClientNotifications({required String uid});
+
+  Future<String> markNotificationReadByClient({
+    required String notificationId,
+    required String clientUid,
+  });
 }
 
 class HomeSourceApiImpl implements HomeSourceApi {
@@ -470,6 +475,52 @@ class HomeSourceApiImpl implements HomeSourceApi {
           return <NotificationModel>[];
         }
         throw Exception("Format de réponse invalide");
+      }
+
+      _handleErrorResponse(response);
+    } on DioException catch (e) {
+      _handleDioException(e);
+    } on SocketException {
+      throw Exception("Aucune connexion internet");
+    } on TimeoutException {
+      throw Exception("La requête a expiré");
+    } on FormatException {
+      throw Exception("Format de réponse invalide");
+    } catch (e) {
+      throw Exception("Erreur inattendue: $e");
+    }
+  }
+
+  @override
+  Future<String> markNotificationReadByClient({
+    required String notificationId,
+    required String clientUid,
+  }) async {
+    if (notificationId.trim().isEmpty || clientUid.trim().isEmpty) {
+      throw Exception("notificationId et clientUid sont requis");
+    }
+
+    try {
+      final Response response = await _dio.post(
+        Environment.flavor.apiMarkNotificationReadByClient,
+        data: <String, String>{
+          "notificationId": notificationId.trim(),
+          "clientUid": clientUid.trim(),
+        },
+        options: Options(
+          validateStatus: (int? status) => status != null && status < 600,
+        ),
+      );
+
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        final dynamic data = response.data;
+        if (data is Map<String, dynamic>) {
+          final String message =
+              data["success"]?.toString() ??
+              "Notification marquée comme lue";
+          return message;
+        }
+        return "Notification marquée comme lue";
       }
 
       _handleErrorResponse(response);

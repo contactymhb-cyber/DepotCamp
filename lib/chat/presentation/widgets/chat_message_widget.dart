@@ -28,7 +28,7 @@ class MessageWidget extends StatelessWidget {
           maxWidth: MediaQuery.of(context).size.width * 0.75,
         ),
         decoration: BoxDecoration(
-          color: isClientMessage ? ColorsManager.chatGreenColor : Colors.white,
+          color: isClientMessage ? ColorsManager.chatBlueColor : Colors.white,
           borderRadius: BorderRadius.only(
             topLeft: const Radius.circular(12),
             topRight: const Radius.circular(12),

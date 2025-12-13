@@ -19,6 +19,11 @@ abstract class ChatRepository {
     String? fileName,
   });
 
+  /// Cancel an ongoing upload
+  /// 
+  /// [remotePath] - the remote path used for the upload task
+  Future<Either<Failure, void>> cancelUpload(String remotePath);
+
   /// Pick multiple images from gallery
   /// 
   /// Returns list of local file paths

@@ -88,6 +88,7 @@ extension FlavorExtensions on Flavor {
   String get apiResetPassword => "$_baseUrl/resetPassword";
   String get apiMarkChatAsReadByClient => "$_baseUrl/markChatAsReadByClient";
   String get apiGetClientNotifications => "$_baseUrl/getClientNotifications";
+  String get apiMarkNotificationReadByClient => "$_baseUrl/markNotificationReadByClient";
 }
 
 extension _StringExtensions on String {

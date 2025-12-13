@@ -12,6 +12,12 @@ abstract class HomeRepository {
 
   Stream<ChatMetadata?> getChatMetadata(String clientUid);
 
+  Stream<List<NotificationEntity>> watchNotifications({
+    required String clientUid,
+    required String clientEmail,
+    String? vehicleStatus,
+  });
+
   Future<Either<Failure, String>> markChatAsReadByClient(String clientUid);
 
   Future<Either<Failure, void>> sendMessage({
@@ -47,5 +53,10 @@ abstract class HomeRepository {
 
   Future<Either<Failure, List<NotificationEntity>>> getClientNotifications({
     required String uid,
+  });
+
+  Future<Either<Failure, String>> markNotificationReadByClient({
+    required String notificationId,
+    required String clientUid,
   });
 }

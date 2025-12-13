@@ -50,6 +50,16 @@ class ChatRepositoryImpl implements ChatRepository {
   }
 
   @override
+  Future<Either<Failure, void>> cancelUpload(String remotePath) async {
+    try {
+      await _storageDataSource.cancelUpload(remotePath);
+      return const Right(null);
+    } catch (e, st) {
+      return Left(UnknownFailure(message: e.toString(), stacktrace: st));
+    }
+  }
+
+  @override
   Future<Either<Failure, List<String>>> pickImages() async {
     try {
       final List<String> images = await _filePickerDataSource.pickImages(

@@ -2,7 +2,9 @@ import "package:depotcamp/app/domain/entities/notification_entity.dart";
 import "package:depotcamp/app/presentation/theme/colors_manager.dart";
 import "package:depotcamp/app/presentation/theme/custom_text_styles.dart";
 import "package:depotcamp/core/presentation/helpers/spacing.dart";
+import "package:depotcamp/home/presentation/state/cubit/home_cubit.dart";
 import "package:flutter/material.dart";
+import "package:flutter_bloc/flutter_bloc.dart";
 import "package:flutter_screenutil/flutter_screenutil.dart";
 
 class NotificationItemWidget extends StatefulWidget {
@@ -21,10 +23,20 @@ class _NotificationItemWidgetState extends State<NotificationItemWidget> {
   bool _isExpanded = false;
 
   @override
-  Widget build(BuildContext context) => Container(
+  Widget build(BuildContext context) {
+    final bool isUnread = !widget.notification.readByClient;
+    final bool isChat = widget.notification.chat;
+
+    return Container(
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: isUnread && !isChat ? ColorsManager.mainBlueColor.withValues(alpha: 0.02) : Colors.white,
           borderRadius: BorderRadius.circular(16),
+          border: isUnread && !isChat 
+              ? Border.all(
+                  color: ColorsManager.mainBlueColor.withValues(alpha: 0.2),
+                  width: 1.5,
+                )
+              : null,
           boxShadow: <BoxShadow>[
             BoxShadow(
               color: Colors.grey.withValues(alpha: 0.08),
@@ -38,6 +50,11 @@ class _NotificationItemWidgetState extends State<NotificationItemWidget> {
           child: InkWell(
             borderRadius: BorderRadius.circular(16),
             onTap: () {
+              // Mark as read if unread and not a chat notification
+              if (isUnread && !isChat) {
+                context.read<HomeCubit>().markNotificationAsRead(widget.notification.id);
+              }
+              
               setState(() {
                 _isExpanded = !_isExpanded;
               });
@@ -47,30 +64,76 @@ class _NotificationItemWidgetState extends State<NotificationItemWidget> {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
-                  Container(
-                    width: 48.w,
-                    height: 48.h,
-                    decoration: BoxDecoration(
-                      color: ColorsManager.mainBlueColor.withValues(alpha: 0.1),
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(
-                      Icons.notifications_outlined,
-                      size: 24.sp,
-                      color: ColorsManager.mainBlueColor,
-                    ),
+                  Stack(
+                    children: <Widget>[
+                      Container(
+                        width: 48.w,
+                        height: 48.h,
+                        decoration: BoxDecoration(
+                          color: ColorsManager.mainBlueColor.withValues(alpha: 0.1),
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(
+                          isChat ? Icons.chat_bubble_outline : Icons.notifications_outlined,
+                          size: 24.sp,
+                          color: ColorsManager.mainBlueColor,
+                        ),
+                      ),
+                      if (isUnread && !isChat)
+                        Positioned(
+                          top: 0,
+                          right: 0,
+                          child: Container(
+                            width: 12.w,
+                            height: 12.h,
+                            decoration: BoxDecoration(
+                              color: ColorsManager.mainBlueColor,
+                              shape: BoxShape.circle,
+                              border: Border.all(
+                                color: Colors.white,
+                                width: 2,
+                              ),
+                            ),
+                          ),
+                        ),
+                    ],
                   ),
                   horizontalSpace(14),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
-                        Text(
-                          widget.notification.title,
-                          style: CustomTextStyles.font16MainBlueBold.copyWith(
-                            fontWeight: FontWeight.w700,
-                            color: ColorsManager.darkGreyColor,
-                          ),
+                        Row(
+                          children: <Widget>[
+                            Expanded(
+                              child: Text(
+                                widget.notification.title,
+                                style: CustomTextStyles.font16MainBlueBold.copyWith(
+                                  fontWeight: isUnread && !isChat ? FontWeight.w800 : FontWeight.w700,
+                                  color: ColorsManager.darkGreyColor,
+                                ),
+                              ),
+                            ),
+                            if (isUnread && !isChat)
+                              Container(
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: 8.w,
+                                  vertical: 2.h,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: ColorsManager.mainBlueColor,
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                child: Text(
+                                  "Nouveau",
+                                  style: CustomTextStyles.font12GreyRegular.copyWith(
+                                    fontSize: 10.sp,
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
+                          ],
                         ),
                         verticalSpace(8),
                         _buildMessageContent(),
@@ -109,6 +172,7 @@ class _NotificationItemWidgetState extends State<NotificationItemWidget> {
           ),
         ),
       );
+  }
 
   Widget _buildMessageContent() {
     final TextStyle messageStyle = CustomTextStyles.font14GreyRegular.copyWith(

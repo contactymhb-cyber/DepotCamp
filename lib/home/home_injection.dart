@@ -6,12 +6,14 @@ import "package:depotcamp/home/domain/usecases/accept_immediate_sell.dart";
 import "package:depotcamp/home/domain/usecases/get_chat_metadata.dart";
 import "package:depotcamp/home/domain/usecases/get_client_notifications.dart";
 import "package:depotcamp/home/domain/usecases/mark_chat_as_read.dart";
+import "package:depotcamp/home/domain/usecases/mark_notification_read_by_client.dart";
 import "package:depotcamp/home/domain/usecases/send_message.dart";
 import "package:depotcamp/home/domain/usecases/set_mode.dart";
 import "package:depotcamp/home/domain/usecases/update_referrals.dart";
 import "package:depotcamp/home/domain/usecases/update_sell_price.dart";
 import "package:depotcamp/home/domain/usecases/watch_client.dart";
 import "package:depotcamp/home/domain/usecases/watch_messages.dart";
+import "package:depotcamp/home/domain/usecases/watch_notifications.dart";
 import "package:depotcamp/home/presentation/state/cubit/home_cubit.dart";
 import "package:get_it/get_it.dart";
 
@@ -71,6 +73,14 @@ void injectHomeDependencies(GetIt getIt) {
     () => UseCaseGetClientNotifications(repository: getIt()),
   );
 
+  getIt.registerLazySingleton<UseCaseMarkNotificationReadByClient>(
+    () => UseCaseMarkNotificationReadByClient(repository: getIt()),
+  );
+
+  getIt.registerLazySingleton<UseCaseWatchNotifications>(
+    () => UseCaseWatchNotifications(repository: getIt()),
+  );
+
   // Cubit
   getIt.registerFactory<HomeCubit>(
     () => HomeCubit(
@@ -84,11 +94,14 @@ void injectHomeDependencies(GetIt getIt) {
       useCaseUpdateSellPrice: getIt(),
       useCaseAcceptImmediateSell: getIt(),
       useCaseGetClientNotifications: getIt(),
+      useCaseMarkNotificationReadByClient: getIt(),
+      useCaseWatchNotifications: getIt(),
       useCaseGetCurrentUser: getIt(),
       useCasePickImages: getIt(),
       useCasePickVideo: getIt(),
       useCasePickFile: getIt(),
       useCaseUploadAttachment: getIt(),
+      useCaseCancelUpload: getIt(),
     ),
   );
 }

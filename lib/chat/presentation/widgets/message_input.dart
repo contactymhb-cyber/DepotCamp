@@ -104,10 +104,30 @@ class _MessageInputState extends State<MessageInput> {
                     decoration: InputDecoration(
                       hintText: "Écrire un message...",
                       hintStyle: CustomTextStyles.font14GreyRegular,
+                      filled: true,
+                      fillColor: const Color(0xFFE8F5E9),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(30.r),
                         borderSide: BorderSide(
                           color: Colors.grey.withValues(alpha: 0.4),
+                        ),
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(30.r),
+                        borderSide: BorderSide(
+                          color: Colors.grey.withValues(alpha: 0.3),
+                        ),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(30.r),
+                        borderSide: BorderSide(
+                          color: Colors.grey.withValues(alpha: 0.5),
+                        ),
+                      ),
+                      disabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(30.r),
+                        borderSide: BorderSide(
+                          color: Colors.grey.withValues(alpha: 0.2),
                         ),
                       ),
                       contentPadding: EdgeInsets.symmetric(

@@ -338,9 +338,11 @@ class _AppHostScreenState extends State<AppHostScreen> {
                                   active:
                                       AutoTabsRouter.of(context).activeIndex ==
                                       AppTab.notifications.tabIndex,
-                                  badgeCount: state.notifications.isNotEmpty
-                                      ? state.notifications.length
-                                      : 0,
+                                  badgeCount: state.notifications
+                                      .where((notification) =>
+                                          !notification.chat &&
+                                          !notification.readByClient)
+                                      .length,
                                   onClick: (AppTab selected) {
                                     _scaffoldKey.currentState?.closeDrawer();
                                     AutoTabsRouter.of(

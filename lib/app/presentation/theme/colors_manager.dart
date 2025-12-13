@@ -7,6 +7,9 @@ class ColorsManager {
   /// Chat Green : for chat bubbles, active states
   static const Color chatGreenColor = Color(0xFF8CDB6E);
 
+  /// Chat Blue : for client message bubbles (iOS-style)
+  static const Color chatBlueColor = Color(0xFF007AFF);
+
   /// Main Blue : primary elements, buttons, titles
   static const Color mainBlueColor = Color(0xFF3C55A6);
 

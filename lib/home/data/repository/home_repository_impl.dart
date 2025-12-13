@@ -29,6 +29,17 @@ class HomeRepositoryImpl implements HomeRepository {
   Stream<ChatMetadata?> getChatMetadata(String clientUid) => _sourceFirestore.getChatMetadata(clientUid);
 
   @override
+  Stream<List<NotificationEntity>> watchNotifications({
+    required String clientUid,
+    required String clientEmail,
+    String? vehicleStatus,
+  }) => _sourceFirestore.watchNotifications(
+    clientUid: clientUid,
+    clientEmail: clientEmail,
+    vehicleStatus: vehicleStatus,
+  );
+
+  @override
   Future<Either<Failure, String>> markChatAsReadByClient(
     String clientUid,
   ) async {
@@ -139,6 +150,22 @@ class HomeRepositoryImpl implements HomeRepository {
     try {
       final List<NotificationModel> notifications = await _sourceApi.getClientNotifications(uid: uid);
       return Right(notifications);
+    } catch (e, st) {
+      return Left(UnknownFailure(message: e.toString(), stacktrace: st));
+    }
+  }
+
+  @override
+  Future<Either<Failure, String>> markNotificationReadByClient({
+    required String notificationId,
+    required String clientUid,
+  }) async {
+    try {
+      final String message = await _sourceApi.markNotificationReadByClient(
+        notificationId: notificationId,
+        clientUid: clientUid,
+      );
+      return Right(message);
     } catch (e, st) {
       return Left(UnknownFailure(message: e.toString(), stacktrace: st));
     }

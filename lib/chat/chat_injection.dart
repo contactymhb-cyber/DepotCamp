@@ -5,6 +5,7 @@ import "package:depotcamp/chat/data/datasources/storage_data_source.dart";
 import "package:depotcamp/chat/data/datasources/storage_data_source_impl.dart";
 import "package:depotcamp/chat/data/repository/chat_repository_impl.dart";
 import "package:depotcamp/chat/domain/repository/chat_repository.dart";
+import "package:depotcamp/chat/domain/usecases/cancel_upload.dart";
 import "package:depotcamp/chat/domain/usecases/pick_file.dart";
 import "package:depotcamp/chat/domain/usecases/pick_images.dart";
 import "package:depotcamp/chat/domain/usecases/pick_video.dart";
@@ -39,6 +40,12 @@ void injectChatDependencies(GetIt getIt) {
   // Use cases
   getIt.registerLazySingleton<UseCaseUploadAttachment>(
     () => UseCaseUploadAttachment(
+      repository: getIt<ChatRepository>(),
+    ),
+  );
+
+  getIt.registerLazySingleton<UseCaseCancelUpload>(
+    () => UseCaseCancelUpload(
       repository: getIt<ChatRepository>(),
     ),
   );

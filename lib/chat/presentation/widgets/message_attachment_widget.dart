@@ -95,40 +95,48 @@ class MessageAttachmentWidget extends StatelessWidget {
 
   Widget _buildImageAttachment() => ClipRRect(
         borderRadius: BorderRadius.circular(8.r),
-        child: CachedNetworkImage(
-          imageUrl: message.attachmentUrl!,
-          width: 200.w,
-          fit: BoxFit.cover,
-          placeholder: (BuildContext context, String url) => Container(
-            width: 200.w,
-            height: 200.h,
-            color: Colors.grey.shade200,
-            child: const Center(
-              child: CircularProgressIndicator(),
-            ),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxWidth: 200.w,
+            maxHeight: 300.h, // Maximum height to prevent extremely tall images
           ),
-          errorWidget: (BuildContext context, String url, Object error) =>
-              Container(
+          child: CachedNetworkImage(
+            imageUrl: message.attachmentUrl!,
             width: 200.w,
+            fit: BoxFit.cover,
+            // Set a fixed height to maintain consistent layout
             height: 200.h,
-            color: Colors.grey.shade200,
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: <Widget>[
-                Icon(
-                  Icons.error_outline,
-                  color: Colors.red,
-                  size: 40.sp,
-                ),
-                verticalSpace(8),
-                Text(
-                  "Erreur de chargement",
-                  style: TextStyle(
-                    color: Colors.grey.shade600,
-                    fontSize: 12.sp,
+            placeholder: (BuildContext context, String url) => Container(
+              width: 200.w,
+              height: 200.h,
+              color: Colors.grey.shade200,
+              child: const Center(
+                child: CircularProgressIndicator(),
+              ),
+            ),
+            errorWidget: (BuildContext context, String url, Object error) =>
+                Container(
+              width: 200.w,
+              height: 200.h,
+              color: Colors.grey.shade200,
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: <Widget>[
+                  Icon(
+                    Icons.error_outline,
+                    color: Colors.red,
+                    size: 40.sp,
                   ),
-                ),
-              ],
+                  verticalSpace(8),
+                  Text(
+                    "Erreur de chargement",
+                    style: TextStyle(
+                      color: Colors.grey.shade600,
+                      fontSize: 12.sp,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),

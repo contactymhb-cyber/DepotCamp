@@ -20,237 +20,232 @@ class UploadingAttachmentWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Align(
         alignment: Alignment.centerRight,
-        child: Container(
-          margin: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
-          padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
-          constraints: BoxConstraints(
-            maxWidth: MediaQuery.of(context).size.width * 0.75,
-          ),
-          decoration: BoxDecoration(
-            color: ColorsManager.chatGreenColor,
-            borderRadius: BorderRadius.only(
-              topLeft: Radius.circular(12.r),
-              topRight: Radius.circular(12.r),
-              bottomLeft: Radius.circular(12.r),
+        child: IntrinsicWidth(
+          child: Container(
+            margin: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
+            padding: EdgeInsets.all(14.w),
+            constraints: BoxConstraints(
+              maxWidth: MediaQuery.of(context).size.width * 0.8,
+              minWidth: 200.w,
             ),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              // Attachment preview with progress overlay
-              Stack(
-                alignment: Alignment.center,
-                children: <Widget>[
-                  // Preview
-                  _buildAttachmentPreview(),
+            decoration: BoxDecoration(
+              color: ColorsManager.chatBlueColor.withValues(alpha: 0.9),
+              borderRadius: BorderRadius.circular(16.r),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                // Top row: Icon, filename, circular progress, cancel
+                Row(
+                  children: <Widget>[
+                    // Icon/Thumbnail
+                    _buildIcon(),
+                    horizontalSpace(12),
 
-                  // Progress overlay
-                  if (attachment.isUploading && attachment.errorMessage == null)
-                    Container(
-                      decoration: BoxDecoration(
-                        color: Colors.black.withValues(alpha: 0.5),
-                        borderRadius: BorderRadius.circular(8.r),
-                      ),
-                      child: Padding(
-                        padding: EdgeInsets.all(16.w),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: <Widget>[
-                            CircularProgressIndicator(
-                              value: attachment.uploadProgress,
-                              backgroundColor: Colors.white.withValues(alpha: 0.3),
-                              valueColor: const AlwaysStoppedAnimation<Color>(
-                                Colors.white,
-                              ),
-                              strokeWidth: 3,
-                            ),
-                            verticalSpace(8),
-                            Text(
-                              "${(attachment.uploadProgress * 100).toInt()}%",
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontWeight: FontWeight.bold,
-                                fontSize: 14,
-                              ),
-                            ),
-                          ],
+                    // Filename
+                    Expanded(
+                      child: Text(
+                        attachment.fileName,
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 15.sp,
+                          fontWeight: FontWeight.w500,
                         ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
                     ),
+                    horizontalSpace(12),
 
-                  // Error overlay
-                  if (attachment.errorMessage != null)
-                    Container(
-                      decoration: BoxDecoration(
-                        color: Colors.red.withValues(alpha: 0.8),
-                        borderRadius: BorderRadius.circular(8.r),
-                      ),
-                      child: Padding(
-                        padding: EdgeInsets.all(16.w),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
+                    // Circular progress with percentage
+                    if (attachment.isUploading && attachment.errorMessage == null)
+                      SizedBox(
+                        width: 50.w,
+                        height: 50.w,
+                        child: Stack(
+                          alignment: Alignment.center,
                           children: <Widget>[
-                            const Icon(
-                              Icons.error_outline,
-                              color: Colors.white,
-                              size: 32,
+                            // Circular progress
+                            SizedBox(
+                              width: 50.w,
+                              height: 50.w,
+                              child: CircularProgressIndicator(
+                                value: attachment.uploadProgress,
+                                backgroundColor: Colors.white.withValues(alpha: 0.3),
+                                valueColor: const AlwaysStoppedAnimation<Color>(
+                                  Colors.white,
+                                ),
+                                strokeWidth: 3,
+                              ),
                             ),
-                            verticalSpace(8),
+                            // Percentage text
                             Text(
-                              "Échec",
+                              "${(attachment.uploadProgress * 100).toInt()}",
                               style: TextStyle(
                                 color: Colors.white,
-                                fontWeight: FontWeight.bold,
                                 fontSize: 14.sp,
+                                fontWeight: FontWeight.bold,
                               ),
                             ),
                           ],
                         ),
                       ),
-                    ),
-                ],
-              ),
 
-              // Caption if present
-              if (attachment.caption != null && attachment.caption!.isNotEmpty) ...<Widget>[
-                verticalSpace(8),
-                Text(
-                  attachment.caption!,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 14,
-                  ),
-                ),
-              ],
-
-              verticalSpace(4),
-
-              // Status text and cancel button
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: <Widget>[
-                  Expanded(
-                    child: Text(
-                      attachment.errorMessage ??
-                          (attachment.isUploading ? "Envoi..." : "En attente..."),
-                      style: TextStyle(
-                        fontSize: 10.sp,
-                        color: attachment.errorMessage != null
-                            ? Colors.red.shade100
-                            : Colors.white70,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                  if (attachment.isUploading && attachment.errorMessage == null)
-                    GestureDetector(
-                      onTap: () {
-                        context
-                            .read<HomeCubit>()
-                            .cancelAttachmentUpload(attachment.id);
-                      },
-                      child: Container(
-                        padding: EdgeInsets.all(4.w),
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.2),
-                          borderRadius: BorderRadius.circular(4.r),
-                        ),
-                        child: Text(
-                          "Annuler",
-                          style: TextStyle(
-                            fontSize: 10.sp,
+                    // Cancel button
+                    if (attachment.isUploading && attachment.errorMessage == null) ...<Widget>[
+                      horizontalSpace(8),
+                      GestureDetector(
+                        onTap: () {
+                          context
+                              .read<HomeCubit>()
+                              .cancelAttachmentUpload(attachment.id);
+                        },
+                        child: Container(
+                          width: 28.w,
+                          height: 28.w,
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.2),
+                            shape: BoxShape.circle,
+                          ),
+                          child: Icon(
+                            Icons.close,
                             color: Colors.white,
-                            fontWeight: FontWeight.bold,
+                            size: 18.sp,
                           ),
                         ),
                       ),
+                    ],
+                  ],
+                ),
+
+                verticalSpace(10),
+
+                // Progress bar
+                if (attachment.isUploading && attachment.errorMessage == null) ...<Widget>[
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(4.r),
+                    child: LinearProgressIndicator(
+                      value: attachment.uploadProgress,
+                      backgroundColor: Colors.white.withValues(alpha: 0.3),
+                      valueColor: const AlwaysStoppedAnimation<Color>(
+                        Colors.white,
+                      ),
+                      minHeight: 6.h,
                     ),
+                  ),
+                  verticalSpace(8),
+
+                  // Progress percentage and file size
+                  Text(
+                    "${(attachment.uploadProgress * 100).toInt()}% • ${AttachmentValidator.getFileSizeString(attachment.fileSize)}",
+                    style: TextStyle(
+                      color: Colors.white.withValues(alpha: 0.85),
+                      fontSize: 13.sp,
+                    ),
+                  ),
+                  verticalSpace(8),
+
+                  // Status text with clock icon
+                  Row(
+                    children: <Widget>[
+                      Icon(
+                        Icons.access_time,
+                        size: 14.sp,
+                        color: Colors.white.withValues(alpha: 0.7),
+                      ),
+                      horizontalSpace(6),
+                      Text(
+                        "En cours d'envoi",
+                        style: TextStyle(
+                          color: Colors.white.withValues(alpha: 0.7),
+                          fontSize: 12.sp,
+                        ),
+                      ),
+                    ],
+                  ),
+                ] else if (attachment.errorMessage != null) ...<Widget>[
+                  Row(
+                    children: <Widget>[
+                      Icon(
+                        Icons.error_outline,
+                        color: Colors.red.shade200,
+                        size: 16.sp,
+                      ),
+                      horizontalSpace(6),
+                      Expanded(
+                        child: Text(
+                          "Échec de l'envoi",
+                          style: TextStyle(
+                            color: Colors.red.shade200,
+                            fontSize: 13.sp,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
+                  ),
                 ],
-              ),
-            ],
+
+                // Caption if present
+                if (attachment.caption != null && attachment.caption!.isNotEmpty) ...<Widget>[
+                  verticalSpace(10),
+                  Text(
+                    attachment.caption!,
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 14.sp,
+                    ),
+                  ),
+                ],
+              ],
+            ),
           ),
         ),
       );
 
-  Widget _buildAttachmentPreview() {
+  Widget _buildIcon() {
     switch (attachment.type) {
       case AttachmentType.image:
+        // For images, show a small thumbnail
         return ClipRRect(
-          borderRadius: BorderRadius.circular(8.r),
+          borderRadius: BorderRadius.circular(6.r),
           child: Image.file(
             File(attachment.localPath),
-            width: 200.w,
+            width: 42.w,
+            height: 42.w,
             fit: BoxFit.cover,
           ),
         );
       case AttachmentType.video:
+        // Video icon in a rounded container
         return Container(
-          width: 200.w,
-          height: 150.h,
+          width: 42.w,
+          height: 42.w,
           decoration: BoxDecoration(
-            color: Colors.grey.shade900,
-            borderRadius: BorderRadius.circular(8.r),
+            color: Colors.white.withValues(alpha: 0.25),
+            borderRadius: BorderRadius.circular(6.r),
           ),
-          child: const Center(
-            child: Icon(
-              Icons.videocam,
-              size: 60,
-              color: Colors.white54,
-            ),
+          child: Icon(
+            Icons.videocam,
+            size: 24.sp,
+            color: Colors.white,
           ),
         );
       case AttachmentType.file:
+        // File icon in a rounded container
         return Container(
-          width: 200.w,
-          padding: EdgeInsets.all(12.w),
+          width: 42.w,
+          height: 42.w,
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.2),
-            borderRadius: BorderRadius.circular(8.r),
+            color: Colors.white.withValues(alpha: 0.25),
+            borderRadius: BorderRadius.circular(6.r),
           ),
-          child: Row(
-            children: <Widget>[
-              Container(
-                width: 40.w,
-                height: 40.w,
-                decoration: BoxDecoration(
-                  color: ColorsManager.mainBlueColor.withValues(alpha: 0.3),
-                  borderRadius: BorderRadius.circular(8.r),
-                ),
-                child: Icon(
-                  Icons.insert_drive_file,
-                  color: Colors.white,
-                  size: 24.sp,
-                ),
-              ),
-              horizontalSpace(12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Text(
-                      attachment.fileName,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 14,
-                        fontWeight: FontWeight.w500,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    verticalSpace(4),
-                    Text(
-                      AttachmentValidator.getFileSizeString(attachment.fileSize),
-                      style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.7),
-                        fontSize: 12,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
+          child: Icon(
+            Icons.description,
+            size: 24.sp,
+            color: Colors.white,
           ),
         );
     }

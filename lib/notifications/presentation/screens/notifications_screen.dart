@@ -22,14 +22,6 @@ class NotificationsScreen extends StatefulWidget {
 
 class _NotificationsScreenState extends State<NotificationsScreen> {
   @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      context.read<HomeCubit>().getClientNotifications();
-    });
-  }
-
-  @override
   Widget build(BuildContext context) => BlocListener<HomeCubit, HomeState>(
       listener: (BuildContext context, HomeState state) {
         if (state.alertSuccess != null) {
@@ -74,7 +66,9 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       color: ColorsManager.mainBlueColor,
       backgroundColor: Colors.white,
       onRefresh: () async {
-        context.read<HomeCubit>().getClientNotifications();
+        // Notifications are already synced in real-time via Firestore listener
+        // Just complete the refresh animation for better UX
+        await Future.delayed(const Duration(milliseconds: 300));
       },
       child: ListView.separated(
         padding: EdgeInsets.all(16.w),

@@ -51,3 +51,15 @@ class ParamsUpdateSellPrice extends Params {
 
   const ParamsUpdateSellPrice({required this.uid, required this.newPrice});
 }
+
+class ParamsWatchNotifications extends Params {
+  final String clientUid;
+  final String clientEmail;
+  final String? vehicleStatus;
+
+  const ParamsWatchNotifications({
+    required this.clientUid,
+    required this.clientEmail,
+    this.vehicleStatus,
+  });
+}

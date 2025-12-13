@@ -6,7 +6,7 @@ import "package:auto_route/src/route/page_route_info.dart";
 import "package:dartz/dartz.dart";
 import "package:depotcamp/app/domain/repository/app_repository.dart";
 import "package:depotcamp/app/presentation/router/app_router.gr.dart";
-import "package:depotcamp/app/presentation/screens/app_widget.dart";
+import "package:depotcamp/app/presentation/screens/depot_camp_app.dart";
 import "package:firebase_auth/firebase_auth.dart";
 import "package:firebase_core/firebase_core.dart";
 import "package:firebase_messaging/firebase_messaging.dart";
@@ -47,6 +47,13 @@ class NotificationService {
 
   Stream<RemoteMessage> get messageStream =>
       _messageStreamController?.stream ?? const Stream.empty();
+
+  // Global stream controller for in-app notifications
+  static final StreamController<RemoteMessage> _inAppNotificationController =
+      StreamController<RemoteMessage>.broadcast();
+
+  static Stream<RemoteMessage> get inAppNotificationStream =>
+      _inAppNotificationController.stream;
 
   // Initialize everything
   Future<void> initialize() async {
@@ -113,20 +120,40 @@ class NotificationService {
       onDidReceiveNotificationResponse: _onNotificationTapped,
     );
 
-    // Create Android notification channel
+    // Create Android notification channels
     if (Platform.isAndroid) {
-      const AndroidNotificationChannel channel = AndroidNotificationChannel(
-        channelId,
-        channelName,
-        description: channelDescription,
-        importance: Importance.high,
-      );
+      final AndroidFlutterLocalNotificationsPlugin? androidPlugin =
+          _localNotifications.resolvePlatformSpecificImplementation<
+              AndroidFlutterLocalNotificationsPlugin>();
 
-      await _localNotifications
-          .resolvePlatformSpecificImplementation<
-            AndroidFlutterLocalNotificationsPlugin
-          >()
-          ?.createNotificationChannel(channel);
+      if (androidPlugin != null) {
+        // Background notification channel
+        const AndroidNotificationChannel backgroundChannel = AndroidNotificationChannel(
+          channelId,
+          channelName,
+          description: channelDescription,
+          importance: Importance.high,
+          playSound: true,
+          enableVibration: true,
+          showBadge: true,
+        );
+        await androidPlugin.createNotificationChannel(backgroundChannel);
+
+        // Foreground notification channel with max importance for sound
+        const AndroidNotificationChannel foregroundChannel = AndroidNotificationChannel(
+          "depotcamp_foreground_channel",
+          "DepotCamp Foreground Notifications",
+          description: "Notifications when app is open",
+          importance: Importance.max,
+          playSound: true,
+          enableVibration: true,
+          showBadge: true,
+          enableLights: true,
+        );
+        await androidPlugin.createNotificationChannel(foregroundChannel);
+        
+        debugPrint("🔊 Notification channels created successfully");
+      }
     }
   }
 
@@ -137,9 +164,18 @@ class NotificationService {
 
     // Handle messages when app is in foreground
     FirebaseMessaging.onMessage.listen((RemoteMessage message) {
-      debugPrint("Foreground message received: ${message.messageId}");
+      debugPrint("🔔 Foreground message received: ${message.messageId}");
+      debugPrint("🔔 Title: ${message.notification?.title}");
+      debugPrint("🔔 Body: ${message.notification?.body}");
       _handleMessage(message);
+      
+      // Show local notification with sound
+      debugPrint("🔔 Calling _showNotification...");
       _showNotification(message);
+      
+      // Emit to in-app notification stream
+      debugPrint("🔔 Emitting to in-app notification stream...");
+      _inAppNotificationController.add(message);
 
       // Add to stream if needed for UI updates
       _messageStreamController?.add(message);
@@ -227,46 +263,62 @@ class NotificationService {
     final RemoteNotification? notification = message.notification;
     final Map<String, dynamic> data = message.data;
 
+    debugPrint("🔊 _showNotification called");
+    debugPrint("🔊 notification: $notification");
+
     if (notification != null) {
-      final AndroidNotificationDetails androidDetails =
+      debugPrint("🔊 Creating notification with sound...");
+      
+      // Use a unique channel for foreground notifications with sound
+      const String foregroundChannelId = "depotcamp_foreground_channel";
+      const String foregroundChannelName = "DepotCamp Foreground Notifications";
+      
+      const AndroidNotificationDetails androidDetails =
           AndroidNotificationDetails(
-            channelId,
-            channelName,
-            channelDescription: channelDescription,
-            importance: Importance.high,
-            priority: Priority.high,
-            ticker: "ticker",
+            foregroundChannelId,
+            foregroundChannelName,
+            channelDescription: "Notifications when app is open",
+            importance: Importance.max,
+            priority: Priority.max,
+            playSound: true,
+            enableVibration: true,
+            enableLights: true,
+            ticker: "New notification",
             icon: "@mipmap/ic_launcher",
-            largeIcon: const DrawableResourceAndroidBitmap(
+            largeIcon: DrawableResourceAndroidBitmap(
               "@mipmap/ic_launcher",
             ),
-            styleInformation: BigTextStyleInformation(
-              notification.body ?? "",
-              htmlFormatBigText: true,
-              contentTitle: notification.title,
-              htmlFormatContentTitle: true,
-            ),
+            fullScreenIntent: true,
+            category: AndroidNotificationCategory.message,
           );
 
       const DarwinNotificationDetails iosDetails = DarwinNotificationDetails(
         presentAlert: true,
         presentBadge: true,
         presentSound: true,
+        sound: "default",
         badgeNumber: 1,
       );
 
-      final NotificationDetails details = NotificationDetails(
+      const NotificationDetails details = NotificationDetails(
         android: androidDetails,
         iOS: iosDetails,
       );
 
-      await _localNotifications.show(
-        message.hashCode,
-        notification.title ?? "DepotCamp",
-        notification.body ?? "",
-        details,
-        payload: json.encode(data),
-      );
+      try {
+        await _localNotifications.show(
+          DateTime.now().millisecondsSinceEpoch.remainder(100000),
+          notification.title ?? "DepotCamp",
+          notification.body ?? "",
+          details,
+          payload: json.encode(data),
+        );
+        debugPrint("🔊 Local notification shown successfully!");
+      } catch (e) {
+        debugPrint("🔊 Error showing notification: $e");
+      }
+    } else {
+      debugPrint("🔊 No notification object in message");
     }
   }
 
@@ -304,7 +356,7 @@ class NotificationService {
   }
 
   // Navigate based on notification data
-  void _navigateBasedOnData(Map<String, dynamic> data) {
+  static void _navigateBasedOnData(Map<String, dynamic> data) {
     if (data["type"] == "chat") {
       appRouter.push(const AppHostRoute(children: <PageRouteInfo<Object?>>[ChatRoute()]));
     } else if (data["target"] == "individual") {

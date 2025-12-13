@@ -7,6 +7,8 @@ class NotificationEntity {
   final int failureCount;
   final int totalTargeted;
   final DateTime timestamp;
+  final bool chat;
+  final bool readByClient;
 
   const NotificationEntity({
     required this.id,
@@ -17,6 +19,8 @@ class NotificationEntity {
     required this.failureCount,
     required this.totalTargeted,
     required this.timestamp,
+    this.chat = false,
+    this.readByClient = false,
   });
 
   NotificationEntity copyWith({
@@ -28,6 +32,8 @@ class NotificationEntity {
     int? failureCount,
     int? totalTargeted,
     DateTime? timestamp,
+    bool? chat,
+    bool? readByClient,
   }) => NotificationEntity(
       id: id ?? this.id,
       title: title ?? this.title,
@@ -37,8 +43,10 @@ class NotificationEntity {
       failureCount: failureCount ?? this.failureCount,
       totalTargeted: totalTargeted ?? this.totalTargeted,
       timestamp: timestamp ?? this.timestamp,
+      chat: chat ?? this.chat,
+      readByClient: readByClient ?? this.readByClient,
     );
 
   @override
-  String toString() => "NotificationEntity{id: $id, title: $title, message: $message, target: $target, successCount: $successCount, failureCount: $failureCount, totalTargeted: $totalTargeted, timestamp: $timestamp}";
+  String toString() => "NotificationEntity{id: $id, title: $title, message: $message, target: $target, successCount: $successCount, failureCount: $failureCount, totalTargeted: $totalTargeted, timestamp: $timestamp, chat: $chat, readByClient: $readByClient}";
 }
