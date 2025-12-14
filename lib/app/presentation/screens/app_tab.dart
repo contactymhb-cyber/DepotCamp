@@ -50,7 +50,7 @@ extension MainTabExtensions on AppTab {
     AppTab.location => const LocationRoute(),
     AppTab.mode => const ModeRoute(),
     AppTab.notifications => const NotificationsRoute(),
-    AppTab.anomaly => const AnomalyRoute(),
+    AppTab.anomaly => const AnomalyLandingRoute(), // Flat route, manual navigation to report
   };
 
   int get tabIndex => switch (this) {

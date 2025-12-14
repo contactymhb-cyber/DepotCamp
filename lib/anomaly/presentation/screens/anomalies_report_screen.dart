@@ -1,0 +1,227 @@
+import "package:auto_route/auto_route.dart";
+import "package:depotcamp/anomaly/domain/entities/anomaly.dart";
+import "package:depotcamp/anomaly/presentation/state/cubit/anomaly_cubit.dart";
+import "package:depotcamp/anomaly/presentation/state/cubit/anomaly_state.dart";
+import "package:depotcamp/anomaly/presentation/widgets/anomaly_empty_widget.dart";
+import "package:depotcamp/anomaly/presentation/widgets/anomaly_item_widget.dart";
+import "package:depotcamp/app/presentation/services/analytics_service.dart";
+import "package:depotcamp/app/presentation/services/crashlytics_service.dart";
+import "package:depotcamp/app/presentation/theme/colors_manager.dart";
+import "package:depotcamp/app_dependency_tree.dart";
+import "package:depotcamp/login/presentation/state/cubit/auth_cubit.dart";
+import "package:flutter/material.dart";
+import "package:flutter_bloc/flutter_bloc.dart";
+import "package:flutter_screenutil/flutter_screenutil.dart";
+import "package:google_fonts/google_fonts.dart";
+import "package:photo_view/photo_view.dart";
+
+@RoutePage()
+class AnomaliesReportScreen extends StatefulWidget {
+  final List<Anomaly> anomalies;
+
+  const AnomaliesReportScreen({
+    required this.anomalies,
+    super.key,
+  });
+
+  @override
+  State<AnomaliesReportScreen> createState() => _AnomaliesReportScreenState();
+}
+
+class _AnomaliesReportScreenState extends State<AnomaliesReportScreen> {
+  String? _clientUid;
+
+  @override
+  void initState() {
+    super.initState();
+    _clientUid = context.read<AuthCubit>().currentUser?.uid;
+    // Log screen view
+    getIt<AnalyticsService>().logScreenView(screenName: "Anomalies Report Screen");
+  }
+
+  void _markAsRead(Anomaly anomaly) {
+    if (_clientUid != null) {
+      try {
+        context.read<AnomalyCubit>().markAsRead(anomaly.id, _clientUid!);
+        // Log mark as read event
+        getIt<AnalyticsService>().logAnomalyMarkedAsRead(anomalyId: anomaly.id);
+      } catch (e, stack) {
+        getIt<CrashlyticsService>().logError(
+          e,
+          stack,
+          reason: "Failed to mark anomaly as read",
+        );
+      }
+    }
+  }
+
+  Future<void> _showImageViewer(Anomaly anomaly) async {
+    // Log anomaly viewed event
+    await getIt<AnalyticsService>().logAnomalyViewed(anomalyId: anomaly.id);
+    
+    // Mark as read when viewing image
+    _markAsRead(anomaly);
+
+    showDialog(
+      context: context,
+      barrierColor: Colors.black87,
+      builder: (BuildContext context) => Dialog(
+        backgroundColor: Colors.transparent,
+        insetPadding: EdgeInsets.zero,
+        child: Stack(
+          children: <Widget>[
+            // Photo view
+            PhotoView(
+              imageProvider: NetworkImage(anomaly.imageUrl),
+              minScale: PhotoViewComputedScale.contained,
+              maxScale: PhotoViewComputedScale.covered * 2,
+              backgroundDecoration: const BoxDecoration(
+                color: Colors.transparent,
+              ),
+              loadingBuilder: (BuildContext context, ImageChunkEvent? event) =>
+                  const Center(
+                    child: CircularProgressIndicator(color: Colors.white),
+                  ),
+              errorBuilder:
+                  (
+                    BuildContext context,
+                    Object error,
+                    StackTrace? stackTrace,
+                  ) => Center(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: <Widget>[
+                        const Icon(Icons.error, color: Colors.white, size: 48),
+                        const SizedBox(height: 16),
+                        Text(
+                          "Impossible de charger l'image",
+                          style: GoogleFonts.poppins(color: Colors.white),
+                        ),
+                      ],
+                    ),
+                  ),
+            ),
+            // Close button
+            Positioned(
+              top: 40.h,
+              right: 16.w,
+              child: IconButton(
+                icon: const Icon(Icons.close, color: Colors.white, size: 32),
+                onPressed: () => Navigator.of(context).pop(),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    backgroundColor: Colors.white,
+    appBar: AppBar(),
+    body: SafeArea(
+      child: SingleChildScrollView(
+        child: Column(
+          children: <Widget>[
+            // Header section with logo and texts (always visible)
+            Container(
+              padding: EdgeInsets.only(bottom: 12.h),
+              child: Column(
+                children: <Widget>[
+                  // Logo
+                  Image.asset(
+                    "assets/icons/logo.png",
+                    height: 150.h,
+                    width: 220.w,
+                    fit: BoxFit.contain,
+                  ),
+                  SizedBox(height: 16.h),
+                  // Title
+                  Text(
+                    "Anomalie détectée(s)",
+                    style: GoogleFonts.poppins(
+                      fontSize: 22.sp,
+                      fontWeight: FontWeight.w900,
+                      color: ColorsManager.mainBlueColor,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                  SizedBox(height: 8.h),
+                  // Subtitle
+                  Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 32.w),
+                    child: Text(
+                      "Liste des problèmes à corriger.",
+                      style: GoogleFonts.poppins(
+                        fontSize: 16.sp,
+                        fontWeight: FontWeight.w700,
+                        color: ColorsManager.mainBlueColor,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+
+            // Divider (always visible)
+            Divider(height: 1, color: Colors.grey.shade300),
+
+            // Content area (anomalies list)
+            widget.anomalies.isEmpty
+                ? Container(
+                    padding: EdgeInsets.symmetric(vertical: 60.h),
+                    child: const AnomalyEmptyWidget(),
+                  )
+                : Column(
+                    children: <Widget>[
+                      // Anomalies list
+                      ListView.builder(
+                        shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
+                        padding: EdgeInsets.only(top: 16.h),
+                        itemCount: widget.anomalies.length,
+                        itemBuilder: (BuildContext context, int index) {
+                          final Anomaly anomaly = widget.anomalies[index];
+                          return AnomalyItemWidget(
+                            anomaly: anomaly,
+                            onTap: () => _showImageViewer(anomaly),
+                            onImageTap: () => _showImageViewer(anomaly),
+                            forceReadAppearance: true, // Always show as read
+                          );
+                        },
+                      ),
+
+                      // Bottom message section
+                      Container(
+                        margin: EdgeInsets.symmetric(
+                          horizontal: 24.w,
+                          vertical: 24.h,
+                        ),
+                        padding: EdgeInsets.all(16.w),
+                        decoration: BoxDecoration(
+                          color: Colors.grey.shade50,
+                          borderRadius: BorderRadius.circular(8.r),
+                        ),
+                        child: Text(
+                          "Suite à l'examen de votre véhicule par notre atelier, nous vous informons avoir découvert un certain nombre de points qui nous semble essentiels de corriger avant la remise de votre véhicule aux nouveaux acheteurs.",
+                          style: GoogleFonts.poppins(
+                            fontSize: 13.sp,
+                            color: Colors.grey.shade700,
+                            height: 1.5,
+                          ),
+                          textAlign: TextAlign.justify,
+                        ),
+                      ),
+
+                      // Extra padding at bottom
+                      SizedBox(height: 40.h),
+                    ],
+                  ),
+          ],
+        ),
+      ),
+    ),
+  );
+}

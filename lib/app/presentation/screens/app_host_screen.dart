@@ -4,6 +4,7 @@ import "package:depotcamp/anomaly/presentation/state/cubit/anomaly_cubit.dart";
 import "package:depotcamp/anomaly/presentation/state/cubit/anomaly_state.dart";
 import "package:depotcamp/app/domain/entities/app_version.dart";
 import "package:depotcamp/app/domain/usecases/get_app_version.dart";
+import "package:depotcamp/app/presentation/notification_service.dart";
 import "package:depotcamp/app/presentation/router/app_router.gr.dart";
 import "package:depotcamp/app/presentation/screens/app_tab.dart";
 import "package:depotcamp/app/presentation/theme/colors_manager.dart";
@@ -36,6 +37,27 @@ class _AppHostScreenState extends State<AppHostScreen> {
     context.read<HomeCubit>().watchClient();
     context.read<HomeCubit>().watchChat();
     _loadAppVersion();
+    
+    // Request notification permissions as soon as app starts
+    _requestNotificationPermissions();
+  }
+  
+  Future<void> _requestNotificationPermissions() async {
+    // Add a small delay to let the UI settle first
+    await Future.delayed(const Duration(milliseconds: 500));
+    
+    try {
+      final NotificationService notificationService = getIt<NotificationService>();
+      final bool granted = await notificationService.requestNotificationPermissions();
+      
+      if (granted) {
+        debugPrint("✅ Notification permissions granted in AppHost");
+      } else {
+        debugPrint("⚠️ Notification permissions denied in AppHost");
+      }
+    } catch (e) {
+      debugPrint("❌ Error requesting notification permissions in AppHost: $e");
+    }
   }
 
   Future<void> _loadAppVersion() async {
@@ -240,7 +262,7 @@ class _AppHostScreenState extends State<AppHostScreen> {
       AppTab.mode.router,
       AppTab.chat.router,
       AppTab.notifications.router,
-      AppTab.anomaly.router,
+      AppTab.anomaly.router, // This will be AnomalyHostRoute with nested routes
     ],
     resizeToAvoidBottomInset: true,
     appBarBuilder: (BuildContext context, TabsRouter tabsRouter) => AppBar(
@@ -366,17 +388,19 @@ class _AppHostScreenState extends State<AppHostScreen> {
                                 ),
                                 BlocBuilder<AnomalyCubit, AnomalyState>(
                                   builder: (BuildContext context, AnomalyState anomalyState) {
+                                    // Keep counting logic but hide badge
                                     final int unreadCount = anomalyState.maybeWhen(
                                       loaded: (anomalies, count) => count,
                                       orElse: () => 0,
                                     );
+                                    // Logic is kept for future use, but badge is hidden
                                     
                                     return _DrawerItem(
                                       tab: AppTab.anomaly,
                                       active:
                                           AutoTabsRouter.of(context).activeIndex ==
                                           AppTab.anomaly.tabIndex,
-                                      badgeCount: unreadCount,
+                                      badgeCount: 0, // Hidden but counting logic preserved above
                                       onClick: (AppTab selected) {
                                         _scaffoldKey.currentState?.closeDrawer();
                                         AutoTabsRouter.of(

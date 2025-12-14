@@ -12,6 +12,7 @@ import "package:firebase_core/firebase_core.dart";
 import "package:firebase_messaging/firebase_messaging.dart";
 import "package:flutter/foundation.dart";
 import "package:flutter_local_notifications/flutter_local_notifications.dart";
+import "package:permission_handler/permission_handler.dart";
 
 // Background message handler - MUST be top-level function
 @pragma("vm:entry-point")
@@ -79,17 +80,38 @@ class NotificationService {
 
   // Request notification permissions
   Future<void> _requestPermissions() async {
-    final NotificationSettings settings = await _firebaseMessaging.requestPermission(
+    // For Android 13+ (API level 33+), we need to explicitly request POST_NOTIFICATIONS permission
+    if (Platform.isAndroid) {
+      final PermissionStatus status = await Permission.notification.request();
+      debugPrint("🔔 Android notification permission status: $status");
       
+      if (status.isDenied) {
+        debugPrint("⚠️ Notification permission denied");
+      } else if (status.isPermanentlyDenied) {
+        debugPrint("⚠️ Notification permission permanently denied");
+      } else if (status.isGranted) {
+        debugPrint("✅ Notification permission granted");
+      }
+    }
+
+    // Request FCM permissions (mainly for iOS)
+    final NotificationSettings settings = await _firebaseMessaging.requestPermission(
+      alert: true,
+      announcement: false,
+      badge: true,
+      carPlay: false,
+      criticalAlert: false,
+      provisional: false,
+      sound: true,
     );
 
     if (settings.authorizationStatus == AuthorizationStatus.authorized) {
-      debugPrint("User granted permission");
+      debugPrint("✅ FCM: User granted permission");
     } else if (settings.authorizationStatus ==
         AuthorizationStatus.provisional) {
-      debugPrint("User granted provisional permission");
+      debugPrint("✅ FCM: User granted provisional permission");
     } else {
-      debugPrint("User declined or has not accepted permission");
+      debugPrint("⚠️ FCM: User declined or has not accepted permission");
     }
 
     // iOS specific foreground notification settings
@@ -99,6 +121,36 @@ class NotificationService {
         badge: true,
         sound: true,
       );
+    }
+  }
+  
+  // Public method to request permissions from UI
+  Future<bool> requestNotificationPermissions() async {
+    try {
+      if (Platform.isAndroid) {
+        final PermissionStatus status = await Permission.notification.request();
+        if (status.isGranted) {
+          debugPrint("✅ Android notification permission granted from UI");
+          return true;
+        } else if (status.isPermanentlyDenied) {
+          debugPrint("⚠️ Opening app settings for notification permission");
+          await openAppSettings();
+          return false;
+        }
+        return false;
+      } else if (Platform.isIOS) {
+        final NotificationSettings settings = await _firebaseMessaging.requestPermission(
+          alert: true,
+          badge: true,
+          sound: true,
+        );
+        return settings.authorizationStatus == AuthorizationStatus.authorized ||
+               settings.authorizationStatus == AuthorizationStatus.provisional;
+      }
+      return true;
+    } catch (e) {
+      debugPrint("❌ Error requesting notification permissions: $e");
+      return false;
     }
   }
 
@@ -377,8 +429,8 @@ class NotificationService {
     if (data["type"] == "chat") {
       appRouter.push(const AppHostRoute(children: <PageRouteInfo<Object?>>[ChatRoute()]));
     } else if (data["type"] == "anomaly") {
-      // Navigate to anomaly screen for anomaly notifications
-      appRouter.push(const AppHostRoute(children: <PageRouteInfo<Object?>>[AnomalyRoute()]));
+      // Navigate to anomaly host screen for anomaly notifications
+      appRouter.push(const AppHostRoute(children: <PageRouteInfo<Object?>>[AnomalyHostRoute()]));
     } else if (data["target"] == "individual") {
       // Navigate to notifications page for individual client files
       appRouter.push(const AppHostRoute(children: <PageRouteInfo<Object?>>[NotificationsRoute()]));

@@ -8,17 +8,19 @@ class AnomalyItemWidget extends StatelessWidget {
   final Anomaly anomaly;
   final VoidCallback onTap;
   final VoidCallback onImageTap;
+  final bool forceReadAppearance; // Forces appearance as "read" but with red X
 
   const AnomalyItemWidget({
     required this.anomaly,
     required this.onTap,
     required this.onImageTap,
+    this.forceReadAppearance = false,
     super.key,
   });
 
   @override
   Widget build(BuildContext context) {
-    final bool isUnread = !anomaly.readByClient;
+    final bool isUnread = !forceReadAppearance && !anomaly.readByClient;
     
     return Container(
       margin: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
@@ -55,10 +57,13 @@ class AnomalyItemWidget extends StatelessWidget {
                   children: <Widget>[
                     Icon(
                       Icons.close,
-                      color: isUnread ? Colors.red : Colors.grey.shade600,
+                      // Always red if forceReadAppearance, otherwise red if unread
+                      color: forceReadAppearance || isUnread 
+                          ? Colors.red 
+                          : Colors.grey.shade600,
                       size: 32.sp,
                     ),
-                    if (isUnread)
+                    if (isUnread && !forceReadAppearance)
                       Positioned(
                         right: -4,
                         top: -4,
