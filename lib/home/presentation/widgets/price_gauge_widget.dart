@@ -152,12 +152,9 @@ class _GaugePainter extends CustomPainter {
       trackPaint,
     );
 
-    // Draw colored arcs in REVERSE order (dark red on right → bright green on left)
-    // Reverse the levels so dark red (lowest) is on the right
-    final List<PriceLevel> reversedLevels = levels.reversed.toList();
-    
-    for (int i = 0; i < reversedLevels.length; i++) {
-      final PriceLevel level = reversedLevels[i];
+    // Draw colored arcs in order from left to right (based on order field)
+    for (int i = 0; i < levels.length; i++) {
+      final PriceLevel level = levels[i];
       final Color color = _hexToColor(level.colorCode);
 
       final Paint paint = Paint()
@@ -219,14 +216,14 @@ class _GaugePainter extends CustomPainter {
     );
 
     // Draw needle based on which level the price falls in (ABOVE border)
-    // Find which level contains the current price (in original order)
-    int originalLevelIndex = 0;
+    // Find which level contains the current price (ordered by order field)
+    int levelIndex = 0;
     double progressInLevel = 0.0;
     
     for (int i = 0; i < levels.length; i++) {
       final PriceLevel level = levels[i];
       if (currentPrice >= level.minPrice && currentPrice <= level.maxPrice) {
-        originalLevelIndex = i;
+        levelIndex = i;
         // Calculate progress within this specific level (0.0 to 1.0)
         final double range = level.maxPrice - level.minPrice;
         progressInLevel = (currentPrice - level.minPrice) / range;
@@ -234,24 +231,20 @@ class _GaugePainter extends CustomPainter {
         // Debug output
         debugPrint('🎯 Needle Debug:');
         debugPrint('  Price: $currentPrice');
-        debugPrint('  Level: ${level.name} (original index: $i)');
+        debugPrint('  Level: ${level.name} (order: ${level.order}, index: $i)');
         debugPrint('  Range: ${level.minPrice} - ${level.maxPrice}');
         debugPrint('  Progress in level: ${(progressInLevel * 100).toStringAsFixed(1)}%');
         break;
       }
     }
     
-    // Since we draw arcs in REVERSED order (dark red on right),
-    // we need to reverse the index for needle calculation
-    final int reversedIndex = levels.length - 1 - originalLevelIndex;
-    
-    // Calculate needle angle based on reversed index
+    // Calculate needle angle based on level index (left to right order)
     final double needleAngle = startAngle + 
-                              (reversedIndex * arcPerLevel) + 
+                              (levelIndex * arcPerLevel) + 
                               (arcPerLevel * progressInLevel);
     
     final double needleAngleDegrees = needleAngle * 180 / math.pi;
-    debugPrint('  Reversed index: $reversedIndex');
+    debugPrint('  Level index: $levelIndex');
     debugPrint('  Needle angle: ${needleAngleDegrees.toStringAsFixed(1)}°');
 
     // Draw needle (clean black, no shadow)
