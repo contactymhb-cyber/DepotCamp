@@ -1,3 +1,4 @@
+import "package:depotcamp/anomaly/presentation/state/cubit/anomaly_cubit.dart";
 import "package:depotcamp/app/presentation/router/app_router.dart";
 import "package:depotcamp/app/presentation/theme/colors_manager.dart";
 import "package:depotcamp/app_dependency_tree.dart";
@@ -144,6 +145,9 @@ class _DepotCampAppState extends State<DepotCampApp> {
         ),
         BlocProvider<HomeCubit>(
           create: (BuildContext context) => getIt<HomeCubit>(),
+        ),
+        BlocProvider<AnomalyCubit>(
+          create: (BuildContext context) => getIt<AnomalyCubit>(),
         ),
       ],
       child: ScreenUtilInit(

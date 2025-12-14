@@ -1,4 +1,5 @@
 import "package:cloud_firestore/cloud_firestore.dart";
+import "package:depotcamp/anomaly/anomaly_injection.dart";
 import "package:depotcamp/app/app_injection.dart";
 import "package:depotcamp/chat/chat_injection.dart";
 import "package:depotcamp/home/home_injection.dart";
@@ -33,4 +34,5 @@ Future<void> initAppDependencies({
   injectLoginDependencies(getIt);
   injectHomeDependencies(getIt);
   injectChatDependencies(getIt);
+  setupAnomalyInjection();
 }

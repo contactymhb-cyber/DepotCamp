@@ -10,7 +10,7 @@
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'package:auto_route/auto_route.dart' as _i11;
-import 'package:depotcamp/anomaly_detector/presentation/screens/anomaly_detector_screen.dart'
+import 'package:depotcamp/anomaly/presentation/screens/anomaly_screen.dart'
     as _i1;
 import 'package:depotcamp/app/presentation/screens/app_host_screen.dart' as _i2;
 import 'package:depotcamp/chat/presentation/screens/chat_screen.dart' as _i3;
@@ -27,17 +27,17 @@ import 'package:depotcamp/splash/presentation/screens/splash_screen.dart'
     as _i10;
 
 /// generated route for
-/// [_i1.AnomalyDetectorScreen]
-class AnomalyDetectorRoute extends _i11.PageRouteInfo<void> {
-  const AnomalyDetectorRoute({List<_i11.PageRouteInfo>? children})
-    : super(AnomalyDetectorRoute.name, initialChildren: children);
+/// [_i1.AnomalyScreen]
+class AnomalyRoute extends _i11.PageRouteInfo<void> {
+  const AnomalyRoute({List<_i11.PageRouteInfo>? children})
+    : super(AnomalyRoute.name, initialChildren: children);
 
-  static const String name = 'AnomalyDetectorRoute';
+  static const String name = 'AnomalyRoute';
 
   static _i11.PageInfo page = _i11.PageInfo(
     name,
     builder: (data) {
-      return const _i1.AnomalyDetectorScreen();
+      return const _i1.AnomalyScreen();
     },
   );
 }

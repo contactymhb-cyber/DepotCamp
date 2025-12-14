@@ -228,12 +228,6 @@ class _GaugePainter extends CustomPainter {
         final double range = level.maxPrice - level.minPrice;
         progressInLevel = (currentPrice - level.minPrice) / range;
         
-        // Debug output
-        debugPrint('🎯 Needle Debug:');
-        debugPrint('  Price: $currentPrice');
-        debugPrint('  Level: ${level.name} (order: ${level.order}, index: $i)');
-        debugPrint('  Range: ${level.minPrice} - ${level.maxPrice}');
-        debugPrint('  Progress in level: ${(progressInLevel * 100).toStringAsFixed(1)}%');
         break;
       }
     }
@@ -244,8 +238,6 @@ class _GaugePainter extends CustomPainter {
                               (arcPerLevel * progressInLevel);
     
     final double needleAngleDegrees = needleAngle * 180 / math.pi;
-    debugPrint('  Level index: $levelIndex');
-    debugPrint('  Needle angle: ${needleAngleDegrees.toStringAsFixed(1)}°');
 
     // Draw needle (clean black, no shadow)
     final double needleLength = radius + 5;

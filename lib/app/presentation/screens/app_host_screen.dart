@@ -238,7 +238,7 @@ class _AppHostScreenState extends State<AppHostScreen> {
       AppTab.mode.router,
       AppTab.chat.router,
       AppTab.notifications.router,
-      AppTab.anomalyDetector.router,
+      AppTab.anomaly.router,
     ],
     resizeToAvoidBottomInset: true,
     appBarBuilder: (BuildContext context, TabsRouter tabsRouter) => AppBar(
@@ -363,10 +363,10 @@ class _AppHostScreenState extends State<AppHostScreen> {
                                   },
                                 ),
                                 _DrawerItem(
-                                  tab: AppTab.anomalyDetector,
+                                  tab: AppTab.anomaly,
                                   active:
                                       AutoTabsRouter.of(context).activeIndex ==
-                                      AppTab.anomalyDetector.tabIndex,
+                                      AppTab.anomaly.tabIndex,
                                   onClick: (AppTab selected) {
                                     _scaffoldKey.currentState?.closeDrawer();
                                     AutoTabsRouter.of(

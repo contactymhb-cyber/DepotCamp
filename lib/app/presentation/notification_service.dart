@@ -359,6 +359,9 @@ class NotificationService {
   static void _navigateBasedOnData(Map<String, dynamic> data) {
     if (data["type"] == "chat") {
       appRouter.push(const AppHostRoute(children: <PageRouteInfo<Object?>>[ChatRoute()]));
+    } else if (data["type"] == "anomaly") {
+      // Navigate to anomaly screen for anomaly notifications
+      appRouter.push(const AppHostRoute(children: <PageRouteInfo<Object?>>[AnomalyRoute()]));
     } else if (data["target"] == "individual") {
       // Navigate to notifications page for individual client files
       appRouter.push(const AppHostRoute(children: <PageRouteInfo<Object?>>[NotificationsRoute()]));

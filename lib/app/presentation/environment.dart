@@ -90,6 +90,8 @@ extension FlavorExtensions on Flavor {
   String get apiGetClientNotifications => "$_baseUrl/getClientNotifications";
   String get apiMarkNotificationReadByClient => "$_baseUrl/markNotificationReadByClient";
   String get apiBoostSell => "$_baseUrl/boostSell";
+  String get apiGetClientAnomalies => "$_baseUrl/getClientAnomalies";
+  String get apiMarkAnomalyAsRead => "$_baseUrl/markAnomalyAsRead";
 }
 
 extension _StringExtensions on String {

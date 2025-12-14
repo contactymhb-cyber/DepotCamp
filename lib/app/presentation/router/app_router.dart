@@ -31,9 +31,9 @@ class AppRouter extends RootStackRouter {
           path: "notifications",
         ),
         MaterialRoute(
-          page: AnomalyDetectorRoute.page,
+          page: AnomalyRoute.page,
           maintainState: false,
-          path: "anomaly-detector",
+          path: "anomaly",
         ),
       ],
     ),
