@@ -3,6 +3,7 @@ import "package:depotcamp/home/data/datasource/home_source_firestore.dart";
 import "package:depotcamp/home/data/repository/home_repository_impl.dart";
 import "package:depotcamp/home/domain/repository/home_repository.dart";
 import "package:depotcamp/home/domain/usecases/accept_immediate_sell.dart";
+import "package:depotcamp/home/domain/usecases/boost_sell_price.dart";
 import "package:depotcamp/home/domain/usecases/get_chat_metadata.dart";
 import "package:depotcamp/home/domain/usecases/get_client_notifications.dart";
 import "package:depotcamp/home/domain/usecases/mark_chat_as_read.dart";
@@ -14,6 +15,7 @@ import "package:depotcamp/home/domain/usecases/update_sell_price.dart";
 import "package:depotcamp/home/domain/usecases/watch_client.dart";
 import "package:depotcamp/home/domain/usecases/watch_messages.dart";
 import "package:depotcamp/home/domain/usecases/watch_notifications.dart";
+import "package:depotcamp/home/domain/usecases/watch_price_gauge.dart";
 import "package:depotcamp/home/presentation/state/cubit/home_cubit.dart";
 import "package:get_it/get_it.dart";
 
@@ -81,6 +83,14 @@ void injectHomeDependencies(GetIt getIt) {
     () => UseCaseWatchNotifications(repository: getIt()),
   );
 
+  getIt.registerLazySingleton<UseCaseWatchPriceGauge>(
+    () => UseCaseWatchPriceGauge(repository: getIt()),
+  );
+
+  getIt.registerLazySingleton<UseCaseBoostSellPrice>(
+    () => UseCaseBoostSellPrice(repository: getIt()),
+  );
+
   // Cubit
   getIt.registerFactory<HomeCubit>(
     () => HomeCubit(
@@ -102,6 +112,8 @@ void injectHomeDependencies(GetIt getIt) {
       useCasePickFile: getIt(),
       useCaseUploadAttachment: getIt(),
       useCaseCancelUpload: getIt(),
+      useCaseWatchPriceGauge: getIt(),
+      useCaseBoostSellPrice: getIt(),
     ),
   );
 }

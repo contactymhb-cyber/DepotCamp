@@ -3,17 +3,24 @@ import "package:depotcamp/app/data/models/client_model.dart";
 import "package:depotcamp/app/data/models/notification_model.dart";
 import "package:depotcamp/home/data/models/chat_message_model.dart";
 import "package:depotcamp/home/data/models/chat_metadata_model.dart";
+import "package:depotcamp/home/data/models/price_gauge_model.dart";
+import "package:depotcamp/home/data/models/price_level_model.dart";
 import "package:flutter/foundation.dart";
 
 abstract class HomeSourceFirestore {
   Stream<ClientModel?> watchClient(String uid);
+
   Stream<List<ChatMessageModel>> watchMessages(String clientUid);
+
   Stream<ChatMetadataModel?> getChatMetadata(String clientUid);
+
   Stream<List<NotificationModel>> watchNotifications({
     required String clientUid,
     required String clientEmail,
     String? vehicleStatus,
   });
+
+  Stream<PriceGaugeModel?> watchPriceGauge();
 }
 
 class HomeSourceFirestoreImpl implements HomeSourceFirestore {
@@ -23,14 +30,16 @@ class HomeSourceFirestoreImpl implements HomeSourceFirestore {
     : _firestore = firestore;
 
   @override
-  Stream<ClientModel?> watchClient(String uid) => _firestore.collection("clients").doc(uid).snapshots().map((
-      DocumentSnapshot<Map<String, dynamic>> snapshot,
-    ) {
-      if (snapshot.exists) {
-        return ClientModel.fromJson(snapshot.data()!);
-      }
-      return null;
-    });
+  Stream<ClientModel?> watchClient(String uid) => _firestore
+      .collection("clients")
+      .doc(uid)
+      .snapshots()
+      .map((DocumentSnapshot<Map<String, dynamic>> snapshot) {
+        if (snapshot.exists) {
+          return ClientModel.fromJson(snapshot.data()!);
+        }
+        return null;
+      });
 
   @override
   Stream<List<ChatMessageModel>> watchMessages(String clientUid) {
@@ -41,9 +50,10 @@ class HomeSourceFirestoreImpl implements HomeSourceFirestore {
           .collection("messages")
           .orderBy("timestamp", descending: true)
           .snapshots()
-          .map((QuerySnapshot<Map<String, dynamic>> snapshot) => snapshot.docs
-                .map(ChatMessageModel.fromFirestore)
-                .toList())
+          .map(
+            (QuerySnapshot<Map<String, dynamic>> snapshot) =>
+                snapshot.docs.map(ChatMessageModel.fromFirestore).toList(),
+          )
           .handleError((error) {
             debugPrint("Error fetching messages: $error");
             return <ChatMessageModel>[];
@@ -89,7 +99,8 @@ class HomeSourceFirestoreImpl implements HomeSourceFirestore {
           .asyncMap((QuerySnapshot<Map<String, dynamic>> snapshot) async {
             final List<NotificationModel> notifications = <NotificationModel>[];
 
-            for (final QueryDocumentSnapshot<Map<String, dynamic>> doc in snapshot.docs) {
+            for (final QueryDocumentSnapshot<Map<String, dynamic>> doc
+                in snapshot.docs) {
               final Map<String, dynamic> data = doc.data();
               final String target = data["target"] as String? ?? "";
 
@@ -97,7 +108,8 @@ class HomeSourceFirestoreImpl implements HomeSourceFirestore {
               if (target == "support") continue;
 
               // Check if notification is relevant for this client
-              final bool isRelevant = target == "all" ||
+              final bool isRelevant =
+                  target == "all" ||
                   (target == "individual" && data["client"] == clientEmail) ||
                   (vehicleStatus != null && target == vehicleStatus);
 
@@ -113,7 +125,9 @@ class HomeSourceFirestoreImpl implements HomeSourceFirestore {
               bool readByClient = false;
               if (target == "individual") {
                 // For individual notifications, read status is in the document
-                readByClient = data["readByClient"] as bool? ?? true; // Default to read for old notifications
+                readByClient =
+                    data["readByClient"] as bool? ??
+                    true; // Default to read for old notifications
               } else {
                 // For group notifications, check notificationReadStatus collection
                 try {
@@ -124,7 +138,8 @@ class HomeSourceFirestoreImpl implements HomeSourceFirestore {
                           .get();
 
                   if (readStatusDoc.exists) {
-                    readByClient = readStatusDoc.data()?["readByClient"] as bool? ?? false;
+                    readByClient =
+                        readStatusDoc.data()?["readByClient"] as bool? ?? false;
                   } else {
                     // If no read status document exists, assume old notification is read
                     readByClient = true;
@@ -156,6 +171,66 @@ class HomeSourceFirestoreImpl implements HomeSourceFirestore {
     } catch (e) {
       debugPrint("Error setting up notifications stream: $e");
       return Stream.value(<NotificationModel>[]);
+    }
+  }
+
+  @override
+  Stream<PriceGaugeModel?> watchPriceGauge() {
+    try {
+      // Watch the main document and levels subcollection simultaneously
+      return _firestore
+          .collection("config")
+          .doc("priceGauge")
+          .snapshots()
+          .asyncMap((DocumentSnapshot<Map<String, dynamic>> docSnapshot) async {
+            if (!docSnapshot.exists || docSnapshot.data() == null) {
+              debugPrint("⚠️ Price gauge configuration not found");
+              return null;
+            }
+
+            try {
+              // Parse main document
+              final PriceGaugeModel gauge = PriceGaugeModel.fromJson(
+                docSnapshot.data()!,
+              );
+
+              // Fetch levels from subcollection
+              final QuerySnapshot<Map<String, dynamic>> levelsSnapshot =
+                  await _firestore
+                      .collection("config")
+                      .doc("priceGauge")
+                      .collection("levels")
+                      .orderBy("order")
+                      .get();
+
+              final List<PriceLevelModel> levels = levelsSnapshot.docs
+                  .map((QueryDocumentSnapshot<Map<String, dynamic>> doc) {
+                    try {
+                      return PriceLevelModel.fromJson(doc.data());
+                    } catch (e) {
+                      debugPrint("Error parsing level ${doc.id}: $e");
+                      return null;
+                    }
+                  })
+                  .whereType<PriceLevelModel>()
+                  .toList();
+
+              debugPrint("📊 Loaded ${levels.length} price levels");
+
+              // Return gauge with levels
+              return gauge.copyWithLevels(levels);
+            } catch (e) {
+              debugPrint("Error parsing price gauge: $e");
+              return null;
+            }
+          })
+          .handleError((error) {
+            debugPrint("Error watching price gauge: $error");
+            return null;
+          });
+    } catch (e) {
+      debugPrint("Error setting up price gauge stream: $e");
+      return Stream.value(null);
     }
   }
 }

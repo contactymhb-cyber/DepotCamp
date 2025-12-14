@@ -44,6 +44,8 @@ abstract class HomeSourceApi {
     required String notificationId,
     required String clientUid,
   });
+
+  Future<String> boostSellPrice(String uid);
 }
 
 class HomeSourceApiImpl implements HomeSourceApi {
@@ -603,5 +605,60 @@ class HomeSourceApiImpl implements HomeSourceApi {
       throw Exception('Erreur inconnue: ${e.message ?? "Erreur"}');
     }
     throw Exception('Erreur réseau: ${e.message ?? "Erreur inconnue"}');
+  }
+
+  @override
+  Future<String> boostSellPrice(String uid) async {
+    if (uid.trim().isEmpty) {
+      throw Exception("Client UID est requis");
+    }
+
+    try {
+      final Response response = await _dio.post(
+        Environment.flavor.apiBoostSell,
+        data: <String, String>{"uid": uid.trim()},
+        options: Options(
+          validateStatus: (int? status) => status != null && status < 600,
+        ),
+      );
+
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        final dynamic data = response.data;
+        if (data is Map<String, dynamic>) {
+          return data["success"]?.toString() ?? "Prix boosté avec succès";
+        }
+        return "Prix boosté avec succès";
+      }
+
+      if (response.statusCode == 400) {
+        final dynamic data = response.data;
+        if (data is Map<String, dynamic>) {
+          throw Exception(data["error"]?.toString() ?? "Requête invalide");
+        }
+        throw Exception("Requête invalide");
+      }
+
+      if (response.statusCode == 404) {
+        throw Exception("Client introuvable");
+      }
+
+      if (response.statusCode == 500) {
+        final dynamic data = response.data;
+        if (data is Map<String, dynamic>) {
+          throw Exception(
+            data["error"]?.toString() ?? "Erreur interne du serveur",
+          );
+        }
+        throw Exception("Erreur interne du serveur");
+      }
+
+      throw Exception(
+        "Erreur inattendue: ${response.statusCode}",
+      );
+    } on DioException catch (e) {
+      _handleDioException(e);
+    } catch (e) {
+      throw Exception("Erreur lors du boost: ${e.toString()}");
+    }
   }
 }

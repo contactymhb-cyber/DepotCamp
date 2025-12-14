@@ -22,12 +22,6 @@ class ChatMessageModel extends ChatMessage {
   factory ChatMessageModel.fromFirestore(DocumentSnapshot doc) {
     final Map<String, dynamic> data = doc.data()! as Map<String, dynamic>;
     
-    // Debug: Print ALL fields in Firestore document
-    debugPrint("🔍 ChatMessageModel - Document ID: ${doc.id}");
-    debugPrint("🔍 ChatMessageModel - ALL fields: ${data.keys.toList()}");
-    debugPrint("🔍 ChatMessageModel - attachmentUrl: ${data["attachmentUrl"]}");
-    debugPrint("🔍 ChatMessageModel - type: ${data["type"]}");
-    
     final String? attachmentUrl = data["attachmentUrl"] as String?;
     
     // Infer type from attachmentUrl if type is missing or set to "text"
@@ -66,9 +60,6 @@ class ChatMessageModel extends ChatMessage {
       attachmentFileSize: data["attachmentFileSize"] as int?,
       thumbnailUrl: data["thumbnailUrl"] as String?,
     );
-    
-    debugPrint("✅ ChatMessageModel created - hasAttachment: ${model.attachmentUrl != null}, type: ${model.type}");
-    
     return model;
   }
 

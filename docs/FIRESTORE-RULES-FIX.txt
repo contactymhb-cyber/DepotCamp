@@ -1,0 +1,29 @@
+# URGENT FIX: Add these rules to Firestore Security Rules
+
+Go to Firebase Console → Firestore Database → Rules
+
+Add this inside your `match /databases/{database}/documents {` block:
+
+```javascript
+// ✅ ADD THIS: Config collection - Price Gauge
+match /config/{configId} {
+  // Price Gauge configuration - MUST allow read for authenticated users
+  allow read: if request.auth != null;
+  allow write: if false; // Only via Cloud Functions
+  
+  // Levels subcollection
+  match /levels/{levelId} {
+    allow read: if request.auth != null;
+    allow write: if false;
+  }
+  
+  // History subcollection
+  match /history/{historyId} {
+    allow read: if request.auth != null;
+    allow write: if false;
+  }
+}
+```
+
+IMPORTANT: After adding these rules, click "Publish" button in Firebase Console!
+

@@ -12,10 +12,13 @@ import "package:depotcamp/chat/domain/usecases/pick_video.dart";
 import "package:depotcamp/chat/domain/usecases/upload_attachment.dart";
 import "package:depotcamp/chat/domain/utils/video_thumbnail_generator.dart";
 import "package:depotcamp/chat/domain/validators/attachment_validator.dart";
+import "package:depotcamp/core/domain/entities/failures.dart";
 import "package:depotcamp/home/domain/entities/chat_message.dart";
 import "package:depotcamp/home/domain/entities/chat_metadata.dart";
 import "package:depotcamp/home/domain/entities/params.dart";
+import "package:depotcamp/home/domain/entities/price_gauge.dart";
 import "package:depotcamp/home/domain/usecases/accept_immediate_sell.dart";
+import "package:depotcamp/home/domain/usecases/boost_sell_price.dart";
 import "package:depotcamp/home/domain/usecases/get_chat_metadata.dart";
 import "package:depotcamp/home/domain/usecases/get_client_notifications.dart";
 import "package:depotcamp/home/domain/usecases/mark_chat_as_read.dart";
@@ -27,6 +30,7 @@ import "package:depotcamp/home/domain/usecases/update_sell_price.dart";
 import "package:depotcamp/home/domain/usecases/watch_client.dart";
 import "package:depotcamp/home/domain/usecases/watch_messages.dart";
 import "package:depotcamp/home/domain/usecases/watch_notifications.dart";
+import "package:depotcamp/home/domain/usecases/watch_price_gauge.dart";
 import "package:depotcamp/home/presentation/state/cubit/home_state.dart";
 import "package:depotcamp/login/domain/entities/user_entity.dart";
 import "package:depotcamp/login/domain/usecases/get_current_user.dart";
@@ -54,11 +58,14 @@ class HomeCubit extends Cubit<HomeState> {
   final UseCasePickFile _useCasePickFile;
   final UseCaseUploadAttachment _useCaseUploadAttachment;
   final UseCaseCancelUpload _useCaseCancelUpload;
+  final UseCaseWatchPriceGauge _useCaseWatchPriceGauge;
+  final UseCaseBoostSellPrice _useCaseBoostSellPrice;
 
   StreamSubscription<Client?>? _clientSubscription;
   StreamSubscription<List<ChatMessage>>? _messagesSubscription;
   StreamSubscription<ChatMetadata?>? _metadataSubscription;
   StreamSubscription<List<NotificationEntity>>? _notificationsSubscription;
+  StreamSubscription<PriceGauge?>? _priceGaugeSubscription;
 
   // Track remote paths for each attachment upload (for cancellation)
   final Map<String, String> _attachmentRemotePaths = <String, String>{};
@@ -82,6 +89,8 @@ class HomeCubit extends Cubit<HomeState> {
     required UseCasePickFile useCasePickFile,
     required UseCaseUploadAttachment useCaseUploadAttachment,
     required UseCaseCancelUpload useCaseCancelUpload,
+    required UseCaseWatchPriceGauge useCaseWatchPriceGauge,
+    required UseCaseBoostSellPrice useCaseBoostSellPrice,
   }) : _useCaseWatchClient = useCaseWatchClient,
        _useCaseWatchMessages = useCaseWatchMessages,
        _useCaseGetChatMetadata = useCaseGetChatMetadata,
@@ -100,6 +109,8 @@ class HomeCubit extends Cubit<HomeState> {
        _useCasePickFile = useCasePickFile,
        _useCaseUploadAttachment = useCaseUploadAttachment,
        _useCaseCancelUpload = useCaseCancelUpload,
+       _useCaseWatchPriceGauge = useCaseWatchPriceGauge,
+       _useCaseBoostSellPrice = useCaseBoostSellPrice,
        super(HomeState());
 
   @override
@@ -108,6 +119,7 @@ class HomeCubit extends Cubit<HomeState> {
     _messagesSubscription?.cancel();
     _metadataSubscription?.cancel();
     _notificationsSubscription?.cancel();
+    _priceGaugeSubscription?.cancel();
     return super.close();
   }
 
@@ -131,6 +143,8 @@ class HomeCubit extends Cubit<HomeState> {
           emit(state.copyWith(client: client, loading: false));
           // Start watching notifications once client data is available
           watchNotifications();
+          // Start watching price gauge configuration
+          _watchPriceGauge();
         } else {
           emit(
             state.copyWith(alertFailure: "Client introuvable", loading: false),
@@ -845,5 +859,60 @@ class HomeCubit extends Cubit<HomeState> {
       debugPrint("Stack trace: $stackTrace");
       return null;
     }
+  }
+
+  /// Watch price gauge configuration
+  void _watchPriceGauge() {
+    debugPrint("🔄 Starting to watch price gauge...");
+    _priceGaugeSubscription?.cancel();
+
+    _priceGaugeSubscription = _useCaseWatchPriceGauge().listen(
+      (PriceGauge? gauge) {
+        if (gauge == null) {
+          debugPrint("⚠️ Price gauge is NULL - Firestore document might not exist");
+          debugPrint("⚠️ Create /config/priceGauge in Firestore to see the gauge UI");
+        } else {
+          debugPrint("✅ Price gauge loaded successfully!");
+          debugPrint("📊 Boost percentage: ${gauge.boostPercentage}%");
+          debugPrint("📊 Number of levels: ${gauge.levels.length}");
+        }
+        emit(state.copyWith(priceGauge: gauge));
+      },
+      onError: (error) {
+        debugPrint("❌ Error watching price gauge: $error");
+      },
+    );
+  }
+
+  /// Boost sell price by configured percentage
+  Future<void> boostSellPrice() async {
+    final String? uid = getCurrentUserId();
+    if (uid == null) {
+      emit(state.copyWith(alertFailure: "Utilisateur non connecté"));
+      return;
+    }
+
+    emit(state.copyWith(boostingSellPrice: true));
+
+    final Either<Failure, String> result = await _useCaseBoostSellPrice(uid);
+
+    result.fold(
+      (Failure failure) {
+        emit(
+          state.copyWith(
+            boostingSellPrice: false,
+            alertFailure: failure.message ?? "Erreur lors du boost du prix",
+          ),
+        );
+      },
+      (String success) {
+        emit(
+          state.copyWith(
+            boostingSellPrice: false,
+            alertSuccess: success,
+          ),
+        );
+      },
+    );
   }
 }

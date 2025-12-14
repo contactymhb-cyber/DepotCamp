@@ -14,7 +14,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$HomeState {
 
- Client? get client; List<ChatMessage> get chatMessages; ChatMetadata? get chatMetadata; bool get loading; String? get alertFailure; String? get alertSuccess; bool get updatingMode; bool get updatingReferrals; bool get updatingSellPrice; bool get acceptingImmediateSell; bool get sendingMessage; List<NotificationEntity> get notifications; bool get loadingNotifications; List<AttachmentItem> get attachmentsBeingUploaded; bool get pickingAttachment;
+ Client? get client; List<ChatMessage> get chatMessages; ChatMetadata? get chatMetadata; bool get loading; String? get alertFailure; String? get alertSuccess; bool get updatingMode; bool get updatingReferrals; bool get updatingSellPrice; bool get acceptingImmediateSell; bool get sendingMessage; List<NotificationEntity> get notifications; bool get loadingNotifications; List<AttachmentItem> get attachmentsBeingUploaded; bool get pickingAttachment; PriceGauge? get priceGauge; bool get boostingSellPrice;
 /// Create a copy of HomeState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -25,16 +25,16 @@ $HomeStateCopyWith<HomeState> get copyWith => _$HomeStateCopyWithImpl<HomeState>
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is HomeState&&(identical(other.client, client) || other.client == client)&&const DeepCollectionEquality().equals(other.chatMessages, chatMessages)&&(identical(other.chatMetadata, chatMetadata) || other.chatMetadata == chatMetadata)&&(identical(other.loading, loading) || other.loading == loading)&&(identical(other.alertFailure, alertFailure) || other.alertFailure == alertFailure)&&(identical(other.alertSuccess, alertSuccess) || other.alertSuccess == alertSuccess)&&(identical(other.updatingMode, updatingMode) || other.updatingMode == updatingMode)&&(identical(other.updatingReferrals, updatingReferrals) || other.updatingReferrals == updatingReferrals)&&(identical(other.updatingSellPrice, updatingSellPrice) || other.updatingSellPrice == updatingSellPrice)&&(identical(other.acceptingImmediateSell, acceptingImmediateSell) || other.acceptingImmediateSell == acceptingImmediateSell)&&(identical(other.sendingMessage, sendingMessage) || other.sendingMessage == sendingMessage)&&const DeepCollectionEquality().equals(other.notifications, notifications)&&(identical(other.loadingNotifications, loadingNotifications) || other.loadingNotifications == loadingNotifications)&&const DeepCollectionEquality().equals(other.attachmentsBeingUploaded, attachmentsBeingUploaded)&&(identical(other.pickingAttachment, pickingAttachment) || other.pickingAttachment == pickingAttachment));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is HomeState&&(identical(other.client, client) || other.client == client)&&const DeepCollectionEquality().equals(other.chatMessages, chatMessages)&&(identical(other.chatMetadata, chatMetadata) || other.chatMetadata == chatMetadata)&&(identical(other.loading, loading) || other.loading == loading)&&(identical(other.alertFailure, alertFailure) || other.alertFailure == alertFailure)&&(identical(other.alertSuccess, alertSuccess) || other.alertSuccess == alertSuccess)&&(identical(other.updatingMode, updatingMode) || other.updatingMode == updatingMode)&&(identical(other.updatingReferrals, updatingReferrals) || other.updatingReferrals == updatingReferrals)&&(identical(other.updatingSellPrice, updatingSellPrice) || other.updatingSellPrice == updatingSellPrice)&&(identical(other.acceptingImmediateSell, acceptingImmediateSell) || other.acceptingImmediateSell == acceptingImmediateSell)&&(identical(other.sendingMessage, sendingMessage) || other.sendingMessage == sendingMessage)&&const DeepCollectionEquality().equals(other.notifications, notifications)&&(identical(other.loadingNotifications, loadingNotifications) || other.loadingNotifications == loadingNotifications)&&const DeepCollectionEquality().equals(other.attachmentsBeingUploaded, attachmentsBeingUploaded)&&(identical(other.pickingAttachment, pickingAttachment) || other.pickingAttachment == pickingAttachment)&&(identical(other.priceGauge, priceGauge) || other.priceGauge == priceGauge)&&(identical(other.boostingSellPrice, boostingSellPrice) || other.boostingSellPrice == boostingSellPrice));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,client,const DeepCollectionEquality().hash(chatMessages),chatMetadata,loading,alertFailure,alertSuccess,updatingMode,updatingReferrals,updatingSellPrice,acceptingImmediateSell,sendingMessage,const DeepCollectionEquality().hash(notifications),loadingNotifications,const DeepCollectionEquality().hash(attachmentsBeingUploaded),pickingAttachment);
+int get hashCode => Object.hash(runtimeType,client,const DeepCollectionEquality().hash(chatMessages),chatMetadata,loading,alertFailure,alertSuccess,updatingMode,updatingReferrals,updatingSellPrice,acceptingImmediateSell,sendingMessage,const DeepCollectionEquality().hash(notifications),loadingNotifications,const DeepCollectionEquality().hash(attachmentsBeingUploaded),pickingAttachment,priceGauge,boostingSellPrice);
 
 @override
 String toString() {
-  return 'HomeState(client: $client, chatMessages: $chatMessages, chatMetadata: $chatMetadata, loading: $loading, alertFailure: $alertFailure, alertSuccess: $alertSuccess, updatingMode: $updatingMode, updatingReferrals: $updatingReferrals, updatingSellPrice: $updatingSellPrice, acceptingImmediateSell: $acceptingImmediateSell, sendingMessage: $sendingMessage, notifications: $notifications, loadingNotifications: $loadingNotifications, attachmentsBeingUploaded: $attachmentsBeingUploaded, pickingAttachment: $pickingAttachment)';
+  return 'HomeState(client: $client, chatMessages: $chatMessages, chatMetadata: $chatMetadata, loading: $loading, alertFailure: $alertFailure, alertSuccess: $alertSuccess, updatingMode: $updatingMode, updatingReferrals: $updatingReferrals, updatingSellPrice: $updatingSellPrice, acceptingImmediateSell: $acceptingImmediateSell, sendingMessage: $sendingMessage, notifications: $notifications, loadingNotifications: $loadingNotifications, attachmentsBeingUploaded: $attachmentsBeingUploaded, pickingAttachment: $pickingAttachment, priceGauge: $priceGauge, boostingSellPrice: $boostingSellPrice)';
 }
 
 
@@ -45,7 +45,7 @@ abstract mixin class $HomeStateCopyWith<$Res>  {
   factory $HomeStateCopyWith(HomeState value, $Res Function(HomeState) _then) = _$HomeStateCopyWithImpl;
 @useResult
 $Res call({
- Client? client, List<ChatMessage> chatMessages, ChatMetadata? chatMetadata, bool loading, String? alertFailure, String? alertSuccess, bool updatingMode, bool updatingReferrals, bool updatingSellPrice, bool acceptingImmediateSell, bool sendingMessage, List<NotificationEntity> notifications, bool loadingNotifications, List<AttachmentItem> attachmentsBeingUploaded, bool pickingAttachment
+ Client? client, List<ChatMessage> chatMessages, ChatMetadata? chatMetadata, bool loading, String? alertFailure, String? alertSuccess, bool updatingMode, bool updatingReferrals, bool updatingSellPrice, bool acceptingImmediateSell, bool sendingMessage, List<NotificationEntity> notifications, bool loadingNotifications, List<AttachmentItem> attachmentsBeingUploaded, bool pickingAttachment, PriceGauge? priceGauge, bool boostingSellPrice
 });
 
 
@@ -62,7 +62,7 @@ class _$HomeStateCopyWithImpl<$Res>
 
 /// Create a copy of HomeState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? client = freezed,Object? chatMessages = null,Object? chatMetadata = freezed,Object? loading = null,Object? alertFailure = freezed,Object? alertSuccess = freezed,Object? updatingMode = null,Object? updatingReferrals = null,Object? updatingSellPrice = null,Object? acceptingImmediateSell = null,Object? sendingMessage = null,Object? notifications = null,Object? loadingNotifications = null,Object? attachmentsBeingUploaded = null,Object? pickingAttachment = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? client = freezed,Object? chatMessages = null,Object? chatMetadata = freezed,Object? loading = null,Object? alertFailure = freezed,Object? alertSuccess = freezed,Object? updatingMode = null,Object? updatingReferrals = null,Object? updatingSellPrice = null,Object? acceptingImmediateSell = null,Object? sendingMessage = null,Object? notifications = null,Object? loadingNotifications = null,Object? attachmentsBeingUploaded = null,Object? pickingAttachment = null,Object? priceGauge = freezed,Object? boostingSellPrice = null,}) {
   return _then(_self.copyWith(
 client: freezed == client ? _self.client : client // ignore: cast_nullable_to_non_nullable
 as Client?,chatMessages: null == chatMessages ? _self.chatMessages : chatMessages // ignore: cast_nullable_to_non_nullable
@@ -79,6 +79,8 @@ as bool,notifications: null == notifications ? _self.notifications : notificatio
 as List<NotificationEntity>,loadingNotifications: null == loadingNotifications ? _self.loadingNotifications : loadingNotifications // ignore: cast_nullable_to_non_nullable
 as bool,attachmentsBeingUploaded: null == attachmentsBeingUploaded ? _self.attachmentsBeingUploaded : attachmentsBeingUploaded // ignore: cast_nullable_to_non_nullable
 as List<AttachmentItem>,pickingAttachment: null == pickingAttachment ? _self.pickingAttachment : pickingAttachment // ignore: cast_nullable_to_non_nullable
+as bool,priceGauge: freezed == priceGauge ? _self.priceGauge : priceGauge // ignore: cast_nullable_to_non_nullable
+as PriceGauge?,boostingSellPrice: null == boostingSellPrice ? _self.boostingSellPrice : boostingSellPrice // ignore: cast_nullable_to_non_nullable
 as bool,
   ));
 }
@@ -164,10 +166,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( Client? client,  List<ChatMessage> chatMessages,  ChatMetadata? chatMetadata,  bool loading,  String? alertFailure,  String? alertSuccess,  bool updatingMode,  bool updatingReferrals,  bool updatingSellPrice,  bool acceptingImmediateSell,  bool sendingMessage,  List<NotificationEntity> notifications,  bool loadingNotifications,  List<AttachmentItem> attachmentsBeingUploaded,  bool pickingAttachment)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( Client? client,  List<ChatMessage> chatMessages,  ChatMetadata? chatMetadata,  bool loading,  String? alertFailure,  String? alertSuccess,  bool updatingMode,  bool updatingReferrals,  bool updatingSellPrice,  bool acceptingImmediateSell,  bool sendingMessage,  List<NotificationEntity> notifications,  bool loadingNotifications,  List<AttachmentItem> attachmentsBeingUploaded,  bool pickingAttachment,  PriceGauge? priceGauge,  bool boostingSellPrice)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _HomeState() when $default != null:
-return $default(_that.client,_that.chatMessages,_that.chatMetadata,_that.loading,_that.alertFailure,_that.alertSuccess,_that.updatingMode,_that.updatingReferrals,_that.updatingSellPrice,_that.acceptingImmediateSell,_that.sendingMessage,_that.notifications,_that.loadingNotifications,_that.attachmentsBeingUploaded,_that.pickingAttachment);case _:
+return $default(_that.client,_that.chatMessages,_that.chatMetadata,_that.loading,_that.alertFailure,_that.alertSuccess,_that.updatingMode,_that.updatingReferrals,_that.updatingSellPrice,_that.acceptingImmediateSell,_that.sendingMessage,_that.notifications,_that.loadingNotifications,_that.attachmentsBeingUploaded,_that.pickingAttachment,_that.priceGauge,_that.boostingSellPrice);case _:
   return orElse();
 
 }
@@ -185,10 +187,10 @@ return $default(_that.client,_that.chatMessages,_that.chatMetadata,_that.loading
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( Client? client,  List<ChatMessage> chatMessages,  ChatMetadata? chatMetadata,  bool loading,  String? alertFailure,  String? alertSuccess,  bool updatingMode,  bool updatingReferrals,  bool updatingSellPrice,  bool acceptingImmediateSell,  bool sendingMessage,  List<NotificationEntity> notifications,  bool loadingNotifications,  List<AttachmentItem> attachmentsBeingUploaded,  bool pickingAttachment)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( Client? client,  List<ChatMessage> chatMessages,  ChatMetadata? chatMetadata,  bool loading,  String? alertFailure,  String? alertSuccess,  bool updatingMode,  bool updatingReferrals,  bool updatingSellPrice,  bool acceptingImmediateSell,  bool sendingMessage,  List<NotificationEntity> notifications,  bool loadingNotifications,  List<AttachmentItem> attachmentsBeingUploaded,  bool pickingAttachment,  PriceGauge? priceGauge,  bool boostingSellPrice)  $default,) {final _that = this;
 switch (_that) {
 case _HomeState():
-return $default(_that.client,_that.chatMessages,_that.chatMetadata,_that.loading,_that.alertFailure,_that.alertSuccess,_that.updatingMode,_that.updatingReferrals,_that.updatingSellPrice,_that.acceptingImmediateSell,_that.sendingMessage,_that.notifications,_that.loadingNotifications,_that.attachmentsBeingUploaded,_that.pickingAttachment);case _:
+return $default(_that.client,_that.chatMessages,_that.chatMetadata,_that.loading,_that.alertFailure,_that.alertSuccess,_that.updatingMode,_that.updatingReferrals,_that.updatingSellPrice,_that.acceptingImmediateSell,_that.sendingMessage,_that.notifications,_that.loadingNotifications,_that.attachmentsBeingUploaded,_that.pickingAttachment,_that.priceGauge,_that.boostingSellPrice);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -205,10 +207,10 @@ return $default(_that.client,_that.chatMessages,_that.chatMetadata,_that.loading
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( Client? client,  List<ChatMessage> chatMessages,  ChatMetadata? chatMetadata,  bool loading,  String? alertFailure,  String? alertSuccess,  bool updatingMode,  bool updatingReferrals,  bool updatingSellPrice,  bool acceptingImmediateSell,  bool sendingMessage,  List<NotificationEntity> notifications,  bool loadingNotifications,  List<AttachmentItem> attachmentsBeingUploaded,  bool pickingAttachment)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( Client? client,  List<ChatMessage> chatMessages,  ChatMetadata? chatMetadata,  bool loading,  String? alertFailure,  String? alertSuccess,  bool updatingMode,  bool updatingReferrals,  bool updatingSellPrice,  bool acceptingImmediateSell,  bool sendingMessage,  List<NotificationEntity> notifications,  bool loadingNotifications,  List<AttachmentItem> attachmentsBeingUploaded,  bool pickingAttachment,  PriceGauge? priceGauge,  bool boostingSellPrice)?  $default,) {final _that = this;
 switch (_that) {
 case _HomeState() when $default != null:
-return $default(_that.client,_that.chatMessages,_that.chatMetadata,_that.loading,_that.alertFailure,_that.alertSuccess,_that.updatingMode,_that.updatingReferrals,_that.updatingSellPrice,_that.acceptingImmediateSell,_that.sendingMessage,_that.notifications,_that.loadingNotifications,_that.attachmentsBeingUploaded,_that.pickingAttachment);case _:
+return $default(_that.client,_that.chatMessages,_that.chatMetadata,_that.loading,_that.alertFailure,_that.alertSuccess,_that.updatingMode,_that.updatingReferrals,_that.updatingSellPrice,_that.acceptingImmediateSell,_that.sendingMessage,_that.notifications,_that.loadingNotifications,_that.attachmentsBeingUploaded,_that.pickingAttachment,_that.priceGauge,_that.boostingSellPrice);case _:
   return null;
 
 }
@@ -220,7 +222,7 @@ return $default(_that.client,_that.chatMessages,_that.chatMetadata,_that.loading
 
 
 class _HomeState extends HomeState {
-   _HomeState({this.client = null, final  List<ChatMessage> chatMessages = const <ChatMessage>[], this.chatMetadata = null, this.loading = false, this.alertFailure = null, this.alertSuccess = null, this.updatingMode = false, this.updatingReferrals = false, this.updatingSellPrice = false, this.acceptingImmediateSell = false, this.sendingMessage = false, final  List<NotificationEntity> notifications = const <NotificationEntity>[], this.loadingNotifications = false, final  List<AttachmentItem> attachmentsBeingUploaded = const <AttachmentItem>[], this.pickingAttachment = false}): _chatMessages = chatMessages,_notifications = notifications,_attachmentsBeingUploaded = attachmentsBeingUploaded,super._();
+   _HomeState({this.client = null, final  List<ChatMessage> chatMessages = const <ChatMessage>[], this.chatMetadata = null, this.loading = false, this.alertFailure = null, this.alertSuccess = null, this.updatingMode = false, this.updatingReferrals = false, this.updatingSellPrice = false, this.acceptingImmediateSell = false, this.sendingMessage = false, final  List<NotificationEntity> notifications = const <NotificationEntity>[], this.loadingNotifications = false, final  List<AttachmentItem> attachmentsBeingUploaded = const <AttachmentItem>[], this.pickingAttachment = false, this.priceGauge = null, this.boostingSellPrice = false}): _chatMessages = chatMessages,_notifications = notifications,_attachmentsBeingUploaded = attachmentsBeingUploaded,super._();
   
 
 @override@JsonKey() final  Client? client;
@@ -256,6 +258,8 @@ class _HomeState extends HomeState {
 }
 
 @override@JsonKey() final  bool pickingAttachment;
+@override@JsonKey() final  PriceGauge? priceGauge;
+@override@JsonKey() final  bool boostingSellPrice;
 
 /// Create a copy of HomeState
 /// with the given fields replaced by the non-null parameter values.
@@ -267,16 +271,16 @@ _$HomeStateCopyWith<_HomeState> get copyWith => __$HomeStateCopyWithImpl<_HomeSt
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _HomeState&&(identical(other.client, client) || other.client == client)&&const DeepCollectionEquality().equals(other._chatMessages, _chatMessages)&&(identical(other.chatMetadata, chatMetadata) || other.chatMetadata == chatMetadata)&&(identical(other.loading, loading) || other.loading == loading)&&(identical(other.alertFailure, alertFailure) || other.alertFailure == alertFailure)&&(identical(other.alertSuccess, alertSuccess) || other.alertSuccess == alertSuccess)&&(identical(other.updatingMode, updatingMode) || other.updatingMode == updatingMode)&&(identical(other.updatingReferrals, updatingReferrals) || other.updatingReferrals == updatingReferrals)&&(identical(other.updatingSellPrice, updatingSellPrice) || other.updatingSellPrice == updatingSellPrice)&&(identical(other.acceptingImmediateSell, acceptingImmediateSell) || other.acceptingImmediateSell == acceptingImmediateSell)&&(identical(other.sendingMessage, sendingMessage) || other.sendingMessage == sendingMessage)&&const DeepCollectionEquality().equals(other._notifications, _notifications)&&(identical(other.loadingNotifications, loadingNotifications) || other.loadingNotifications == loadingNotifications)&&const DeepCollectionEquality().equals(other._attachmentsBeingUploaded, _attachmentsBeingUploaded)&&(identical(other.pickingAttachment, pickingAttachment) || other.pickingAttachment == pickingAttachment));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _HomeState&&(identical(other.client, client) || other.client == client)&&const DeepCollectionEquality().equals(other._chatMessages, _chatMessages)&&(identical(other.chatMetadata, chatMetadata) || other.chatMetadata == chatMetadata)&&(identical(other.loading, loading) || other.loading == loading)&&(identical(other.alertFailure, alertFailure) || other.alertFailure == alertFailure)&&(identical(other.alertSuccess, alertSuccess) || other.alertSuccess == alertSuccess)&&(identical(other.updatingMode, updatingMode) || other.updatingMode == updatingMode)&&(identical(other.updatingReferrals, updatingReferrals) || other.updatingReferrals == updatingReferrals)&&(identical(other.updatingSellPrice, updatingSellPrice) || other.updatingSellPrice == updatingSellPrice)&&(identical(other.acceptingImmediateSell, acceptingImmediateSell) || other.acceptingImmediateSell == acceptingImmediateSell)&&(identical(other.sendingMessage, sendingMessage) || other.sendingMessage == sendingMessage)&&const DeepCollectionEquality().equals(other._notifications, _notifications)&&(identical(other.loadingNotifications, loadingNotifications) || other.loadingNotifications == loadingNotifications)&&const DeepCollectionEquality().equals(other._attachmentsBeingUploaded, _attachmentsBeingUploaded)&&(identical(other.pickingAttachment, pickingAttachment) || other.pickingAttachment == pickingAttachment)&&(identical(other.priceGauge, priceGauge) || other.priceGauge == priceGauge)&&(identical(other.boostingSellPrice, boostingSellPrice) || other.boostingSellPrice == boostingSellPrice));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,client,const DeepCollectionEquality().hash(_chatMessages),chatMetadata,loading,alertFailure,alertSuccess,updatingMode,updatingReferrals,updatingSellPrice,acceptingImmediateSell,sendingMessage,const DeepCollectionEquality().hash(_notifications),loadingNotifications,const DeepCollectionEquality().hash(_attachmentsBeingUploaded),pickingAttachment);
+int get hashCode => Object.hash(runtimeType,client,const DeepCollectionEquality().hash(_chatMessages),chatMetadata,loading,alertFailure,alertSuccess,updatingMode,updatingReferrals,updatingSellPrice,acceptingImmediateSell,sendingMessage,const DeepCollectionEquality().hash(_notifications),loadingNotifications,const DeepCollectionEquality().hash(_attachmentsBeingUploaded),pickingAttachment,priceGauge,boostingSellPrice);
 
 @override
 String toString() {
-  return 'HomeState(client: $client, chatMessages: $chatMessages, chatMetadata: $chatMetadata, loading: $loading, alertFailure: $alertFailure, alertSuccess: $alertSuccess, updatingMode: $updatingMode, updatingReferrals: $updatingReferrals, updatingSellPrice: $updatingSellPrice, acceptingImmediateSell: $acceptingImmediateSell, sendingMessage: $sendingMessage, notifications: $notifications, loadingNotifications: $loadingNotifications, attachmentsBeingUploaded: $attachmentsBeingUploaded, pickingAttachment: $pickingAttachment)';
+  return 'HomeState(client: $client, chatMessages: $chatMessages, chatMetadata: $chatMetadata, loading: $loading, alertFailure: $alertFailure, alertSuccess: $alertSuccess, updatingMode: $updatingMode, updatingReferrals: $updatingReferrals, updatingSellPrice: $updatingSellPrice, acceptingImmediateSell: $acceptingImmediateSell, sendingMessage: $sendingMessage, notifications: $notifications, loadingNotifications: $loadingNotifications, attachmentsBeingUploaded: $attachmentsBeingUploaded, pickingAttachment: $pickingAttachment, priceGauge: $priceGauge, boostingSellPrice: $boostingSellPrice)';
 }
 
 
@@ -287,7 +291,7 @@ abstract mixin class _$HomeStateCopyWith<$Res> implements $HomeStateCopyWith<$Re
   factory _$HomeStateCopyWith(_HomeState value, $Res Function(_HomeState) _then) = __$HomeStateCopyWithImpl;
 @override @useResult
 $Res call({
- Client? client, List<ChatMessage> chatMessages, ChatMetadata? chatMetadata, bool loading, String? alertFailure, String? alertSuccess, bool updatingMode, bool updatingReferrals, bool updatingSellPrice, bool acceptingImmediateSell, bool sendingMessage, List<NotificationEntity> notifications, bool loadingNotifications, List<AttachmentItem> attachmentsBeingUploaded, bool pickingAttachment
+ Client? client, List<ChatMessage> chatMessages, ChatMetadata? chatMetadata, bool loading, String? alertFailure, String? alertSuccess, bool updatingMode, bool updatingReferrals, bool updatingSellPrice, bool acceptingImmediateSell, bool sendingMessage, List<NotificationEntity> notifications, bool loadingNotifications, List<AttachmentItem> attachmentsBeingUploaded, bool pickingAttachment, PriceGauge? priceGauge, bool boostingSellPrice
 });
 
 
@@ -304,7 +308,7 @@ class __$HomeStateCopyWithImpl<$Res>
 
 /// Create a copy of HomeState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? client = freezed,Object? chatMessages = null,Object? chatMetadata = freezed,Object? loading = null,Object? alertFailure = freezed,Object? alertSuccess = freezed,Object? updatingMode = null,Object? updatingReferrals = null,Object? updatingSellPrice = null,Object? acceptingImmediateSell = null,Object? sendingMessage = null,Object? notifications = null,Object? loadingNotifications = null,Object? attachmentsBeingUploaded = null,Object? pickingAttachment = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? client = freezed,Object? chatMessages = null,Object? chatMetadata = freezed,Object? loading = null,Object? alertFailure = freezed,Object? alertSuccess = freezed,Object? updatingMode = null,Object? updatingReferrals = null,Object? updatingSellPrice = null,Object? acceptingImmediateSell = null,Object? sendingMessage = null,Object? notifications = null,Object? loadingNotifications = null,Object? attachmentsBeingUploaded = null,Object? pickingAttachment = null,Object? priceGauge = freezed,Object? boostingSellPrice = null,}) {
   return _then(_HomeState(
 client: freezed == client ? _self.client : client // ignore: cast_nullable_to_non_nullable
 as Client?,chatMessages: null == chatMessages ? _self._chatMessages : chatMessages // ignore: cast_nullable_to_non_nullable
@@ -321,6 +325,8 @@ as bool,notifications: null == notifications ? _self._notifications : notificati
 as List<NotificationEntity>,loadingNotifications: null == loadingNotifications ? _self.loadingNotifications : loadingNotifications // ignore: cast_nullable_to_non_nullable
 as bool,attachmentsBeingUploaded: null == attachmentsBeingUploaded ? _self._attachmentsBeingUploaded : attachmentsBeingUploaded // ignore: cast_nullable_to_non_nullable
 as List<AttachmentItem>,pickingAttachment: null == pickingAttachment ? _self.pickingAttachment : pickingAttachment // ignore: cast_nullable_to_non_nullable
+as bool,priceGauge: freezed == priceGauge ? _self.priceGauge : priceGauge // ignore: cast_nullable_to_non_nullable
+as PriceGauge?,boostingSellPrice: null == boostingSellPrice ? _self.boostingSellPrice : boostingSellPrice // ignore: cast_nullable_to_non_nullable
 as bool,
   ));
 }
