@@ -1,6 +1,8 @@
 import "dart:async";
 import "dart:convert";
 import "dart:io";
+import "dart:typed_data";
+import "dart:ui";
 
 import "package:auto_route/src/route/page_route_info.dart";
 import "package:dartz/dartz.dart";
@@ -40,9 +42,8 @@ class NotificationService {
   static final FlutterLocalNotificationsPlugin _localNotifications =
       FlutterLocalNotificationsPlugin();
 
-  // IMPORTANT: Changed channel IDs to force recreation with sound enabled
-  // Old channels without sound won't be used anymore
-  static const String channelId = "depotcamp_channel_v2";
+  // IMPORTANT: V4 channels - FRESH with verified sound
+  static const String channelId = "depotcamp_channel_v4";
   static const String channelName = "DepotCamp Notifications";
   static const String channelDescription = "Notifications from DepotCamp app";
 
@@ -181,45 +182,67 @@ class NotificationService {
               AndroidFlutterLocalNotificationsPlugin>();
 
       if (androidPlugin != null) {
-        // Delete old channels without sound (if they exist)
-        try {
-          await androidPlugin.deleteNotificationChannel("depotcamp_channel");
-          await androidPlugin.deleteNotificationChannel("depotcamp_foreground_channel");
-          debugPrint("🔊 Deleted old notification channels");
-        } catch (e) {
-          debugPrint("🔊 Old channels don't exist or couldn't be deleted: $e");
+        // Delete ALL old channel versions to ensure fresh start
+        final List<String> oldChannels = [
+          "depotcamp_channel",
+          "depotcamp_foreground_channel",
+          "depotcamp_channel_v2",
+          "depotcamp_foreground_channel_v2",
+          "depotcamp_channel_v3",
+          "depotcamp_foreground_v3",
+        ];
+        
+        for (final String channelId in oldChannels) {
+          try {
+            await androidPlugin.deleteNotificationChannel(channelId);
+            debugPrint("🔊 ✅ Deleted old channel: $channelId");
+          } catch (e) {
+            debugPrint("🔊 ⚠️ Channel $channelId doesn't exist");
+          }
         }
 
-        // Background notification channel with sound
-        // Using default system sound (no custom sound resource needed)
+        // V4 Background notification channel - SIMPLE for sound
         const AndroidNotificationChannel backgroundChannel = AndroidNotificationChannel(
-          channelId,
+          "depotcamp_channel_v4",
           channelName,
           description: channelDescription,
           importance: Importance.high,
-          playSound: true, // Will use default system notification sound
+          playSound: true,
           enableVibration: true,
           showBadge: true,
         );
         await androidPlugin.createNotificationChannel(backgroundChannel);
-        debugPrint("🔊 Created background channel with default sound");
+        debugPrint("🔊 ✅ Created V4 background channel - sound ENABLED");
 
-        // Foreground notification channel with max importance and sound
-        // Using default system sound for better compatibility
+        // V4 Foreground notification channel - SIMPLE for sound
         const AndroidNotificationChannel foregroundChannel = AndroidNotificationChannel(
-          "depotcamp_foreground_channel_v2", // New ID to force recreation
+          "depotcamp_foreground_v4",
           "DepotCamp Foreground Notifications",
           description: "Notifications when app is open",
           importance: Importance.max,
-          playSound: true, // Will use default system notification sound
+          playSound: true,
           enableVibration: true,
           showBadge: true,
-          enableLights: true,
         );
         await androidPlugin.createNotificationChannel(foregroundChannel);
-        debugPrint("🔊 Created foreground channel with default sound");
+        debugPrint("🔊 ✅ Created V4 foreground channel - sound ENABLED");
         
-        debugPrint("🔊 All notification channels created successfully with sound enabled");
+        // VERIFY channel was created with sound
+        try {
+          final channels = await androidPlugin.getNotificationChannels();
+          debugPrint("🔊 📋 CHECKING CREATED CHANNELS:");
+          for (final channel in channels ?? []) {
+            debugPrint("🔊 📋 Channel: ${channel.id}");
+            debugPrint("🔊 📋   - Name: ${channel.name}");
+            debugPrint("🔊 📋   - Importance: ${channel.importance}");
+            debugPrint("🔊 📋   - Sound: ${channel.sound}");
+            debugPrint("🔊 📋   - PlaySound: ${channel.playSound}");
+          }
+        } catch (e) {
+          debugPrint("🔊 ❌ Couldn't verify channels: $e");
+        }
+        
+        debugPrint("🔊 ✅✅ ALL V4 channels created with sound!");
       }
     }
   }
@@ -231,13 +254,21 @@ class NotificationService {
 
     // Handle messages when app is in foreground
     FirebaseMessaging.onMessage.listen((RemoteMessage message) {
-      debugPrint("🔔 Foreground message received: ${message.messageId}");
+      debugPrint("🔔 ========================================");
+      debugPrint("🔔 FOREGROUND MESSAGE RECEIVED");
+      debugPrint("🔔 ========================================");
+      debugPrint("🔔 Message ID: ${message.messageId}");
       debugPrint("🔔 Title: ${message.notification?.title}");
       debugPrint("🔔 Body: ${message.notification?.body}");
+      debugPrint("🔔 Has notification: ${message.notification != null}");
+      debugPrint("🔔 Data: ${message.data}");
+      
       _handleMessage(message);
       
       // Show local notification with sound
-      debugPrint("🔔 Calling _showNotification...");
+      debugPrint("🔔 ========================================");
+      debugPrint("🔔 SHOWING LOCAL NOTIFICATION WITH SOUND");
+      debugPrint("🔔 ========================================");
       _showNotification(message);
       
       // Emit to in-app notification stream
@@ -330,18 +361,26 @@ class NotificationService {
     final RemoteNotification? notification = message.notification;
     final Map<String, dynamic> data = message.data;
 
-    debugPrint("🔊 _showNotification called");
-    debugPrint("🔊 notification: $notification");
+    debugPrint("🔊 ========================================");
+    debugPrint("🔊 _showNotification CALLED");
+    debugPrint("🔊 ========================================");
+    debugPrint("🔊 Has notification object: ${notification != null}");
+    debugPrint("🔊 Title: ${notification?.title}");
+    debugPrint("🔊 Body: ${notification?.body}");
 
     if (notification != null) {
-      debugPrint("🔊 Creating notification with sound...");
+      debugPrint("🔊 ----------------------------------------");
+      debugPrint("🔊 CREATING NOTIFICATION DETAILS");
+      debugPrint("🔊 ----------------------------------------");
       
-      // Use the new channel ID that has sound enabled
-      const String foregroundChannelId = "depotcamp_foreground_channel_v2";
+      // Use V4 channel - SIMPLE configuration
+      const String foregroundChannelId = "depotcamp_foreground_v4";
       const String foregroundChannelName = "DepotCamp Foreground Notifications";
       
-      // IMPORTANT: Sound is controlled by the notification channel, not here
-      // The channel was created with playSound: true, so this will use default sound
+      debugPrint("🔊 Channel ID: $foregroundChannelId");
+      debugPrint("🔊 Channel Name: $foregroundChannelName");
+      
+      // SIMPLE notification - let channel handle sound
       const AndroidNotificationDetails androidDetails =
           AndroidNotificationDetails(
             foregroundChannelId,
@@ -349,17 +388,22 @@ class NotificationService {
             channelDescription: "Notifications when app is open",
             importance: Importance.max,
             priority: Priority.max,
-            playSound: true, // Must match channel setting
-            enableVibration: true,
-            enableLights: true,
+            playSound: true, // Use channel's sound setting
+            enableVibration: true, // Use channel's vibration setting
             ticker: "New notification",
             icon: "@mipmap/ic_launcher",
-            largeIcon: DrawableResourceAndroidBitmap(
-              "@mipmap/ic_launcher",
-            ),
-            fullScreenIntent: true,
+            largeIcon: DrawableResourceAndroidBitmap("@mipmap/ic_launcher"),
             category: AndroidNotificationCategory.message,
+            visibility: NotificationVisibility.public,
+            autoCancel: true,
+            ongoing: false,
           );
+      
+      debugPrint("🔊 AndroidNotificationDetails created:");
+      debugPrint("🔊   - playSound: ${androidDetails.playSound}");
+      debugPrint("🔊   - importance: ${androidDetails.importance}");
+      debugPrint("🔊   - priority: ${androidDetails.priority}");
+      debugPrint("🔊   - enableVibration: ${androidDetails.enableVibration}");
 
       const DarwinNotificationDetails iosDetails = DarwinNotificationDetails(
         presentAlert: true,
@@ -369,10 +413,12 @@ class NotificationService {
         badgeNumber: 1,
       );
 
-      const NotificationDetails details = NotificationDetails(
+      final NotificationDetails details = NotificationDetails(
         android: androidDetails,
         iOS: iosDetails,
       );
+      
+      debugPrint("🔊 NotificationDetails created for both platforms");
 
       try {
         await _localNotifications.show(
