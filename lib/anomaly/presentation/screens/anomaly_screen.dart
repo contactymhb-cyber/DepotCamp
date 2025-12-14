@@ -4,7 +4,10 @@ import "package:depotcamp/anomaly/presentation/state/cubit/anomaly_cubit.dart";
 import "package:depotcamp/anomaly/presentation/state/cubit/anomaly_state.dart";
 import "package:depotcamp/anomaly/presentation/widgets/anomaly_empty_widget.dart";
 import "package:depotcamp/anomaly/presentation/widgets/anomaly_item_widget.dart";
+import "package:depotcamp/app/presentation/services/analytics_service.dart";
+import "package:depotcamp/app/presentation/services/crashlytics_service.dart";
 import "package:depotcamp/app/presentation/theme/colors_manager.dart";
+import "package:depotcamp/app_dependency_tree.dart";
 import "package:depotcamp/login/presentation/state/cubit/auth_cubit.dart";
 import "package:flutter/material.dart";
 import "package:flutter_bloc/flutter_bloc.dart";
@@ -29,11 +32,21 @@ class _AnomalyScreenState extends State<AnomalyScreen> {
     super.initState();
     _clientUid = context.read<AuthCubit>().currentUser?.uid;
     _loadAnomalies();
+    // Log screen view
+    getIt<AnalyticsService>().logScreenView(screenName: "Anomaly Screen");
   }
 
   void _loadAnomalies() {
     if (_clientUid != null) {
-      context.read<AnomalyCubit>().loadAnomalies(_clientUid!);
+      try {
+        context.read<AnomalyCubit>().loadAnomalies(_clientUid!);
+      } catch (e, stack) {
+        getIt<CrashlyticsService>().logError(
+          e,
+          stack,
+          reason: "Failed to load anomalies",
+        );
+      }
     }
   }
 
@@ -41,7 +54,17 @@ class _AnomalyScreenState extends State<AnomalyScreen> {
     if (_clientUid == null) return;
 
     setState(() => _isRefreshing = true);
-    await context.read<AnomalyCubit>().refresh(_clientUid!);
+    try {
+      await context.read<AnomalyCubit>().refresh(_clientUid!);
+      // Log refresh event
+      await getIt<AnalyticsService>().logAnomalyListRefreshed();
+    } catch (e, stack) {
+      getIt<CrashlyticsService>().logError(
+        e,
+        stack,
+        reason: "Failed to refresh anomalies",
+      );
+    }
     if (mounted) {
       setState(() => _isRefreshing = false);
     }
@@ -49,11 +72,24 @@ class _AnomalyScreenState extends State<AnomalyScreen> {
 
   void _markAsRead(Anomaly anomaly) {
     if (anomaly.isUnread && _clientUid != null) {
-      context.read<AnomalyCubit>().markAsRead(anomaly.id, _clientUid!);
+      try {
+        context.read<AnomalyCubit>().markAsRead(anomaly.id, _clientUid!);
+        // Log mark as read event
+        getIt<AnalyticsService>().logAnomalyMarkedAsRead(anomalyId: anomaly.id);
+      } catch (e, stack) {
+        getIt<CrashlyticsService>().logError(
+          e,
+          stack,
+          reason: "Failed to mark anomaly as read",
+        );
+      }
     }
   }
 
-  void _showImageViewer(Anomaly anomaly) {
+  Future<void> _showImageViewer(Anomaly anomaly) async {
+    // Log anomaly viewed event
+    await getIt<AnalyticsService>().logAnomalyViewed(anomalyId: anomaly.id);
+    
     // Mark as read when viewing image
     _markAsRead(anomaly);
 
@@ -209,7 +245,7 @@ class _AnomalyScreenState extends State<AnomalyScreen> {
                         final Anomaly anomaly = anomalies[index];
                         return AnomalyItemWidget(
                           anomaly: anomaly,
-                          onTap: () => _markAsRead(anomaly),
+                          onTap: () => _showImageViewer(anomaly),
                           onImageTap: () => _showImageViewer(anomaly),
                         );
                       },

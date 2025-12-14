@@ -1,5 +1,7 @@
 import "package:auto_route/auto_route.dart";
 import "package:dartz/dartz.dart" as dartz;
+import "package:depotcamp/anomaly/presentation/state/cubit/anomaly_cubit.dart";
+import "package:depotcamp/anomaly/presentation/state/cubit/anomaly_state.dart";
 import "package:depotcamp/app/domain/entities/app_version.dart";
 import "package:depotcamp/app/domain/usecases/get_app_version.dart";
 import "package:depotcamp/app/presentation/router/app_router.gr.dart";
@@ -362,16 +364,26 @@ class _AppHostScreenState extends State<AppHostScreen> {
                                     ).setActiveIndex(selected.tabIndex);
                                   },
                                 ),
-                                _DrawerItem(
-                                  tab: AppTab.anomaly,
-                                  active:
-                                      AutoTabsRouter.of(context).activeIndex ==
-                                      AppTab.anomaly.tabIndex,
-                                  onClick: (AppTab selected) {
-                                    _scaffoldKey.currentState?.closeDrawer();
-                                    AutoTabsRouter.of(
-                                      context,
-                                    ).setActiveIndex(selected.tabIndex);
+                                BlocBuilder<AnomalyCubit, AnomalyState>(
+                                  builder: (BuildContext context, AnomalyState anomalyState) {
+                                    final int unreadCount = anomalyState.maybeWhen(
+                                      loaded: (anomalies, count) => count,
+                                      orElse: () => 0,
+                                    );
+                                    
+                                    return _DrawerItem(
+                                      tab: AppTab.anomaly,
+                                      active:
+                                          AutoTabsRouter.of(context).activeIndex ==
+                                          AppTab.anomaly.tabIndex,
+                                      badgeCount: unreadCount,
+                                      onClick: (AppTab selected) {
+                                        _scaffoldKey.currentState?.closeDrawer();
+                                        AutoTabsRouter.of(
+                                          context,
+                                        ).setActiveIndex(selected.tabIndex);
+                                      },
+                                    );
                                   },
                                 ),
                                 _DrawerItem(

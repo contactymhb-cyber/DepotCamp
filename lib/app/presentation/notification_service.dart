@@ -39,7 +39,9 @@ class NotificationService {
   static final FlutterLocalNotificationsPlugin _localNotifications =
       FlutterLocalNotificationsPlugin();
 
-  static const String channelId = "depotcamp_channel";
+  // IMPORTANT: Changed channel IDs to force recreation with sound enabled
+  // Old channels without sound won't be used anymore
+  static const String channelId = "depotcamp_channel_v2";
   static const String channelName = "DepotCamp Notifications";
   static const String channelDescription = "Notifications from DepotCamp app";
 
@@ -127,32 +129,45 @@ class NotificationService {
               AndroidFlutterLocalNotificationsPlugin>();
 
       if (androidPlugin != null) {
-        // Background notification channel
+        // Delete old channels without sound (if they exist)
+        try {
+          await androidPlugin.deleteNotificationChannel("depotcamp_channel");
+          await androidPlugin.deleteNotificationChannel("depotcamp_foreground_channel");
+          debugPrint("🔊 Deleted old notification channels");
+        } catch (e) {
+          debugPrint("🔊 Old channels don't exist or couldn't be deleted: $e");
+        }
+
+        // Background notification channel with sound
+        // Using default system sound (no custom sound resource needed)
         const AndroidNotificationChannel backgroundChannel = AndroidNotificationChannel(
           channelId,
           channelName,
           description: channelDescription,
           importance: Importance.high,
-          playSound: true,
+          playSound: true, // Will use default system notification sound
           enableVibration: true,
           showBadge: true,
         );
         await androidPlugin.createNotificationChannel(backgroundChannel);
+        debugPrint("🔊 Created background channel with default sound");
 
-        // Foreground notification channel with max importance for sound
+        // Foreground notification channel with max importance and sound
+        // Using default system sound for better compatibility
         const AndroidNotificationChannel foregroundChannel = AndroidNotificationChannel(
-          "depotcamp_foreground_channel",
+          "depotcamp_foreground_channel_v2", // New ID to force recreation
           "DepotCamp Foreground Notifications",
           description: "Notifications when app is open",
           importance: Importance.max,
-          playSound: true,
+          playSound: true, // Will use default system notification sound
           enableVibration: true,
           showBadge: true,
           enableLights: true,
         );
         await androidPlugin.createNotificationChannel(foregroundChannel);
+        debugPrint("🔊 Created foreground channel with default sound");
         
-        debugPrint("🔊 Notification channels created successfully");
+        debugPrint("🔊 All notification channels created successfully with sound enabled");
       }
     }
   }
@@ -269,10 +284,12 @@ class NotificationService {
     if (notification != null) {
       debugPrint("🔊 Creating notification with sound...");
       
-      // Use a unique channel for foreground notifications with sound
-      const String foregroundChannelId = "depotcamp_foreground_channel";
+      // Use the new channel ID that has sound enabled
+      const String foregroundChannelId = "depotcamp_foreground_channel_v2";
       const String foregroundChannelName = "DepotCamp Foreground Notifications";
       
+      // IMPORTANT: Sound is controlled by the notification channel, not here
+      // The channel was created with playSound: true, so this will use default sound
       const AndroidNotificationDetails androidDetails =
           AndroidNotificationDetails(
             foregroundChannelId,
@@ -280,7 +297,7 @@ class NotificationService {
             channelDescription: "Notifications when app is open",
             importance: Importance.max,
             priority: Priority.max,
-            playSound: true,
+            playSound: true, // Must match channel setting
             enableVibration: true,
             enableLights: true,
             ticker: "New notification",

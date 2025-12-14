@@ -45,5 +45,14 @@ end
 post_install do |installer|
   installer.pods_project.targets.each do |target|
     flutter_additional_ios_build_settings(target)
+    
+    # Enable debug symbols for Crashlytics
+    target.build_configurations.each do |config|
+      # Ensure dSYMs are generated for all configurations
+      config.build_settings['DEBUG_INFORMATION_FORMAT'] = 'dwarf-with-dsym'
+      
+      # Disable bitcode (not needed for Crashlytics and reduces upload size)
+      config.build_settings['ENABLE_BITCODE'] = 'NO'
+    end
   end
 end

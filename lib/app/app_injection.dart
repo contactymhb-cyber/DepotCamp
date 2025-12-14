@@ -6,7 +6,10 @@ import "package:depotcamp/app/data/repository/app_repository_impl.dart";
 import "package:depotcamp/app/domain/repository/app_repository.dart";
 import "package:depotcamp/app/domain/usecases/get_app_version.dart";
 import "package:depotcamp/app/presentation/notification_service.dart";
+import "package:depotcamp/app/presentation/services/analytics_service.dart";
+import "package:depotcamp/app/presentation/services/crashlytics_service.dart";
 import "package:dio/dio.dart";
+import "package:firebase_analytics/firebase_analytics.dart";
 import "package:firebase_auth/firebase_auth.dart";
 import "package:firebase_core/firebase_core.dart";
 import "package:firebase_crashlytics/firebase_crashlytics.dart";
@@ -19,6 +22,7 @@ void injectAppDependencies(
   GetIt getIt, {
   required FirebaseApp firebaseApp,
   required FirebaseCrashlytics crashlytics,
+  required FirebaseAnalytics analytics,
   required FirebaseAuth firebaseAuth,
   required FirebaseFirestore firestore,
   required FirebaseMessaging firebaseMessaging,
@@ -27,10 +31,21 @@ void injectAppDependencies(
   // Register Firebase instances (global infrastructure)
   getIt.registerSingleton<FirebaseApp>(firebaseApp);
   getIt.registerSingleton<FirebaseCrashlytics>(crashlytics);
+  getIt.registerSingleton<FirebaseAnalytics>(analytics);
   getIt.registerSingleton<FirebaseAuth>(firebaseAuth);
   getIt.registerSingleton<FirebaseFirestore>(firestore);
   getIt.registerSingleton<FirebaseMessaging>(firebaseMessaging);
   getIt.registerSingleton<FirebaseStorage>(firebaseStorage);
+
+  // Register Crashlytics Service
+  getIt.registerSingleton<CrashlyticsService>(
+    CrashlyticsService(crashlytics: crashlytics),
+  );
+
+  // Register Analytics Service
+  getIt.registerSingleton<AnalyticsService>(
+    AnalyticsService(analytics: analytics),
+  );
   // Register Dio with interceptors
   getIt.registerSingleton<Dio>(
     Dio()

@@ -1,4 +1,7 @@
 import "package:dartz/dartz.dart";
+import "package:depotcamp/app/presentation/services/analytics_service.dart";
+import "package:depotcamp/app/presentation/services/crashlytics_service.dart";
+import "package:depotcamp/app_dependency_tree.dart";
 import "package:depotcamp/login/domain/entities/params.dart";
 import "package:depotcamp/login/domain/entities/user_entity.dart";
 import "package:depotcamp/login/domain/usecases/get_current_user.dart";
@@ -36,22 +39,66 @@ class AuthCubit extends Cubit<AuthState> {
   /// 🔐 Login
   Future<void> login({required String email, required String password}) async {
     emit(const AuthState.loading());
-    final Either<String, UserEntity> result = await _useCaseLogin(
-      ParamsLogin(email: email, password: password),
-    );
-    result.fold(
-      (String failure) => emit(AuthState.error(failure)),
-      (UserEntity user) => emit(const AuthState.authenticated()),
-    );
+    try {
+      final Either<String, UserEntity> result = await _useCaseLogin(
+        ParamsLogin(email: email, password: password),
+      );
+      result.fold(
+        (String failure) {
+          getIt<CrashlyticsService>().log("Login failed: $failure");
+          getIt<AnalyticsService>().logError(
+            errorType: "login_error",
+            errorMessage: failure,
+            screenName: "Login Screen",
+          );
+          emit(AuthState.error(failure));
+        },
+        (UserEntity user) {
+          // Log successful login
+          getIt<AnalyticsService>().logLogin("email");
+          getIt<CrashlyticsService>().setUserId(user.uid);
+          getIt<AnalyticsService>().setUserId(user.uid);
+          if (user.email != null) {
+            getIt<AnalyticsService>().setUserProperty(
+              name: "user_email",
+              value: user.email!,
+            );
+          }
+          emit(const AuthState.authenticated());
+        },
+      );
+    } catch (e, stack) {
+      getIt<CrashlyticsService>().logError(
+        e,
+        stack,
+        reason: "Login exception",
+        fatal: false,
+      );
+      emit(AuthState.error(e.toString()));
+    }
   }
 
   /// 🚪 Logout
   Future<void> logout() async {
-    final Either<String, void> result = await _useCaseLogout();
-    result.fold(
-      (String failure) => emit(AuthState.error(failure)),
-      (_) => emit(const AuthState.unauthenticated()),
-    );
+    try {
+      getIt<AnalyticsService>().logLogout();
+      final Either<String, void> result = await _useCaseLogout();
+      result.fold(
+        (String failure) {
+          getIt<CrashlyticsService>().log("Logout failed: $failure");
+          emit(AuthState.error(failure));
+        },
+        (_) => emit(const AuthState.unauthenticated()),
+      );
+    } catch (e, stack) {
+      getIt<CrashlyticsService>().logError(
+        e,
+        stack,
+        reason: "Logout exception",
+        fatal: false,
+      );
+      emit(AuthState.error(e.toString()));
+    }
   }
 
   /// 🔎 Check current session

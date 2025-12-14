@@ -28,9 +28,10 @@
             android:value="AIzaSyDPaKhwLHDJqbEa1yrkLt_nm75ZHmjtPpY"/>
 
         <!-- Firebase notifications -->
+        <!-- IMPORTANT: Updated channel ID to match new channel with sound enabled -->
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_channel_id"
-            android:value="depotcamp_channel"/>
+            android:value="depotcamp_channel_v2"/>
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_icon"
             android:value="@mipmap/ic_launcher"/>
