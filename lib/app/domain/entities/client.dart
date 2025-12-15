@@ -7,6 +7,7 @@ class Client {
   final bool isModeHivernage;
   final bool isModeChargeComplete;
   final bool isModeTestEtancheite;
+  final bool lockNonScheduledVisitors;
   final VehicleStatus vehicleStatus;
   final String vehicleBrand;
   final String vehicleModel;
@@ -28,6 +29,7 @@ class Client {
     required this.isModeHivernage,
     required this.isModeChargeComplete,
     required this.isModeTestEtancheite,
+    required this.lockNonScheduledVisitors,
     required this.vehicleStatus,
     required this.vehicleBrand,
     required this.vehicleModel,
@@ -50,6 +52,7 @@ class Client {
     bool? isModeHivernage,
     bool? isModeChargeComplete,
     bool? isModeTestEtancheite,
+    bool? lockNonScheduledVisitors,
     VehicleStatus? vehicleStatus,
     String? vehicleBrand,
     String? vehicleModel,
@@ -70,6 +73,7 @@ class Client {
       isModeHivernage: isModeHivernage ?? this.isModeHivernage,
       isModeChargeComplete: isModeChargeComplete ?? this.isModeChargeComplete,
       isModeTestEtancheite: isModeTestEtancheite ?? this.isModeTestEtancheite,
+      lockNonScheduledVisitors: lockNonScheduledVisitors ?? this.lockNonScheduledVisitors,
       vehicleStatus: vehicleStatus ?? this.vehicleStatus,
       vehicleBrand: vehicleBrand ?? this.vehicleBrand,
       vehicleModel: vehicleModel ?? this.vehicleModel,
@@ -86,7 +90,7 @@ class Client {
   String get fullName => "$firstName $lastName".toUpperCase();
 
   @override
-  String toString() => "Client{id: $id, firstName: $firstName, lastName: $lastName, email: $email, phone: $phone, isModeHivernage: $isModeHivernage, isModeChargeComplete: $isModeChargeComplete, isModeTestEtancheite: $isModeTestEtancheite, vehicleStatus: $vehicleStatus, vehicleBrand: $vehicleBrand, vehicleModel: $vehicleModel, vehiclePlate: $vehiclePlate, vehicleLocationLat: $vehicleLocationLat, vehicleLocationLng: $vehicleLocationLng, sellPrice: $sellPrice, immediateSellPrice: $immediateSellPrice, referralPlate1: $referralPlate1, referralPlate2: $referralPlate2, referralPlate3: $referralPlate3}";
+  String toString() => "Client{id: $id, firstName: $firstName, lastName: $lastName, email: $email, phone: $phone, isModeHivernage: $isModeHivernage, isModeChargeComplete: $isModeChargeComplete, isModeTestEtancheite: $isModeTestEtancheite, lockNonScheduledVisitors: $lockNonScheduledVisitors, vehicleStatus: $vehicleStatus, vehicleBrand: $vehicleBrand, vehicleModel: $vehicleModel, vehiclePlate: $vehiclePlate, vehicleLocationLat: $vehicleLocationLat, vehicleLocationLng: $vehicleLocationLng, sellPrice: $sellPrice, immediateSellPrice: $immediateSellPrice, referralPlate1: $referralPlate1, referralPlate2: $referralPlate2, referralPlate3: $referralPlate3}";
 }
 
 enum VehicleStatus { enVente, vendu }

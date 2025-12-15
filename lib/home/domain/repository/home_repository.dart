@@ -38,6 +38,7 @@ abstract class HomeRepository {
     bool? isModeHivernage,
     bool? isModeChargeComplete,
     bool? isModeTestEtancheite,
+    bool? lockNonScheduledVisitors,
   });
 
   Future<Either<Failure, String>> updateReferrals({

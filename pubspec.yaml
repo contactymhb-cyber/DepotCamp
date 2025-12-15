@@ -69,3 +69,8 @@ flutter:
   assets:
     - assets/icons/
     - assets/images/
+  
+  fonts:
+    - family: ArialRounded
+      fonts:
+        - asset: assets/fonts/arial-rounded.ttf

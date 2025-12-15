@@ -89,6 +89,7 @@ class HomeRepositoryImpl implements HomeRepository {
     bool? isModeHivernage,
     bool? isModeChargeComplete,
     bool? isModeTestEtancheite,
+    bool? lockNonScheduledVisitors,
   }) async {
     try {
       final String message = await _sourceApi.setMode(
@@ -96,6 +97,7 @@ class HomeRepositoryImpl implements HomeRepository {
         isModeHivernage: isModeHivernage,
         isModeChargeComplete: isModeChargeComplete,
         isModeTestEtancheite: isModeTestEtancheite,
+        lockNonScheduledVisitors: lockNonScheduledVisitors,
       );
       return Right(message);
     } catch (e, st) {

@@ -345,6 +345,7 @@ class HomeCubit extends Cubit<HomeState> {
     bool? isModeHivernage,
     bool? isModeChargeComplete,
     bool? isModeTestEtancheite,
+    bool? lockNonScheduledVisitors,
   }) async {
     final String? uid = getCurrentUserId();
     if (uid == null) return;
@@ -356,6 +357,7 @@ class HomeCubit extends Cubit<HomeState> {
         isModeHivernage: isModeHivernage,
         isModeChargeComplete: isModeChargeComplete,
         isModeTestEtancheite: isModeTestEtancheite,
+        lockNonScheduledVisitors: lockNonScheduledVisitors,
       ),
     );
     result.fold(

@@ -24,6 +24,7 @@ abstract class HomeSourceApi {
     bool? isModeHivernage,
     bool? isModeChargeComplete,
     bool? isModeTestEtancheite,
+    bool? lockNonScheduledVisitors,
   });
 
   Future<String> updateReferrals({
@@ -232,13 +233,15 @@ class HomeSourceApiImpl implements HomeSourceApi {
     bool? isModeHivernage,
     bool? isModeChargeComplete,
     bool? isModeTestEtancheite,
+    bool? lockNonScheduledVisitors,
   }) async {
     if (uid.trim().isEmpty) {
       throw Exception("UID est requis");
     }
     if (isModeHivernage == null &&
         isModeChargeComplete == null &&
-        isModeTestEtancheite == null) {
+        isModeTestEtancheite == null &&
+        lockNonScheduledVisitors == null) {
       throw Exception("Au moins un mode doit être activé");
     }
 
@@ -252,6 +255,9 @@ class HomeSourceApiImpl implements HomeSourceApi {
     }
     if (isModeTestEtancheite != null) {
       data["isModeTestEtancheite"] = isModeTestEtancheite;
+    }
+    if (lockNonScheduledVisitors != null) {
+      data["lockNonScheduledVisitors"] = lockNonScheduledVisitors;
     }
 
     try {

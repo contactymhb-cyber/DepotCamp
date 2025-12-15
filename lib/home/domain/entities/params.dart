@@ -29,12 +29,14 @@ class ParamsSetMode extends Params {
   final bool? isModeHivernage;
   final bool? isModeChargeComplete;
   final bool? isModeTestEtancheite;
+  final bool? lockNonScheduledVisitors;
 
   const ParamsSetMode({
     required this.uid,
     this.isModeHivernage,
     this.isModeChargeComplete,
     this.isModeTestEtancheite,
+    this.lockNonScheduledVisitors,
   });
 }
 

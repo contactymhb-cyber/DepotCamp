@@ -25,20 +25,15 @@ class _ModeScreenState extends State<ModeScreen> {
 
   @override
   Widget build(BuildContext context) => BlocListener<HomeCubit, HomeState>(
+      listenWhen: (HomeState previous, HomeState current) {
+        // Only listen when alerts actually change (not on every state update)
+        return previous.alertSuccess != current.alertSuccess ||
+            previous.alertFailure != current.alertFailure;
+      },
       listener: (BuildContext context, HomeState state) {
         // Reset currently updating mode when update is complete
         if (!state.updatingMode) {
           _currentlyUpdatingMode = null;
-        }
-
-        // Handle alerts with debouncing to prevent multiple messages
-        if (state.alertSuccess != null) {
-          showSuccessSnackbar(context, state.alertSuccess!);
-          context.read<HomeCubit>().clearAlerts();
-        }
-        if (state.alertFailure != null) {
-          showErrorSnackbar(context, state.alertFailure!);
-          context.read<HomeCubit>().clearAlerts();
         }
       },
       child: Scaffold(
@@ -142,16 +137,37 @@ class _ModeScreenState extends State<ModeScreen> {
                             _currentlyUpdatingMode == "etancheite",
                       ),
 
+                      verticalSpace(16),
+
+                      // ==== Vérrouiller ====
+                      ModeToggleTile(
+                        icon: "assets/icons/padlock.png",
+                        title: "Vérrouiller*",
+                        description:
+                        "Vérrouiller l'accès à mon véhicule, aux visiteurs sans rendez-vous.",
+                        value: client?.lockNonScheduledVisitors ?? false,
+                        onChanged: (bool val) {
+                          _currentlyUpdatingMode = "lockVisitors";
+                          context.read<HomeCubit>().setMode(
+                            lockNonScheduledVisitors: val,
+                          );
+                        },
+                        isUpdating:
+                        state.updatingMode &&
+                            _currentlyUpdatingMode == "lockVisitors",
+                      ),
+
                       verticalSpace(15),
 
                       // ==== Footer note ====
                       Text(
-                        "*Une fois cochée, la demande est aussitôt envoyée à nos techniciens qui s'occuperont de votre demande dans les plus brefs délais. Nous vous garantissons la bonne exécution de votre demande sous un délai maximum de 5 jours ouvrés.",
+                        // "*Une fois cochée, la demande est aussitôt envoyée à nos techniciens qui s'occuperont de votre demande dans les plus brefs délais. Nous vous garantissons la bonne exécution de votre demande sous un délai maximum de 5 jours ouvrés.",
+                        "Une fois cochée, votre demande sera traitée par nos techniciens sous un délai de 72 heures ouvrées.",
                         style: CustomTextStyles.font14GreyRegular,
                         textAlign: TextAlign.start,
                       ),
 
-                      verticalSpace(15),
+                      verticalSpace(48),
                     ],
                   ),
                 ),

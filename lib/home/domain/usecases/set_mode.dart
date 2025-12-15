@@ -19,6 +19,7 @@ class UseCaseSetMode
       isModeHivernage: param.isModeHivernage,
       isModeChargeComplete: param.isModeChargeComplete,
       isModeTestEtancheite: param.isModeTestEtancheite,
+      lockNonScheduledVisitors: param.lockNonScheduledVisitors,
     );
 
     return result.fold((Failure failure) {

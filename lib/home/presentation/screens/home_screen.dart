@@ -595,9 +595,11 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                   ),
                   // Removed verticalSpace(10) to eliminate gap between text and card
-                  
+
                   // ==== Price Gauge Section (positioned here, before price display) ====
-                  if (!isSold && state.priceGauge != null && client.sellPrice != null)
+                  if (!isSold &&
+                      state.priceGauge != null &&
+                      client.sellPrice != null)
                     Column(
                       children: <Widget>[
                         // Price Level Message Card (green card at top)
@@ -621,7 +623,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         verticalSpace(20),
                       ],
                     ),
-                  
+
                   if (isSold)
                     Container(
                       padding: EdgeInsets.all(16.w),
@@ -747,15 +749,16 @@ class _HomeScreenState extends State<HomeScreen> {
                                     horizontal: 20.w,
                                   ),
                                 ),
-                                onPressed: state.priceGauge != null &&
+                                onPressed:
+                                    state.priceGauge != null &&
                                         !isSold &&
                                         client.sellPrice != null &&
                                         !state.boostingSellPrice
                                     ? () => _showBoostConfirmationDialog(
-                                          context,
-                                          state,
-                                          client,
-                                        )
+                                        context,
+                                        state,
+                                        client,
+                                      )
                                     : null,
                                 child: Row(
                                   mainAxisSize: MainAxisSize.min,
@@ -803,7 +806,8 @@ class _HomeScreenState extends State<HomeScreen> {
                                     horizontal: 24.w,
                                   ),
                                 ),
-                                onPressed: !isSold && _currentSliderValue != null
+                                onPressed:
+                                    !isSold && _currentSliderValue != null
                                     ? () {
                                         _showPriceChangeConfirmation(
                                           _currentSliderValue!,
@@ -847,13 +851,15 @@ class _HomeScreenState extends State<HomeScreen> {
                   Padding(
                     padding: EdgeInsets.symmetric(horizontal: 24.w),
                     child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
                         Text(
                           "A tout moment, utilisez ce curseur pour ajuster votre prix net vendeur si nécessaire.",
-                          textAlign: TextAlign.center,
-                          style: GoogleFonts.poppins(
-                            fontSize: 13.sp,
-                            fontWeight: FontWeight.w500,
+                          textAlign: TextAlign.start,
+                          style: TextStyle(
+                            fontFamily: "ArialRounded",
+                            fontSize: 18.sp,
+                            fontWeight: FontWeight.w700,
                             color: ColorsManager.mainBlueColor,
                             height: 1.4,
                           ),
@@ -861,9 +867,10 @@ class _HomeScreenState extends State<HomeScreen> {
                         SizedBox(height: 4.h),
                         Text(
                           "*prix net vendeur, vous revenant.",
-                          textAlign: TextAlign.center,
-                          style: GoogleFonts.poppins(
-                            fontSize: 12.sp,
+                          textAlign: TextAlign.start,
+                          style: TextStyle(
+                            fontFamily: "ArialRounded",
+                            fontSize: 14.sp,
                             fontWeight: FontWeight.w400,
                             color: ColorsManager.mainBlueColor,
                             fontStyle: FontStyle.italic,
@@ -1016,11 +1023,22 @@ class _HomeScreenState extends State<HomeScreen> {
 
                         // Moved footer note inside the container
                         Text(
-                          "Attention, votre paiement sera effectué en instantané dans les 24h sur votre compte bancaire.\n*prix net vendeur, vous revenant.",
+                          "Attention, votre paiement sera effectué en instantané dans les 24h sur votre compte bancaire.",
                           textAlign: TextAlign.start,
-                          style: GoogleFonts.poppins(
-                            fontSize: 15.sp,
+                          style: TextStyle(
+                            fontFamily: "ArialRounded",
+                            fontSize: 18.sp,
                             fontWeight: FontWeight.bold,
+                            color: ColorsManager.mainGreenColor,
+                          ),
+                        ),
+                        Text(
+                          "sous réserve d’acceptation de la part de Dépôt Camp.",
+                          textAlign: TextAlign.start,
+                          style: TextStyle(
+                            fontFamily: "ArialRounded",
+                            fontSize: 14.sp,
+                            fontWeight: FontWeight.w400,
                             color: ColorsManager.mainGreenColor,
                           ),
                         ),
@@ -1069,7 +1087,6 @@ class _HomeScreenState extends State<HomeScreen> {
       ],
     );
   }
-
 }
 
 String? validatePrice(String? value) {
