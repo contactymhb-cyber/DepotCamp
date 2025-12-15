@@ -92,6 +92,9 @@ extension FlavorExtensions on Flavor {
   String get apiBoostSell => "$_baseUrl/boostSell";
   String get apiGetClientAnomalies => "$_baseUrl/getClientAnomalies";
   String get apiMarkAnomalyAsRead => "$_baseUrl/markAnomalyAsRead";
+  String get apiGetActiveOffer => "$_baseUrl/getActiveOffer";
+  String get apiAcceptOffer => "$_baseUrl/acceptOffer";
+  String get apiRejectOffer => "$_baseUrl/rejectOffer";
 }
 
 extension _StringExtensions on String {

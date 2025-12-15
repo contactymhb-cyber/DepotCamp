@@ -1,6 +1,11 @@
 import "package:auto_route/auto_route.dart";
 import "package:depotcamp/app/presentation/router/app_router.gr.dart";
+import "package:depotcamp/app_dependency_tree.dart";
 import "package:depotcamp/login/presentation/state/cubit/auth_cubit.dart";
+import "package:depotcamp/offers/domain/entities/offer.dart";
+import "package:depotcamp/offers/domain/entities/params.dart";
+import "package:depotcamp/offers/domain/usecases/get_active_offer.dart";
+import "package:firebase_auth/firebase_auth.dart";
 import "package:flutter/material.dart";
 import "package:flutter_bloc/flutter_bloc.dart";
 import "package:flutter_screenutil/flutter_screenutil.dart";
@@ -36,11 +41,61 @@ class _SplashScreenState extends State<SplashScreen> {
       body: BlocListener<AuthCubit, AuthState>(
         listener: (BuildContext context, AuthState state) {
           state.whenOrNull(
-            authenticated: () {
-              context.router.pushAndPopUntil(
-                const HomeRoute(),
-                predicate: (_) => false,
-              );
+            authenticated: () async {
+              // Check for active offer before navigating to home
+              final String? userId =
+                  getIt<FirebaseAuth>().currentUser?.uid;
+
+              if (userId != null) {
+                try {
+                  final result = await getIt<UseCaseGetActiveOffer>()(
+                    ParamsGetActiveOffer(clientUid: userId),
+                  );
+
+                  result.fold(
+                    (String failure) {
+                      // No active offer or error, continue to home
+                      if (mounted) {
+                        context.router.pushAndPopUntil(
+                          const HomeRoute(),
+                          predicate: (_) => false,
+                        );
+                      }
+                    },
+                    (Offer? offer) {
+                      if (offer != null && mounted) {
+                        // Active offer exists, navigate to offer screen
+                        context.router.pushAndPopUntil(
+                          const OfferRoute(),
+                          predicate: (_) => false,
+                        );
+                      } else if (mounted) {
+                        // No active offer, continue to home
+                        context.router.pushAndPopUntil(
+                          const HomeRoute(),
+                          predicate: (_) => false,
+                        );
+                      }
+                    },
+                  );
+                } catch (e) {
+                  // Error checking offers, continue to home
+                  if (mounted) {
+                    context.router.pushAndPopUntil(
+                      const HomeRoute(),
+                      predicate: (_) => false,
+                    );
+                  }
+                }
+              } else {
+                // No user, navigate to home anyway (shouldn't happen)
+                if (mounted) {
+                  context.router.pushAndPopUntil(
+                    const HomeRoute(),
+                    predicate: (_) => false,
+                  );
+                }
+              }
             },
             unauthenticated: () {
               context.router.pushAndPopUntil(

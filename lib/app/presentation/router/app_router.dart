@@ -8,6 +8,7 @@ class AppRouter extends RootStackRouter {
   List<AutoRoute> get routes => <AutoRoute>[
     AutoRoute(initial: true, page: SplashRoute.page, path: "/splash"),
     AutoRoute(page: LoginRoute.page, path: "/login"),
+    AutoRoute(page: OfferRoute.page, path: "/offer"),
     AutoRoute(
       page: AppHostRoute.page,
       path: "/main-host",

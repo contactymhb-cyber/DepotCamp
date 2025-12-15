@@ -472,7 +472,13 @@ class NotificationService {
 
   // Navigate based on notification data
   static void _navigateBasedOnData(Map<String, dynamic> data) {
-    if (data["type"] == "chat") {
+    if (data["type"] == "offer") {
+      // Navigate to offer screen and clear stack (blocking navigation)
+      appRouter.pushAndPopUntil(
+        const OfferRoute(),
+        predicate: (_) => false,
+      );
+    } else if (data["type"] == "chat") {
       appRouter.push(const AppHostRoute(children: <PageRouteInfo<Object?>>[ChatRoute()]));
     } else if (data["type"] == "anomaly") {
       // Navigate to anomaly host screen for anomaly notifications

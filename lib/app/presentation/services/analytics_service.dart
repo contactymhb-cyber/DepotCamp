@@ -241,4 +241,46 @@ class AnalyticsService {
   Future<void> logSearch({required String searchTerm}) async {
     await _analytics.logSearch(searchTerm: searchTerm);
   }
+
+  // ==================== OFFER EVENTS ====================
+
+  Future<void> logOfferViewed(String offerId, double price) async {
+    await logEvent(
+      name: "offer_viewed",
+      parameters: <String, Object>{
+        "offer_id": offerId,
+        "price": price,
+      },
+    );
+  }
+
+  Future<void> logOfferAccepted(String offerId, double price) async {
+    await logEvent(
+      name: "offer_accepted",
+      parameters: <String, Object>{
+        "offer_id": offerId,
+        "price": price,
+      },
+    );
+  }
+
+  Future<void> logOfferRejected(String offerId, double price) async {
+    await logEvent(
+      name: "offer_rejected",
+      parameters: <String, Object>{
+        "offer_id": offerId,
+        "price": price,
+      },
+    );
+  }
+
+  Future<void> logOfferExpired(String offerId, double price) async {
+    await logEvent(
+      name: "offer_expired",
+      parameters: <String, Object>{
+        "offer_id": offerId,
+        "price": price,
+      },
+    );
+  }
 }

@@ -5,6 +5,7 @@ import "package:depotcamp/app/presentation/theme/colors_manager.dart";
 import "package:depotcamp/app_dependency_tree.dart";
 import "package:depotcamp/home/presentation/state/cubit/home_cubit.dart";
 import "package:depotcamp/login/presentation/state/cubit/auth_cubit.dart";
+import "package:depotcamp/offers/presentation/state/cubit/offer_cubit.dart";
 import "package:flutter/material.dart";
 import "package:flutter_bloc/flutter_bloc.dart";
 import "package:flutter_screenutil/flutter_screenutil.dart";
@@ -149,6 +150,9 @@ class _DepotCampAppState extends State<DepotCampApp> {
         ),
         BlocProvider<AnomalyCubit>(
           create: (BuildContext context) => getIt<AnomalyCubit>(),
+        ),
+        BlocProvider<OfferCubit>(
+          create: (BuildContext context) => getIt<OfferCubit>(),
         ),
       ],
       child: ScreenUtilInit(

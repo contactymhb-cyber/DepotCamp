@@ -4,6 +4,7 @@ import "package:depotcamp/app/app_injection.dart";
 import "package:depotcamp/chat/chat_injection.dart";
 import "package:depotcamp/home/home_injection.dart";
 import "package:depotcamp/login/login_injection.dart";
+import "package:depotcamp/offers/offers_injection.dart";
 import "package:firebase_analytics/firebase_analytics.dart";
 import "package:firebase_auth/firebase_auth.dart";
 import "package:firebase_core/firebase_core.dart";
@@ -38,4 +39,5 @@ Future<void> initAppDependencies({
   injectHomeDependencies(getIt);
   injectChatDependencies(getIt);
   setupAnomalyInjection();
+  setupOffersInjection();
 }
