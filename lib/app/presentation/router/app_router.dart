@@ -9,6 +9,10 @@ class AppRouter extends RootStackRouter {
     AutoRoute(initial: true, page: SplashRoute.page, path: "/splash"),
     AutoRoute(page: LoginRoute.page, path: "/login"),
     AutoRoute(page: OfferRoute.page, path: "/offer"),
+    AutoRoute(page: LavageRoute.page, path: "/lavage"),
+    AutoRoute(page: PhotoshootRoute.page, path: "/photoshoot"),
+    AutoRoute(page: VehicleOnlineRoute.page, path: "/vehicle-online"),
+    AutoRoute(page: NewVisitRoute.page, path: "/new-visit"),
     AutoRoute(
       page: AppHostRoute.page,
       path: "/main-host",

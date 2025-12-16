@@ -1,14 +1,14 @@
 import "dart:async";
 import "dart:convert";
 import "dart:io";
-import "dart:typed_data";
-import "dart:ui";
 
 import "package:auto_route/src/route/page_route_info.dart";
 import "package:dartz/dartz.dart";
 import "package:depotcamp/app/domain/repository/app_repository.dart";
+import "package:depotcamp/app/presentation/environment.dart";
 import "package:depotcamp/app/presentation/router/app_router.gr.dart";
 import "package:depotcamp/app/presentation/screens/depot_camp_app.dart";
+import "package:dio/dio.dart";
 import "package:firebase_auth/firebase_auth.dart";
 import "package:firebase_core/firebase_core.dart";
 import "package:firebase_messaging/firebase_messaging.dart";
@@ -471,25 +471,93 @@ class NotificationService {
   }
 
   // Navigate based on notification data
-  static void _navigateBasedOnData(Map<String, dynamic> data) {
-    if (data["type"] == "offer") {
+  static void _navigateBasedOnData(Map<String, dynamic> data) async {
+    final String type = data["type"] ?? "";
+    final String notificationId = data["notificationId"] ?? "";
+    final String clientUid = data["clientUid"] ?? "";
+
+    debugPrint("🔔 Notification clicked - Type: $type, NotificationId: $notificationId");
+
+    // Handle offer notifications - mark as read AND navigate to offer screen
+    if (type == "offer" || type == "offerReminder") {
+      debugPrint("🔔 Offer notification clicked - marking as read and navigating to offer screen");
+      if (notificationId.isNotEmpty && clientUid.isNotEmpty) {
+        await _markNotificationAsRead(notificationId, clientUid);
+      }
       // Navigate to offer screen and clear stack (blocking navigation)
       appRouter.pushAndPopUntil(
         const OfferRoute(),
         predicate: (_) => false,
       );
-    } else if (data["type"] == "chat") {
+      debugPrint("✅ Navigated to offer screen");
+      return;
+    }
+
+    // Handle scheduled notifications - mark as read AND navigate
+    if (type == "lavage" || type == "photoshoot" || type == "vehicleOnline" || type == "newVisite") {
+      debugPrint("🔔 Scheduled notification clicked ($type) - marking as read and navigating");
+      if (notificationId.isNotEmpty && clientUid.isNotEmpty) {
+        await _markNotificationAsRead(notificationId, clientUid);
+      }
+
+      // Navigate based on type
+      if (type == "lavage") {
+        appRouter.push(const LavageRoute());
+      } else if (type == "photoshoot") {
+        appRouter.push(const PhotoshootRoute());
+      } else if (type == "vehicleOnline") {
+        appRouter.push(const VehicleOnlineRoute());
+      } else if (type == "newVisite") {
+        appRouter.push(const NewVisitRoute());
+      }
+      return;
+    }
+
+    // Handle other notification types (original behavior)
+    if (type == "chat") {
       appRouter.push(const AppHostRoute(children: <PageRouteInfo<Object?>>[ChatRoute()]));
-    } else if (data["type"] == "anomaly") {
-      // Navigate to anomaly host screen for anomaly notifications
+    } else if (type == "anomaly") {
       appRouter.push(const AppHostRoute(children: <PageRouteInfo<Object?>>[AnomalyHostRoute()]));
     } else if (data["target"] == "individual") {
-      // Navigate to notifications page for individual client files
       appRouter.push(const AppHostRoute(children: <PageRouteInfo<Object?>>[NotificationsRoute()]));
     } else {
-      // For all other notifications (including "modification de Depot Camp"),
-      // navigate to notifications page instead of home
       appRouter.push(const AppHostRoute(children: <PageRouteInfo<Object?>>[NotificationsRoute()]));
+    }
+  }
+
+  // Mark notification as read
+  static Future<void> _markNotificationAsRead(String notificationId, String clientUid) async {
+    if (notificationId.isEmpty || clientUid.isEmpty) {
+      debugPrint("⚠️ Cannot mark notification as read - missing notificationId or clientUid");
+      return;
+    }
+
+    try {
+      debugPrint("📝 Marking notification as read: $notificationId");
+      
+      final Dio dio = Dio();
+      final String apiUrl = Environment.flavor.apiMarkNotificationReadByClient;
+
+      final Response<dynamic> response = await dio.post(
+        apiUrl,
+        data: {
+          "notificationId": notificationId,
+          "clientUid": clientUid,
+        },
+        options: Options(
+          headers: {"Content-Type": "application/json"},
+          validateStatus: (int? status) => status != null && status < 500,
+        ),
+      );
+
+      if (response.statusCode == 200) {
+        debugPrint("✅ Notification marked as read: $notificationId");
+      } else {
+        debugPrint("⚠️ Failed to mark notification as read: ${response.statusCode}");
+        debugPrint("Response: ${response.data}");
+      }
+    } catch (e) {
+      debugPrint("❌ Error marking notification as read: $e");
     }
   }
 
