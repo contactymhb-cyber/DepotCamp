@@ -265,8 +265,9 @@ class _AppHostScreenState extends State<AppHostScreen> {
       AppTab.anomaly.router, // This will be AnomalyHostRoute with nested routes
     ],
     resizeToAvoidBottomInset: true,
+    extendBodyBehindAppBar: true,
     appBarBuilder: (BuildContext context, TabsRouter tabsRouter) => AppBar(
-      backgroundColor: Colors.white,
+      backgroundColor: Colors.transparent,
       elevation: 0,
       leading: IconButton(
         icon: Icon(Icons.menu, color: ColorsManager.mainBlueColor, size: 36.sp),

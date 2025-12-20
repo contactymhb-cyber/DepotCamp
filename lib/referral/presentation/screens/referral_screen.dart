@@ -267,212 +267,211 @@ class _ReferralScreenState extends State<ReferralScreen> {
                     ? 1
                     : 0);
           }
-          return SafeArea(
-            child: Stack(
-              children: <Widget>[
-                SingleChildScrollView(
-                  child: Padding(
-                    padding: EdgeInsets.fromLTRB(24.w, 0.h, 24.w, 24.h),
-                    child: Column(
-                      children: <Widget>[
-                        // ==== Logo ====
-                        Image.asset(
-                          "assets/icons/logo.png",
-                          fit: BoxFit.contain,
-                          height: 150.h,
+          return Stack(
+            children: <Widget>[
+              SingleChildScrollView(
+                child: Padding(
+                  padding: EdgeInsets.fromLTRB(24.w, 0.h, 24.w, 24.h),
+                  child: Column(
+                    children: <Widget>[
+                      const SizedBox(height: 50),
+                      // ==== Logo ====
+                      Image.asset(
+                        "assets/icons/logo.png",
+                        fit: BoxFit.contain,
+                        height: 150.h,
+                      ),
+
+                      verticalSpace(15),
+
+                      // ==== Title ====
+                      Text(
+                        "Offre de parrainage",
+                        style: CustomTextStyles.font28MainBlueBold,
+                        textAlign: TextAlign.center,
+                      ),
+
+                      verticalSpace(10),
+
+                      // ==== Description ====
+                      Text(
+                        "Bienvenue dans notre nouveau programme de parrainage. Une connaissance nous dépose son camping-car et nous le vendons ? Une prime de 500,00€ vous sera reversée. Vous pouvez parrainer autant de fois que vous le désirez.",
+                        style: CustomTextStyles.font14GreyRegular.copyWith(
+                          fontSize: 15.sp,
                         ),
+                        textAlign: TextAlign.start,
+                      ),
 
-                        verticalSpace(15),
+                      verticalSpace(15),
 
-                        // ==== Title ====
-                        Text(
-                          "Offre de parrainage",
-                          style: CustomTextStyles.font28MainBlueBold,
-                          textAlign: TextAlign.center,
+                      // ==== Input container ====
+                      Container(
+                        width: double.infinity,
+                        padding: EdgeInsets.all(16.w),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(12),
+                          boxShadow: <BoxShadow>[
+                            BoxShadow(
+                              color: Colors.grey.withValues(alpha: 0.3),
+                              blurRadius: 5,
+                              offset: const Offset(0, 2),
+                            ),
+                          ],
                         ),
+                        child: Column(
+                          children: <Widget>[
+                            // ==== Input title ====
+                            Text(
+                              "Inscrivez ici toutes les plaques d'immatriculation des véhicules potentiellement déposés.",
+                              style: CustomTextStyles.font14MainBlueBold
+                                  .copyWith(fontSize: 16.sp),
+                              textAlign: TextAlign.start,
+                            ),
 
-                        verticalSpace(10),
+                            verticalSpace(15),
 
-                        // ==== Description ====
-                        Text(
-                          "Bienvenue dans notre nouveau programme de parrainage. Une connaissance nous dépose son camping-car et nous le vendons ? Une prime de 500,00€ vous sera reversée. Vous pouvez parrainer autant de fois que vous le désirez.",
-                          style: CustomTextStyles.font14GreyRegular.copyWith(
-                            fontSize: 15.sp,
-                          ),
-                          textAlign: TextAlign.start,
-                        ),
-
-                        verticalSpace(15),
-
-                        // ==== Input container ====
-                        Container(
-                          width: double.infinity,
-                          padding: EdgeInsets.all(16.w),
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(12),
-                            boxShadow: <BoxShadow>[
-                              BoxShadow(
-                                color: Colors.grey.withValues(alpha: 0.3),
-                                blurRadius: 5,
-                                offset: const Offset(0, 2),
+                            // ==== Plate inputs as clickable items ====
+                            Padding(
+                              padding: EdgeInsets.only(bottom: 12.h),
+                              child: PlateItemWidget(
+                                plateValue: _plate1Controller.text,
+                                onTap: () => _showPlateDialog(context, 1),
                               ),
-                            ],
-                          ),
-                          child: Column(
-                            children: <Widget>[
-                              // ==== Input title ====
-                              Text(
-                                "Inscrivez ici toutes les plaques d'immatriculation des véhicules potentiellement déposés.",
-                                style: CustomTextStyles.font14MainBlueBold
-                                    .copyWith(fontSize: 16.sp),
-                                textAlign: TextAlign.start,
+                            ),
+                            Padding(
+                              padding: EdgeInsets.only(bottom: 12.h),
+                              child: PlateItemWidget(
+                                plateValue: _plate2Controller.text,
+                                onTap: () => _showPlateDialog(context, 2),
                               ),
-
-                              verticalSpace(15),
-
-                              // ==== Plate inputs as clickable items ====
-                              Padding(
-                                padding: EdgeInsets.only(bottom: 12.h),
-                                child: PlateItemWidget(
-                                  plateValue: _plate1Controller.text,
-                                  onTap: () => _showPlateDialog(context, 1),
-                                ),
+                            ),
+                            Padding(
+                              padding: EdgeInsets.only(bottom: 12.h),
+                              child: PlateItemWidget(
+                                plateValue: _plate3Controller.text,
+                                onTap: () => _showPlateDialog(context, 3),
                               ),
-                              Padding(
-                                padding: EdgeInsets.only(bottom: 12.h),
-                                child: PlateItemWidget(
-                                  plateValue: _plate2Controller.text,
-                                  onTap: () => _showPlateDialog(context, 2),
-                                ),
-                              ),
-                              Padding(
-                                padding: EdgeInsets.only(bottom: 12.h),
-                                child: PlateItemWidget(
-                                  plateValue: _plate3Controller.text,
-                                  onTap: () => _showPlateDialog(context, 3),
-                                ),
-                              ),
+                            ),
 
-                              // ==== Disclaimer ====
-                              Align(
-                                alignment: Alignment.centerLeft,
-                                child: Text(
-                                  "*service gratuit",
-                                  style: CustomTextStyles.font14GreyRegular
-                                      .copyWith(fontSize: 15.sp),
-                                ),
+                            // ==== Disclaimer ====
+                            Align(
+                              alignment: Alignment.centerLeft,
+                              child: Text(
+                                "*service gratuit",
+                                style: CustomTextStyles.font14GreyRegular
+                                    .copyWith(fontSize: 15.sp),
                               ),
+                            ),
 
-                              // ==== Amount ====
-                              Text(
-                                _rewardsAmount,
-                                style: CustomTextStyles.font28GreenBold
-                                    .copyWith(fontSize: 36.sp),
-                              ),
+                            // ==== Amount ====
+                            Text(
+                              _rewardsAmount,
+                              style: CustomTextStyles.font28GreenBold
+                                  .copyWith(fontSize: 36.sp),
+                            ),
 
-                              verticalSpace(10),
+                            verticalSpace(10),
 
-                              // ==== Claim button ====
-                              Row(
-                                children: <Widget>[
-                                  Expanded(
-                                    child: Container(
-                                      margin: EdgeInsets.symmetric(
-                                        horizontal: 25.w,
+                            // ==== Claim button ====
+                            Row(
+                              children: <Widget>[
+                                Expanded(
+                                  child: Container(
+                                    margin: EdgeInsets.symmetric(
+                                      horizontal: 25.w,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      gradient: const LinearGradient(
+                                        begin: Alignment.topCenter,
+                                        end: Alignment.bottomCenter,
+                                        colors: <Color>[
+                                          Color(0xFFACDB7F), // light green
+                                          Color(
+                                            0xFFACDB7F,
+                                          ), // keep the same color a bit longer
+                                          Color(0xFF48B243), // dark green
+                                        ],
+                                        stops: <double>[
+                                          0.0,
+                                          0.5,
+                                          2.0,
+                                        ], // <- makes the "line" sharper
                                       ),
-                                      decoration: BoxDecoration(
-                                        gradient: const LinearGradient(
-                                          begin: Alignment.topCenter,
-                                          end: Alignment.bottomCenter,
-                                          colors: <Color>[
-                                            Color(0xFFACDB7F), // light green
-                                            Color(
-                                              0xFFACDB7F,
-                                            ), // keep the same color a bit longer
-                                            Color(0xFF48B243), // dark green
-                                          ],
-                                          stops: <double>[
-                                            0.0,
-                                            0.5,
-                                            2.0,
-                                          ], // <- makes the "line" sharper
+                                      color: Colors.grey[300],
+                                      borderRadius: BorderRadius.circular(
+                                        50.r,
+                                      ),
+                                    ),
+                                    child: TextButton(
+                                      style: TextButton.styleFrom(
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius: BorderRadius.circular(
+                                            50.r,
+                                          ),
                                         ),
-                                        color: Colors.grey[300],
-                                        borderRadius: BorderRadius.circular(
-                                          50.r,
+                                        backgroundColor: Colors
+                                            .transparent, // Changed to transparent
+                                        foregroundColor: Colors.white,
+                                        padding: const EdgeInsets.symmetric(
+                                          vertical: 12,
+                                          horizontal: 24,
+                                        ),
+                                        textStyle: GoogleFonts.poppins(
+                                          fontSize: 16.sp,
+                                          fontWeight: FontWeight.bold,
+                                          color: Colors.white,
                                         ),
                                       ),
-                                      child: TextButton(
-                                        style: TextButton.styleFrom(
-                                          shape: RoundedRectangleBorder(
-                                            borderRadius: BorderRadius.circular(
-                                              50.r,
-                                            ),
-                                          ),
-                                          backgroundColor: Colors
-                                              .transparent, // Changed to transparent
-                                          foregroundColor: Colors.white,
-                                          padding: const EdgeInsets.symmetric(
-                                            vertical: 12,
-                                            horizontal: 24,
-                                          ),
-                                          textStyle: GoogleFonts.poppins(
-                                            fontSize: 16.sp,
-                                            fontWeight: FontWeight.bold,
-                                            color: Colors.white,
-                                          ),
-                                        ),
-                                        onPressed: () async {
-                                          await context
-                                              .read<HomeCubit>()
-                                              .updateReferralPlates(<String>[
-                                                _plate1Controller.text,
-                                                _plate2Controller.text,
-                                                _plate3Controller.text,
-                                              ]);
+                                      onPressed: () async {
+                                        await context
+                                            .read<HomeCubit>()
+                                            .updateReferralPlates(<String>[
+                                              _plate1Controller.text,
+                                              _plate2Controller.text,
+                                              _plate3Controller.text,
+                                            ]);
+                                      },
+                                      child: Builder(
+                                        builder: (BuildContext context) {
+                                          if (state.updatingReferrals) {
+                                            return const CircularProgressIndicator(
+                                              color: Colors.white,
+                                              strokeWidth: 2,
+                                              constraints:
+                                                  BoxConstraints.tightFor(
+                                                    width: 24,
+                                                    height: 24,
+                                                  ),
+                                            );
+                                          }
+                                          return const Text("Enregistrer");
                                         },
-                                        child: Builder(
-                                          builder: (BuildContext context) {
-                                            if (state.updatingReferrals) {
-                                              return const CircularProgressIndicator(
-                                                color: Colors.white,
-                                                strokeWidth: 2,
-                                                constraints:
-                                                    BoxConstraints.tightFor(
-                                                      width: 24,
-                                                      height: 24,
-                                                    ),
-                                              );
-                                            }
-                                            return const Text("Enregistrer");
-                                          },
-                                        ),
                                       ),
                                     ),
                                   ),
-                                ],
-                              ),
-                            ],
-                          ),
+                                ),
+                              ],
+                            ),
+                          ],
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
                 ),
+              ),
 
-                // ==== People Image - Bottom Right ====
-                Positioned(
-                  bottom: 10.h,
-                  right: -30.w,
-                  child: Image.asset(
-                    "assets/images/people.png",
-                    width: 150.w,
-                    height: 150.h,
-                  ),
+              // ==== People Image - Bottom Right ====
+              Positioned(
+                bottom: 10.h,
+                right: -30.w,
+                child: Image.asset(
+                  "assets/images/people.png",
+                  width: 150.w,
+                  height: 150.h,
                 ),
-              ],
-            ),
+              ),
+            ],
           );
         },
       ),

@@ -2,6 +2,7 @@ import "package:auto_route/auto_route.dart";
 import "package:depotcamp/app/presentation/router/app_router.gr.dart";
 import "package:depotcamp/app/presentation/theme/colors_manager.dart";
 import "package:depotcamp/core/presentation/helpers/snackbars.dart";
+import "package:depotcamp/offers/domain/entities/offer.dart";
 import "package:depotcamp/offers/presentation/state/cubit/offer_cubit.dart";
 import "package:depotcamp/offers/presentation/state/cubit/offer_state.dart";
 import "package:flutter/material.dart";
@@ -38,37 +39,31 @@ class _OfferScreenState extends State<OfferScreen> {
 
   @override
   Widget build(BuildContext context) => PopScope(
-        canPop: false, // Block back navigation
-        child: Scaffold(
-          backgroundColor: Colors.white,
-          body: BlocListener<OfferCubit, OfferState>(
-            listener: (BuildContext context, OfferState state) {
-              if (state is OfferActionSuccess) {
-                showSuccessSnackbar(context, state.message);
-                // Navigate to home after successful action
-                Future.delayed(const Duration(seconds: 2), () {
-                  if (mounted) {
-                    context.router.pushAndPopUntil(
-                      const AppHostRoute(),
-                      predicate: (_) => false,
-                    );
-                  }
-                });
-              } else if (state is OfferExpired) {
-                showSuccessSnackbar(context, "Cette offre a expiré");
-                // Navigate to home after expiration
-                Future.delayed(const Duration(seconds: 2), () {
-                  if (mounted) {
-                    context.router.pushAndPopUntil(
-                      const AppHostRoute(),
-                      predicate: (_) => false,
-                    );
-                  }
-                });
-              } else if (state is OfferError) {
-                showErrorSnackbar(context, state.message);
-                // If no active offer, navigate to home
-                if (state.message.contains("Aucune offre active")) {
+    canPop: false, // Block back navigation
+    child: Scaffold(
+      backgroundColor: Colors.white,
+      body: Stack(
+        fit: StackFit.expand,
+        children: <Widget>[
+          // Background image (outside SafeArea to fill entire screen)
+          Positioned(
+            top: 0,
+            bottom: 0,
+            left: 0,
+            right: 0,
+            child: Image.asset(
+              "assets/icons/offer_background.png",
+              fit: BoxFit.cover,
+            ),
+          ),
+
+          // Content with SafeArea
+          SafeArea(
+            child: BlocListener<OfferCubit, OfferState>(
+              listener: (BuildContext context, OfferState state) {
+                if (state is OfferActionSuccess) {
+                  showSuccessSnackbar(context, state.message);
+                  // Navigate to home after successful action
                   Future.delayed(const Duration(seconds: 2), () {
                     if (mounted) {
                       context.router.pushAndPopUntil(
@@ -77,237 +72,309 @@ class _OfferScreenState extends State<OfferScreen> {
                       );
                     }
                   });
+                } else if (state is OfferExpired) {
+                  showSuccessSnackbar(context, "Cette offre a expiré");
+                  // Navigate to home after expiration
+                  Future.delayed(const Duration(seconds: 2), () {
+                    if (mounted) {
+                      context.router.pushAndPopUntil(
+                        const AppHostRoute(),
+                        predicate: (_) => false,
+                      );
+                    }
+                  });
+                } else if (state is OfferError) {
+                  showErrorSnackbar(context, state.message);
+                  // If no active offer, navigate to home
+                  if (state.message.contains("Aucune offre active")) {
+                    Future.delayed(const Duration(seconds: 2), () {
+                      if (mounted) {
+                        context.router.pushAndPopUntil(
+                          const AppHostRoute(),
+                          predicate: (_) => false,
+                        );
+                      }
+                    });
+                  }
                 }
-              }
-            },
-            child: BlocBuilder<OfferCubit, OfferState>(
-              builder: (BuildContext context, OfferState state) {
-                if (state is OfferLoading || state is OfferInitial) {
-                  return const Center(
-                    child: CircularProgressIndicator(),
-                  );
-                }
+              },
+              child: BlocBuilder<OfferCubit, OfferState>(
+                builder: (BuildContext context, OfferState state) {
+                  if (state is OfferLoading || state is OfferInitial) {
+                    return const Center(child: CircularProgressIndicator());
+                  }
 
-                if (state is OfferError) {
-                  return Center(
-                    child: Padding(
-                      padding: EdgeInsets.all(24.w),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: <Widget>[
-                          Icon(
-                            Icons.error_outline,
-                            size: 64.sp,
-                            color: Colors.red,
-                          ),
-                          SizedBox(height: 16.h),
-                          Text(
-                            state.message,
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              fontSize: 16.sp,
-                              color: Colors.grey[700],
+                  if (state is OfferError) {
+                    return Center(
+                      child: Padding(
+                        padding: EdgeInsets.all(24.w),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: <Widget>[
+                            Icon(
+                              Icons.error_outline,
+                              size: 64.sp,
+                              color: Colors.red,
                             ),
-                          ),
-                        ],
+                            SizedBox(height: 16.h),
+                            Text(
+                              state.message,
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                fontSize: 16.sp,
+                                color: Colors.grey[700],
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
-                  );
-                }
+                    );
+                  }
 
-                if (state is! OfferLoaded &&
-                    state is! OfferAccepting &&
-                    state is! OfferRejecting) {
-                  return const Center(child: CircularProgressIndicator());
-                }
+                  if (state is! OfferLoaded &&
+                      state is! OfferAccepting &&
+                      state is! OfferRejecting) {
+                    return const Center(child: CircularProgressIndicator());
+                  }
 
-                // Get offer data from current state or previous state
-                final offer = state is OfferLoaded ? state.offer : null;
-                final timeRemaining =
-                    state is OfferLoaded ? state.timeRemaining : Duration.zero;
+                  // Get offer data from current state or previous state
+                  final Offer? offer = state is OfferLoaded
+                      ? state.offer
+                      : null;
+                  final Duration timeRemaining = state is OfferLoaded
+                      ? state.timeRemaining
+                      : Duration.zero;
 
-                if (offer == null) {
-                  return const Center(child: CircularProgressIndicator());
-                }
+                  if (offer == null) {
+                    return const Center(child: CircularProgressIndicator());
+                  }
 
-                final bool isProcessing =
-                    state is OfferAccepting || state is OfferRejecting;
+                  final bool isProcessing =
+                      state is OfferAccepting || state is OfferRejecting;
 
-                return SafeArea(
-                  child: SingleChildScrollView(
-                    child: Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 24.w),
-                      child: Column(
-                        children: <Widget>[
-                          SizedBox(height: 40.h),
-
-                          // Logo
-                          Image.asset(
-                            "assets/icons/logo.png",
-                            height: 80.h,
-                            fit: BoxFit.contain,
-                          ),
-
-                          SizedBox(height: 32.h),
-
-                          // Illustration (handshake + price)
-                          Container(
-                            padding: EdgeInsets.all(32.w),
-                            decoration: BoxDecoration(
-                              color: Colors.green[50],
-                              shape: BoxShape.circle,
-                            ),
+                  return Column(
+                    children: <Widget>[
+                      // Scrollable content area
+                      Expanded(
+                        child: SingleChildScrollView(
+                          child: Padding(
+                            padding: EdgeInsets.symmetric(horizontal: 24.w),
                             child: Column(
                               children: <Widget>[
-                                Icon(
-                                  Icons.handshake,
-                                  size: 80.sp,
-                                  color: ColorsManager.mainGreenColor,
-                                ),
-                                SizedBox(height: 16.h),
-                                Text(
-                                  "Nouvelle offre !",
-                                  style: TextStyle(
-                                    fontSize: 24.sp,
-                                    fontWeight: FontWeight.bold,
-                                    color: ColorsManager.mainGreenColor,
-                                  ),
+                                SizedBox(height: 40.h),
+
+                                // Logo
+                                Image.asset(
+                                  "assets/icons/logo-nobg.png",
+                                  height: 200.h,
+                                  width: 200.w,
+                                  fit: BoxFit.contain,
                                 ),
                               ],
                             ),
                           ),
+                        ),
+                      ),
 
-                          SizedBox(height: 32.h),
-
-                          // Price
-                          Text(
-                            "${offer.price.toStringAsFixed(0)}€",
-                            style: TextStyle(
-                              fontSize: 56.sp,
-                              fontWeight: FontWeight.bold,
-                              color: ColorsManager.mainBlueColor,
+                      // Price card and countdown (32px above buttons)
+                      Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 24.w),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: <Widget>[
+                            // Illustration (handshake in circle)
+                            Container(
+                              padding: const EdgeInsets.all(6),
+                              decoration: BoxDecoration(
+                                color: Colors.black.withAlpha(100),
+                                shape: BoxShape.circle,
+                              ),
+                              child: Container(
+                                padding: const EdgeInsets.all(10),
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  border: Border.all(
+                                    color: Colors.white,
+                                    width: 4,
+                                  ),
+                                ),
+                                child: Image.asset(
+                                  "assets/icons/handshake.png",
+                                  width: 70.w,
+                                  height: 70.w,
+                                  fit: BoxFit.contain,
+                                ),
+                              ),
                             ),
-                          ),
-
-                          SizedBox(height: 24.h),
-
-                          // Timer
-                          Container(
-                            padding: EdgeInsets.symmetric(
-                              horizontal: 24.w,
-                              vertical: 12.h,
+                            // Price in dark badge with "Nouvelle offre!" inside
+                            Container(
+                              padding: EdgeInsets.symmetric(
+                                horizontal: 32.w,
+                                vertical: 20.h,
+                              ),
+                              decoration: BoxDecoration(
+                                color: Colors.black.withAlpha(140),
+                                borderRadius: BorderRadius.circular(12.r),
+                              ),
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: <Widget>[
+                                  // "Nouvelle offre !" text
+                                  Text(
+                                    "Nouvelle offre !",
+                                    style: TextStyle(
+                                      fontSize: 20.sp,
+                                      fontWeight: FontWeight.bold,
+                                      color: Colors.white,
+                                    ),
+                                  ),
+                                  SizedBox(height: 8.h),
+                                  // Price
+                                  Text(
+                                    "${offer.price.toStringAsFixed(0)}€",
+                                    style: TextStyle(
+                                      fontSize: 48.sp,
+                                      fontWeight: FontWeight.bold,
+                                      color: Colors.white,
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
-                            decoration: BoxDecoration(
-                              color: Colors.orange[50],
-                              borderRadius: BorderRadius.circular(50.r),
-                            ),
-                            child: Text(
+
+                            SizedBox(height: 16.h),
+
+                            // Timer
+                            Text(
                               "Plus que ${_formatDuration(timeRemaining)} pour accepter.",
+                              textAlign: TextAlign.center,
                               style: TextStyle(
                                 fontSize: 16.sp,
                                 fontWeight: FontWeight.w600,
-                                color: Colors.orange[800],
+                                color: Colors.white,
+                                shadows: const <Shadow>[
+                                  Shadow(
+                                    color: Colors.black26,
+                                    blurRadius: 4,
+                                    offset: Offset(0, 1),
+                                  ),
+                                ],
                               ),
                             ),
-                          ),
-
-                          SizedBox(height: 48.h),
-
-                          // Buttons
-                          Row(
-                            children: <Widget>[
-                              // Decline button
-                              Expanded(
-                                child: SizedBox(
-                                  height: 56.h,
-                                  child: OutlinedButton(
-                                    onPressed: isProcessing
-                                        ? null
-                                        : () => context
-                                            .read<OfferCubit>()
-                                            .rejectOffer(offer.offerId),
-                                    style: OutlinedButton.styleFrom(
-                                      side: BorderSide(
-                                        color: Colors.grey[400]!,
-                                        width: 2.w,
-                                      ),
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(50.r),
-                                      ),
-                                    ),
-                                    child: state is OfferRejecting
-                                        ? SizedBox(
-                                            height: 24.h,
-                                            width: 24.w,
-                                            child: const CircularProgressIndicator(
-                                              strokeWidth: 2,
-                                            ),
-                                          )
-                                        : Text(
-                                            "Je décline",
-                                            style: TextStyle(
-                                              fontSize: 18.sp,
-                                              fontWeight: FontWeight.w600,
-                                              color: Colors.grey[700],
-                                            ),
-                                          ),
-                                  ),
-                                ),
-                              ),
-
-                              SizedBox(width: 16.w),
-
-                              // Accept button
-                              Expanded(
-                                child: SizedBox(
-                                  height: 56.h,
-                                  child: ElevatedButton(
-                                    onPressed: isProcessing
-                                        ? null
-                                        : () => context
-                                            .read<OfferCubit>()
-                                            .acceptOffer(offer.offerId),
-                                    style: ElevatedButton.styleFrom(
-                                      backgroundColor: ColorsManager.mainGreenColor,
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(50.r),
-                                      ),
-                                    ),
-                                    child: state is OfferAccepting
-                                        ? SizedBox(
-                                            height: 24.h,
-                                            width: 24.w,
-                                            child: const CircularProgressIndicator(
-                                              strokeWidth: 2,
-                                              valueColor:
-                                                  AlwaysStoppedAnimation<Color>(
-                                                Colors.white,
-                                              ),
-                                            ),
-                                          )
-                                        : Text(
-                                            "J'accepte !",
-                                            style: TextStyle(
-                                              fontSize: 18.sp,
-                                              fontWeight: FontWeight.bold,
-                                              color: Colors.white,
-                                            ),
-                                          ),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-
-                          SizedBox(height: 40.h),
-                        ],
+                          ],
+                        ),
                       ),
-                    ),
-                  ),
-                );
-              },
-            ),
-          ),
-        ),
-      );
+
+                      SizedBox(height: 32.h),
+
+                      // Fixed buttons at bottom
+                      Padding(
+                        padding: EdgeInsets.only(
+                          left: 24.w,
+                          right: 24.w,
+                          bottom: 32.h,
+                        ),
+                        child: Row(
+                          children: <Widget>[
+                            // Decline button
+                            Expanded(
+                              child: SizedBox(
+                                height: 56.h,
+                                child: OutlinedButton(
+                                  onPressed: isProcessing
+                                      ? null
+                                      : () => context
+                                          .read<OfferCubit>()
+                                          .rejectOffer(offer.offerId),
+                                  style: OutlinedButton.styleFrom(
+                                    backgroundColor: Colors.white,
+                                    side: BorderSide(
+                                      color: Colors.grey[300]!,
+                                      width: 2.w,
+                                    ),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(
+                                        50.r,
+                                      ),
+                                    ),
+                                  ),
+                                  child: state is OfferRejecting
+                                      ? SizedBox(
+                                          height: 24.h,
+                                          width: 24.w,
+                                          child:
+                                              const CircularProgressIndicator(
+                                            strokeWidth: 2,
+                                          ),
+                                        )
+                                      : Text(
+                                          "Je décline",
+                                          style: TextStyle(
+                                            fontSize: 18.sp,
+                                            fontWeight: FontWeight.w600,
+                                            color: Colors.grey[700],
+                                          ),
+                                        ),
+                                ),
+                              ),
+                            ),
+
+                            SizedBox(width: 16.w),
+
+                            // Accept button
+                            Expanded(
+                              child: SizedBox(
+                                height: 56.h,
+                                child: ElevatedButton(
+                                  onPressed: isProcessing
+                                      ? null
+                                      : () => context
+                                          .read<OfferCubit>()
+                                          .acceptOffer(offer.offerId),
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor:
+                                        ColorsManager.mainGreenColor,
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(
+                                        50.r,
+                                      ),
+                                    ),
+                                  ),
+                                  child: state is OfferAccepting
+                                      ? SizedBox(
+                                          height: 24.h,
+                                          width: 24.w,
+                                          child:
+                                              const CircularProgressIndicator(
+                                            strokeWidth: 2,
+                                            valueColor:
+                                                AlwaysStoppedAnimation<Color>(
+                                              Colors.white,
+                                            ),
+                                          ),
+                                        )
+                                      : Text(
+                                          "J'accepte !",
+                                          style: TextStyle(
+                                            fontSize: 18.sp,
+                                            fontWeight: FontWeight.bold,
+                                            color: Colors.white,
+                                          ),
+                                        ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  );
+                },
+              ),
+            ), // Close BlocListener
+          ), // Close SafeArea
+        ], // Close Stack children
+      ), // Close Stack
+    ), // Close Scaffold
+  ); // Close PopScope
 }

@@ -122,9 +122,9 @@ class _AnomalyLandingScreenState extends State<AnomalyLandingScreen>
       context.read<AnomalyCubit>().loadAnomalies(_clientUid!);
 
       // Listen to cubit state changes
-      _cubitSubscription = context.read<AnomalyCubit>().stream.listen((state) {
+      _cubitSubscription = context.read<AnomalyCubit>().stream.listen((AnomalyState state) {
         state.maybeWhen(
-          loaded: (anomalies, unreadCount) {
+          loaded: (List<Anomaly> anomalies, int unreadCount) {
             if (mounted) {
               setState(() {
                 _fetchedAnomalies = anomalies;
@@ -145,7 +145,7 @@ class _AnomalyLandingScreenState extends State<AnomalyLandingScreen>
               }
             }
           },
-          error: (message) {
+          error: (String message) {
             if (mounted) {
               setState(() {
                 _isFetching = false;
@@ -176,7 +176,7 @@ class _AnomalyLandingScreenState extends State<AnomalyLandingScreen>
       // Navigate using a full screen push (not nested route)
       Navigator.of(context).push(
         MaterialPageRoute<void>(
-          builder: (context) => AnomaliesReportScreen(
+          builder: (BuildContext context) => AnomaliesReportScreen(
             anomalies: _fetchedAnomalies!,
           ),
         ),
@@ -195,51 +195,41 @@ class _AnomalyLandingScreenState extends State<AnomalyLandingScreen>
   @override
   Widget build(BuildContext context) => Scaffold(
         backgroundColor: Colors.white,
-        body: SafeArea(
-          child: Stack(
-            children: [
-              // Main content
-              Center(
+        body: Stack(
+          children: <Widget>[
+            // Background image
+            Positioned.fill(
+              child: Image.asset(
+                "assets/icons/anomalies_background.png",
+                fit: BoxFit.cover,
+              ),
+            ),
+            
+            // Main content
+            Center(
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
+                  children: <Widget>[
                     // Logo
                     Image.asset(
-                      "assets/icons/logo.png",
-                      height: 80.h,
-                      width: 120.w,
+                      "assets/icons/logo-nobg.png",
+                      width: 200.w,
+                      height: 150.h,
                       fit: BoxFit.contain,
                     ),
-                    SizedBox(height: 40.h),
+                    SizedBox(height: 60.h),
 
                     // Car with magnifying glass animation
                     SizedBox(
                       height: 400.h,
                       child: Stack(
                         alignment: Alignment.center,
-                        children: [
-                          // Car image (placeholder)
-                          Container(
-                            width: 300.w,
-                            height: 200.h,
-                            decoration: BoxDecoration(
-                              color: Colors.grey.shade200,
-                              borderRadius: BorderRadius.circular(16.r),
-                            ),
-                            child: Center(
-                              child: Icon(
-                                Icons.directions_car,
-                                size: 120.sp,
-                                color: Colors.grey.shade400,
-                              ),
-                            ),
-                          ),
-
+                        children: <Widget>[
                           // Animated magnifying glass
                           AnimatedBuilder(
                             animation: _magnifierAnimation,
-                            builder: (context, child) {
-                              final offset = _magnifierAnimation.value;
+                            builder: (BuildContext context, Widget? child) {
+                              final Offset offset = _magnifierAnimation.value;
                               return Transform.translate(
                                 offset: Offset(
                                   offset.dx * 150.w,
@@ -248,10 +238,11 @@ class _AnomalyLandingScreenState extends State<AnomalyLandingScreen>
                                 child: child,
                               );
                             },
-                            child: Icon(
-                              Icons.search,
-                              size: 80.sp,
-                              color: ColorsManager.mainBlueColor,
+                            child: Image.asset(
+                              "assets/icons/search_magnifier.png",
+                              width: 120.w,
+                              height: 120.w,
+                              fit: BoxFit.contain,
                             ),
                           ),
                         ],
@@ -267,11 +258,11 @@ class _AnomalyLandingScreenState extends State<AnomalyLandingScreen>
                         fontSize: 32.sp,
                         fontWeight: FontWeight.w900,
                         color: Colors.white,
-                        shadows: [
-                          Shadow(
+                        shadows: <Shadow>[
+                          const Shadow(
                             color: ColorsManager.mainBlueColor,
                             blurRadius: 10,
-                            offset: const Offset(0, 2),
+                            offset: Offset(0, 2),
                           ),
                         ],
                       ),
@@ -284,27 +275,8 @@ class _AnomalyLandingScreenState extends State<AnomalyLandingScreen>
                   ],
                 ),
               ),
-
-              // Background gradient overlay
-              Positioned.fill(
-                child: IgnorePointer(
-                  child: Container(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [
-                          Colors.blue.shade100.withValues(alpha: 0.3),
-                          Colors.green.shade100.withValues(alpha: 0.3),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ),
             ],
           ),
-        ),
       );
 
   Widget _buildReportButton() {
@@ -317,8 +289,8 @@ class _AnomalyLandingScreenState extends State<AnomalyLandingScreen>
         tween: Tween(begin: 0.0, end: _shouldAnimateButton ? 1.0 : 0.0),
         duration: const Duration(milliseconds: 1000),
         curve: Curves.elasticOut,
-        builder: (context, value, child) {
-          final scale = 1.0 + (sin(value * pi * 2) * 0.1);
+        builder: (BuildContext context, double value, Widget? child) {
+          final double scale = 1.0 + (sin(value * pi * 2) * 0.1);
           return Transform.scale(
             scale: _shouldAnimateButton ? scale : 1.0,
             child: child,
@@ -361,7 +333,7 @@ class _AnomalyLandingScreenState extends State<AnomalyLandingScreen>
                 ? Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     mainAxisSize: MainAxisSize.min,
-                    children: [
+                    children: <Widget>[
                       SizedBox(
                         width: 20.w,
                         height: 20.h,

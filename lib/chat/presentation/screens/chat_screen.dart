@@ -1,6 +1,7 @@
 import "dart:async";
 
 import "package:auto_route/annotations.dart";
+import "package:depotcamp/app/presentation/theme/colors_manager.dart";
 import "package:depotcamp/chat/presentation/widgets/chat_message_widget.dart";
 import "package:depotcamp/chat/presentation/widgets/date_header_widget.dart";
 import "package:depotcamp/chat/presentation/widgets/message_input.dart";
@@ -353,6 +354,9 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver { /
                 CustomScrollView(
                   controller: _scrollController,
                   slivers: <Widget>[
+                    const SliverToBoxAdapter(
+                      child: SizedBox(height: 50),
+                    ),
                     SliverToBoxAdapter(
                       child: Image.asset(
                         "assets/icons/logo-nobg.png",
@@ -361,18 +365,24 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver { /
                       ),
                     ),
 
-                    // ==== Live Chat banner ====
+                    // ==== Talk Together banner ====
                     SliverToBoxAdapter(
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: <Widget>[
-                          Image.asset(
-                            "assets/icons/live-chat.png",
-                            width: 150.w,
-                            height: 150.w,
-                          ),
-                        ],
+                      child: Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 12.w),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.start,
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: <Widget>[
+                            Expanded(
+                              child: Image.asset(
+                                "assets/icons/talk-together.png",
+                                width: 150.w,
+                                height: 100.w,
+                                fit: BoxFit.contain,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
 

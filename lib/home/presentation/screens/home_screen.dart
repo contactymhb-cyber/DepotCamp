@@ -509,8 +509,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) => Scaffold(
     backgroundColor: Colors.white,
     body: SingleChildScrollView(
-      child: SafeArea(
-        child: BlocListener<HomeCubit, HomeState>(
+      child: BlocListener<HomeCubit, HomeState>(
           listener: (BuildContext context, HomeState state) {
             if (state.alertSuccess != null) {
               showSuccessSnackbar(context, state.alertSuccess!);
@@ -551,8 +550,7 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ),
       ),
-    ),
-  );
+    );
 
   Widget _buildContent(HomeState state, Client client) {
     final bool isSold = client.vehicleStatus == VehicleStatus.vendu;
@@ -574,6 +572,7 @@ class _HomeScreenState extends State<HomeScreen> {
               padding: EdgeInsets.symmetric(horizontal: 16.w),
               child: Column(
                 children: <Widget>[
+                  const SizedBox(height: 50),
                   // ==== Logo ====
                   Image.asset(
                     "assets/icons/logo.png",

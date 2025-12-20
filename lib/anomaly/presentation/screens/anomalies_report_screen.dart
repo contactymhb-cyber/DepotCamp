@@ -119,19 +119,22 @@ class _AnomaliesReportScreenState extends State<AnomaliesReportScreen> {
   @override
   Widget build(BuildContext context) => Scaffold(
     backgroundColor: Colors.white,
-    appBar: AppBar(),
-    body: SafeArea(
-      child: SingleChildScrollView(
-        child: Column(
-          children: <Widget>[
+    appBar: AppBar(
+      backgroundColor: Colors.transparent,
+    ),
+    extendBodyBehindAppBar: true,
+    body: SingleChildScrollView(
+      child: Column(
+        children: <Widget>[
             // Header section with logo and texts (always visible)
             Container(
               padding: EdgeInsets.only(bottom: 12.h),
               child: Column(
                 children: <Widget>[
+                  const SizedBox(height: 50),
                   // Logo
                   Image.asset(
-                    "assets/icons/logo.png",
+                    "assets/icons/logo-search.png",
                     height: 150.h,
                     width: 220.w,
                     fit: BoxFit.contain,
@@ -219,8 +222,7 @@ class _AnomaliesReportScreenState extends State<AnomaliesReportScreen> {
                       SizedBox(height: 40.h),
                     ],
                   ),
-          ],
-        ),
+        ],
       ),
     ),
   );
