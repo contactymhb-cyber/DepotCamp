@@ -20,15 +20,11 @@ class MessageAttachmentWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (message.attachmentUrl == null || message.attachmentUrl!.isEmpty) {
-      debugPrint("⚠️ MessageAttachmentWidget - No attachment URL");
       return const SizedBox.shrink();
     }
 
     final String messageType = message.type.trim().toLowerCase();
     
-    // Debug: Print message type to console
-    debugPrint("📎 MessageAttachmentWidget - Type: '$messageType', URL: ${message.attachmentUrl}");
-
     return GestureDetector(
       onTap: () {
         Navigator.push(

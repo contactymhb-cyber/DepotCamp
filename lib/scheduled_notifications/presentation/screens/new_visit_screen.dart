@@ -142,7 +142,7 @@ class NewVisitScreen extends StatelessWidget {
                     onPressed: () {
                       // Navigate to home and clear stack
                       context.router.pushAndPopUntil(
-                        const AppHostRoute(),
+                        AppHostRoute(),
                         predicate: (_) => false,
                       );
                     },

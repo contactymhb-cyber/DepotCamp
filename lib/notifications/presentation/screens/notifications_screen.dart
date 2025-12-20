@@ -57,14 +57,16 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         // Just complete the refresh animation for better UX
         await Future.delayed(const Duration(milliseconds: 300));
       },
-      child: ListView.separated(
-        padding: EdgeInsets.all(16.w),
-        itemCount: state.notifications.length,
-        physics: const AlwaysScrollableScrollPhysics(),
-        separatorBuilder: (BuildContext context, int index) =>
-            verticalSpace(12),
-        itemBuilder: (BuildContext context, int index) =>
-            NotificationItemWidget(notification: state.notifications[index]),
+      child: SafeArea(
+        child: ListView.separated(
+          padding: EdgeInsets.only(left:16.w, right: 16.w, top: 16.w),
+          itemCount: state.notifications.length,
+          physics: const AlwaysScrollableScrollPhysics(),
+          separatorBuilder: (BuildContext context, int index) =>
+              verticalSpace(12),
+          itemBuilder: (BuildContext context, int index) =>
+              NotificationItemWidget(notification: state.notifications[index]),
+        ),
       ),
     );
   }

@@ -1,5 +1,4 @@
 import "package:auto_route/auto_route.dart";
-
 import "package:depotcamp/app/presentation/router/app_router.gr.dart";
 
 @AutoRouterConfig(replaceInRouteName: "Screen,Route")
@@ -17,7 +16,12 @@ class AppRouter extends RootStackRouter {
       page: AppHostRoute.page,
       path: "/main-host",
       children: <AutoRoute>[
-        AutoRoute(initial: true, page: HomeRoute.page, path: "home"),
+        MaterialRoute(
+          initial: true,
+          page: HomeRoute.page,
+          maintainState: false,
+          path: "home",
+        ),
         MaterialRoute(
           page: LocationRoute.page,
           maintainState: false,

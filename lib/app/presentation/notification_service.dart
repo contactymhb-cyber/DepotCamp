@@ -2,7 +2,7 @@ import "dart:async";
 import "dart:convert";
 import "dart:io";
 
-import "package:auto_route/src/route/page_route_info.dart";
+import "package:auto_route/auto_route.dart";
 import "package:dartz/dartz.dart";
 import "package:depotcamp/app/domain/repository/app_repository.dart";
 import "package:depotcamp/app/presentation/environment.dart";
@@ -85,7 +85,7 @@ class NotificationService {
     if (Platform.isAndroid) {
       final PermissionStatus status = await Permission.notification.request();
       debugPrint("🔔 Android notification permission status: $status");
-      
+
       if (status.isDenied) {
         debugPrint("⚠️ Notification permission denied");
       } else if (status.isPermanentlyDenied) {
@@ -96,15 +96,16 @@ class NotificationService {
     }
 
     // Request FCM permissions (mainly for iOS)
-    final NotificationSettings settings = await _firebaseMessaging.requestPermission(
-      alert: true,
-      announcement: false,
-      badge: true,
-      carPlay: false,
-      criticalAlert: false,
-      provisional: false,
-      sound: true,
-    );
+    final NotificationSettings settings = await _firebaseMessaging
+        .requestPermission(
+          alert: true,
+          announcement: false,
+          badge: true,
+          carPlay: false,
+          criticalAlert: false,
+          provisional: false,
+          sound: true,
+        );
 
     if (settings.authorizationStatus == AuthorizationStatus.authorized) {
       debugPrint("✅ FCM: User granted permission");
@@ -124,7 +125,7 @@ class NotificationService {
       );
     }
   }
-  
+
   // Public method to request permissions from UI
   Future<bool> requestNotificationPermissions() async {
     try {
@@ -140,13 +141,10 @@ class NotificationService {
         }
         return false;
       } else if (Platform.isIOS) {
-        final NotificationSettings settings = await _firebaseMessaging.requestPermission(
-          alert: true,
-          badge: true,
-          sound: true,
-        );
+        final NotificationSettings settings = await _firebaseMessaging
+            .requestPermission(alert: true, badge: true, sound: true);
         return settings.authorizationStatus == AuthorizationStatus.authorized ||
-               settings.authorizationStatus == AuthorizationStatus.provisional;
+            settings.authorizationStatus == AuthorizationStatus.provisional;
       }
       return true;
     } catch (e) {
@@ -161,9 +159,7 @@ class NotificationService {
         AndroidInitializationSettings("@mipmap/ic_launcher"); // Your app icon
 
     const DarwinInitializationSettings iosSettings =
-        DarwinInitializationSettings(
-          
-        );
+        DarwinInitializationSettings();
 
     const InitializationSettings initSettings = InitializationSettings(
       android: androidSettings,
@@ -178,8 +174,10 @@ class NotificationService {
     // Create Android notification channels
     if (Platform.isAndroid) {
       final AndroidFlutterLocalNotificationsPlugin? androidPlugin =
-          _localNotifications.resolvePlatformSpecificImplementation<
-              AndroidFlutterLocalNotificationsPlugin>();
+          _localNotifications
+              .resolvePlatformSpecificImplementation<
+                AndroidFlutterLocalNotificationsPlugin
+              >();
 
       if (androidPlugin != null) {
         // Delete ALL old channel versions to ensure fresh start
@@ -191,7 +189,7 @@ class NotificationService {
           "depotcamp_channel_v3",
           "depotcamp_foreground_v3",
         ];
-        
+
         for (final String channelId in oldChannels) {
           try {
             await androidPlugin.deleteNotificationChannel(channelId);
@@ -202,31 +200,33 @@ class NotificationService {
         }
 
         // V4 Background notification channel - SIMPLE for sound
-        const AndroidNotificationChannel backgroundChannel = AndroidNotificationChannel(
-          "depotcamp_channel_v4",
-          channelName,
-          description: channelDescription,
-          importance: Importance.high,
-          playSound: true,
-          enableVibration: true,
-          showBadge: true,
-        );
+        const AndroidNotificationChannel backgroundChannel =
+            AndroidNotificationChannel(
+              "depotcamp_channel_v4",
+              channelName,
+              description: channelDescription,
+              importance: Importance.high,
+              playSound: true,
+              enableVibration: true,
+              showBadge: true,
+            );
         await androidPlugin.createNotificationChannel(backgroundChannel);
         debugPrint("🔊 ✅ Created V4 background channel - sound ENABLED");
 
         // V4 Foreground notification channel - SIMPLE for sound
-        const AndroidNotificationChannel foregroundChannel = AndroidNotificationChannel(
-          "depotcamp_foreground_v4",
-          "DepotCamp Foreground Notifications",
-          description: "Notifications when app is open",
-          importance: Importance.max,
-          playSound: true,
-          enableVibration: true,
-          showBadge: true,
-        );
+        const AndroidNotificationChannel foregroundChannel =
+            AndroidNotificationChannel(
+              "depotcamp_foreground_v4",
+              "DepotCamp Foreground Notifications",
+              description: "Notifications when app is open",
+              importance: Importance.max,
+              playSound: true,
+              enableVibration: true,
+              showBadge: true,
+            );
         await androidPlugin.createNotificationChannel(foregroundChannel);
         debugPrint("🔊 ✅ Created V4 foreground channel - sound ENABLED");
-        
+
         // VERIFY channel was created with sound
         try {
           final channels = await androidPlugin.getNotificationChannels();
@@ -241,7 +241,7 @@ class NotificationService {
         } catch (e) {
           debugPrint("🔊 ❌ Couldn't verify channels: $e");
         }
-        
+
         debugPrint("🔊 ✅✅ ALL V4 channels created with sound!");
       }
     }
@@ -262,15 +262,15 @@ class NotificationService {
       debugPrint("🔔 Body: ${message.notification?.body}");
       debugPrint("🔔 Has notification: ${message.notification != null}");
       debugPrint("🔔 Data: ${message.data}");
-      
+
       _handleMessage(message);
-      
+
       // Show local notification with sound
       debugPrint("🔔 ========================================");
       debugPrint("🔔 SHOWING LOCAL NOTIFICATION WITH SOUND");
       debugPrint("🔔 ========================================");
       _showNotification(message);
-      
+
       // Emit to in-app notification stream
       debugPrint("🔔 Emitting to in-app notification stream...");
       _inAppNotificationController.add(message);
@@ -372,14 +372,14 @@ class NotificationService {
       debugPrint("🔊 ----------------------------------------");
       debugPrint("🔊 CREATING NOTIFICATION DETAILS");
       debugPrint("🔊 ----------------------------------------");
-      
+
       // Use V4 channel - SIMPLE configuration
       const String foregroundChannelId = "depotcamp_foreground_v4";
       const String foregroundChannelName = "DepotCamp Foreground Notifications";
-      
+
       debugPrint("🔊 Channel ID: $foregroundChannelId");
       debugPrint("🔊 Channel Name: $foregroundChannelName");
-      
+
       // SIMPLE notification - let channel handle sound
       const AndroidNotificationDetails androidDetails =
           AndroidNotificationDetails(
@@ -388,8 +388,10 @@ class NotificationService {
             channelDescription: "Notifications when app is open",
             importance: Importance.max,
             priority: Priority.max,
-            playSound: true, // Use channel's sound setting
-            enableVibration: true, // Use channel's vibration setting
+            playSound: true,
+            // Use channel's sound setting
+            enableVibration: true,
+            // Use channel's vibration setting
             ticker: "New notification",
             icon: "@mipmap/ic_launcher",
             largeIcon: DrawableResourceAndroidBitmap("@mipmap/ic_launcher"),
@@ -398,7 +400,7 @@ class NotificationService {
             autoCancel: true,
             ongoing: false,
           );
-      
+
       debugPrint("🔊 AndroidNotificationDetails created:");
       debugPrint("🔊   - playSound: ${androidDetails.playSound}");
       debugPrint("🔊   - importance: ${androidDetails.importance}");
@@ -417,7 +419,7 @@ class NotificationService {
         android: androidDetails,
         iOS: iosDetails,
       );
-      
+
       debugPrint("🔊 NotificationDetails created for both platforms");
 
       try {
@@ -476,26 +478,32 @@ class NotificationService {
     final String notificationId = data["notificationId"] ?? "";
     final String clientUid = data["clientUid"] ?? "";
 
-    debugPrint("🔔 Notification clicked - Type: $type, NotificationId: $notificationId");
+    debugPrint(
+      "🔔 Notification clicked - Type: $type, NotificationId: $notificationId",
+    );
 
     // Handle offer notifications - mark as read AND navigate to offer screen
     if (type == "offer" || type == "offerReminder") {
-      debugPrint("🔔 Offer notification clicked - marking as read and navigating to offer screen");
+      debugPrint(
+        "🔔 Offer notification clicked - marking as read and navigating to offer screen",
+      );
       if (notificationId.isNotEmpty && clientUid.isNotEmpty) {
         await _markNotificationAsRead(notificationId, clientUid);
       }
       // Navigate to offer screen and clear stack (blocking navigation)
-      appRouter.pushAndPopUntil(
-        const OfferRoute(),
-        predicate: (_) => false,
-      );
+      appRouter.pushAndPopUntil(const OfferRoute(), predicate: (_) => false);
       debugPrint("✅ Navigated to offer screen");
       return;
     }
 
     // Handle scheduled notifications - mark as read AND navigate
-    if (type == "lavage" || type == "photoshoot" || type == "vehicleOnline" || type == "newVisite") {
-      debugPrint("🔔 Scheduled notification clicked ($type) - marking as read and navigating");
+    if (type == "lavage" ||
+        type == "photoshoot" ||
+        type == "vehicleOnline" ||
+        type == "newVisite") {
+      debugPrint(
+        "🔔 Scheduled notification clicked ($type) - marking as read and navigating",
+      );
       if (notificationId.isNotEmpty && clientUid.isNotEmpty) {
         await _markNotificationAsRead(notificationId, clientUid);
       }
@@ -513,37 +521,58 @@ class NotificationService {
       return;
     }
 
-    // Handle other notification types (original behavior)
+    // Handle other notification types - Navigate to AppHost with specific child route
     if (type == "chat") {
-      appRouter.push(const AppHostRoute(children: <PageRouteInfo<Object?>>[ChatRoute()]));
-    } else if (type == "anomaly") {
-      appRouter.push(const AppHostRoute(children: <PageRouteInfo<Object?>>[AnomalyHostRoute()]));
-    } else if (data["target"] == "individual") {
-      appRouter.push(const AppHostRoute(children: <PageRouteInfo<Object?>>[NotificationsRoute()]));
-    } else {
-      appRouter.push(const AppHostRoute(children: <PageRouteInfo<Object?>>[NotificationsRoute()]));
+      debugPrint("🔔 Chat notification - navigating to chat screen");
+      appRouter.pushAndPopUntil(
+        const AppHostRoute(children: <PageRouteInfo>[ChatRoute()]),
+        predicate: (_) => false,
+      );
+    } 
+    else if (type == "anomaly") {
+      debugPrint("🔔 Anomaly notification - navigating to anomaly screen");
+      appRouter.pushAndPopUntil(
+        const AppHostRoute(children: <PageRouteInfo>[AnomalyLandingRoute()]),
+        predicate: (_) => false,
+      );
+    } 
+    else if (data["target"] == "individual") {
+      debugPrint("🔔 Individual notification - navigating to notifications screen");
+      appRouter.pushAndPopUntil(
+        const AppHostRoute(children: <PageRouteInfo>[NotificationsRoute()]),
+        predicate: (_) => false,
+      );
+    } 
+    else {
+      debugPrint("🔔 Default notification - navigating to notifications screen");
+      appRouter.pushAndPopUntil(
+        const AppHostRoute(children: <PageRouteInfo>[NotificationsRoute()]),
+        predicate: (_) => false,
+      );
     }
   }
 
   // Mark notification as read
-  static Future<void> _markNotificationAsRead(String notificationId, String clientUid) async {
+  static Future<void> _markNotificationAsRead(
+    String notificationId,
+    String clientUid,
+  ) async {
     if (notificationId.isEmpty || clientUid.isEmpty) {
-      debugPrint("⚠️ Cannot mark notification as read - missing notificationId or clientUid");
+      debugPrint(
+        "⚠️ Cannot mark notification as read - missing notificationId or clientUid",
+      );
       return;
     }
 
     try {
       debugPrint("📝 Marking notification as read: $notificationId");
-      
+
       final Dio dio = Dio();
       final String apiUrl = Environment.flavor.apiMarkNotificationReadByClient;
 
       final Response<dynamic> response = await dio.post(
         apiUrl,
-        data: {
-          "notificationId": notificationId,
-          "clientUid": clientUid,
-        },
+        data: {"notificationId": notificationId, "clientUid": clientUid},
         options: Options(
           headers: {"Content-Type": "application/json"},
           validateStatus: (int? status) => status != null && status < 500,
@@ -553,7 +582,9 @@ class NotificationService {
       if (response.statusCode == 200) {
         debugPrint("✅ Notification marked as read: $notificationId");
       } else {
-        debugPrint("⚠️ Failed to mark notification as read: ${response.statusCode}");
+        debugPrint(
+          "⚠️ Failed to mark notification as read: ${response.statusCode}",
+        );
         debugPrint("Response: ${response.data}");
       }
     } catch (e) {
@@ -582,7 +613,8 @@ class NotificationService {
   }
 
   // Get pending notifications (Android only)
-  Future<List<PendingNotificationRequest>> getPendingNotifications() async => _localNotifications.pendingNotificationRequests();
+  Future<List<PendingNotificationRequest>> getPendingNotifications() async =>
+      _localNotifications.pendingNotificationRequests();
 
   // Show custom notification with action buttons
   Future<void> showActionNotification({

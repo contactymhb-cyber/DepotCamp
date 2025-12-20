@@ -14,11 +14,6 @@ class MessageWidget extends StatelessWidget {
     final bool isClientMessage = message.isSenderClient;
     final bool hasAttachment = message.attachmentUrl != null;
     
-    // Debug: Log message rendering
-    debugPrint("🎨 Rendering message ID: ${message.id}, message.message: ${message.message}");
-    debugPrint("🎨 hasAttachment: $hasAttachment, attachmentUrl: ${message.attachmentUrl}");
-    debugPrint("🎨 message.type: ${message.type}, thumbnailUrl: ${message.thumbnailUrl}");
-
     return Align(
       alignment: isClientMessage ? Alignment.centerRight : Alignment.centerLeft,
       child: Container(

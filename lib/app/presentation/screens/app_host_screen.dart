@@ -17,6 +17,7 @@ import "package:depotcamp/login/presentation/state/cubit/auth_cubit.dart";
 import "package:flutter/material.dart";
 import "package:flutter_bloc/flutter_bloc.dart";
 import "package:flutter_screenutil/flutter_screenutil.dart";
+import "package:get_it/get_it.dart";
 
 @RoutePage()
 class AppHostScreen extends StatefulWidget {
@@ -82,7 +83,7 @@ class _AppHostScreenState extends State<AppHostScreen> {
 
   @override
   void dispose() {
-    context.read<HomeCubit>().close();
+    GetIt.I<HomeCubit>().close();
     super.dispose();
   }
 
@@ -176,21 +177,21 @@ class _AppHostScreenState extends State<AppHostScreen> {
 
   @override
   Widget build(BuildContext context) => AutoTabsScaffold(
-    key: _key,
-    scaffoldKey: _scaffoldKey,
-    routes: <PageRouteInfo>[
-      AppTab.home.router,
-      AppTab.location.router,
-      AppTab.referral.router,
-      AppTab.mode.router,
-      AppTab.chat.router,
-      AppTab.notifications.router,
-      AppTab.anomaly.router,
-      // This will be AnomalyHostRoute with nested routes
-    ],
-    resizeToAvoidBottomInset: true,
-    extendBodyBehindAppBar: true,
-    appBarBuilder: (BuildContext context, TabsRouter tabsRouter) {
+      key: _key,
+      scaffoldKey: _scaffoldKey,
+      routes: <PageRouteInfo>[
+        AppTab.home.router,
+        AppTab.location.router,
+        AppTab.referral.router,
+        AppTab.mode.router,
+        AppTab.chat.router,
+        AppTab.notifications.router,
+        AppTab.anomaly.router,
+        // This will be AnomalyHostRoute with nested routes
+      ],
+      resizeToAvoidBottomInset: true,
+      extendBodyBehindAppBar: true,
+      appBarBuilder: (BuildContext context, TabsRouter tabsRouter) {
       final AppTab currentTab = tabsRouter.activeIndex.toAppTab;
       final bool isNotifications = currentTab == AppTab.notifications;
       

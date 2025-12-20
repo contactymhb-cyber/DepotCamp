@@ -6,6 +6,7 @@ import "package:depotcamp/app/presentation/notification_service.dart";
 import "package:depotcamp/app/presentation/screens/depot_camp_app.dart";
 import "package:depotcamp/app/presentation/services/analytics_service.dart";
 import "package:depotcamp/app/presentation/services/crashlytics_service.dart";
+import "package:depotcamp/app/presentation/theme/colors_manager.dart";
 import "package:depotcamp/app_dependency_tree.dart";
 import "package:firebase_analytics/firebase_analytics.dart";
 import "package:firebase_auth/firebase_auth.dart";
@@ -14,6 +15,7 @@ import "package:firebase_crashlytics/firebase_crashlytics.dart";
 import "package:firebase_messaging/firebase_messaging.dart";
 import "package:firebase_storage/firebase_storage.dart";
 import "package:flutter/material.dart";
+import "package:flutter/services.dart";
 
 Future<void> main() async {
   // Run app in a guarded zone to catch all errors
@@ -30,7 +32,9 @@ Future<void> main() async {
       // Initialize Firebase instances
       final FirebaseCrashlytics crashlytics = FirebaseCrashlytics.instance;
       final FirebaseAnalytics analytics = FirebaseAnalytics.instance;
-      final FirebaseAuth firebaseAuth = FirebaseAuth.instanceFor(app: firebaseApp);
+      final FirebaseAuth firebaseAuth = FirebaseAuth.instanceFor(
+        app: firebaseApp,
+      );
       final FirebaseFirestore firestore = FirebaseFirestore.instanceFor(
         app: firebaseApp,
       );
@@ -41,6 +45,9 @@ Future<void> main() async {
 
       // Enable automatic data collection
       await firebaseApp.setAutomaticDataCollectionEnabled(true);
+      SystemChrome.setSystemUIOverlayStyle(
+        const SystemUiOverlayStyle(statusBarColor: ColorsManager.mainBlueColor),
+      );
 
       // Initialize dependency injection
       await initAppDependencies(

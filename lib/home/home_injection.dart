@@ -92,7 +92,7 @@ void injectHomeDependencies(GetIt getIt) {
   );
 
   // Cubit
-  getIt.registerFactory<HomeCubit>(
+  getIt.registerLazySingleton<HomeCubit>(
     () => HomeCubit(
       useCaseWatchClient: getIt(),
       useCaseWatchMessages: getIt(),

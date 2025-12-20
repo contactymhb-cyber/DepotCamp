@@ -67,7 +67,7 @@ class _OfferScreenState extends State<OfferScreen> {
                   Future.delayed(const Duration(seconds: 2), () {
                     if (mounted) {
                       context.router.pushAndPopUntil(
-                        const AppHostRoute(),
+                        AppHostRoute(),
                         predicate: (_) => false,
                       );
                     }
@@ -78,7 +78,7 @@ class _OfferScreenState extends State<OfferScreen> {
                   Future.delayed(const Duration(seconds: 2), () {
                     if (mounted) {
                       context.router.pushAndPopUntil(
-                        const AppHostRoute(),
+                        AppHostRoute(),
                         predicate: (_) => false,
                       );
                     }
@@ -90,7 +90,7 @@ class _OfferScreenState extends State<OfferScreen> {
                     Future.delayed(const Duration(seconds: 2), () {
                       if (mounted) {
                         context.router.pushAndPopUntil(
-                          const AppHostRoute(),
+                          AppHostRoute(),
                           predicate: (_) => false,
                         );
                       }

@@ -27,155 +27,155 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-      backgroundColor: Colors.white,
-      body: SafeArea(
-        child: BlocConsumer<AuthCubit, AuthState>(
-          listener: (BuildContext context, AuthState state) {
-            state.maybeWhen(
-              authenticated: () {
-                context.replaceRoute(const AppHostRoute());
-              },
-              error: (String message) {
-                showErrorSnackbar(context, message);
-              },
-              passwordResetSent: (String message) {
-                showSuccessSnackbar(context, message);
-              },
-              orElse: () {},
-            );
-          },
-          builder: (BuildContext context, AuthState state) {
-            final bool isLoading = state.maybeWhen(
-              loading: () => true,
-              orElse: () => false,
-            );
+    backgroundColor: Colors.white,
+    body: SafeArea(
+      child: BlocConsumer<AuthCubit, AuthState>(
+        listener: (BuildContext context, AuthState state) {
+          state.maybeWhen(
+            authenticated: () {
+              context.replaceRoute(AppHostRoute());
+            },
+            error: (String message) {
+              showErrorSnackbar(context, message);
+            },
+            passwordResetSent: (String message) {
+              showSuccessSnackbar(context, message);
+            },
+            orElse: () {},
+          );
+        },
+        builder: (BuildContext context, AuthState state) {
+          final bool isLoading = state.maybeWhen(
+            loading: () => true,
+            orElse: () => false,
+          );
 
-            return SingleChildScrollView(
-              padding: EdgeInsets.symmetric(horizontal: 24.w),
-              child: Form(
-                key: formKey,
-                child: Column(
-                  children: <Widget>[
-                    verticalSpace(30),
+          return SingleChildScrollView(
+            padding: EdgeInsets.symmetric(horizontal: 24.w),
+            child: Form(
+              key: formKey,
+              child: Column(
+                children: <Widget>[
+                  verticalSpace(30),
 
-                    // ==== Logo ====
-                    Image.asset(
-                      "assets/icons/logo.png",
-                      fit: BoxFit.contain,
-                      height: 150.h,
-                    ),
+                  // ==== Logo ====
+                  Image.asset(
+                    "assets/icons/logo.png",
+                    fit: BoxFit.contain,
+                    height: 150.h,
+                  ),
 
-                    verticalSpace(60),
+                  verticalSpace(60),
 
-                    // ==== Title ====
-                    Text(
-                      "Connexion",
-                      style: CustomTextStyles.font36MainBlueBold,
-                      textAlign: TextAlign.start,
-                    ),
+                  // ==== Title ====
+                  Text(
+                    "Connexion",
+                    style: CustomTextStyles.font36MainBlueBold,
+                    textAlign: TextAlign.start,
+                  ),
 
-                    verticalSpace(10),
+                  verticalSpace(10),
 
-                    // ==== Subtitle ====
-                    Text(
-                      "Veuillez entrer vos informations pour continuer",
-                      style: CustomTextStyles.font14GreyMedium,
-                      textAlign: TextAlign.start,
-                    ),
+                  // ==== Subtitle ====
+                  Text(
+                    "Veuillez entrer vos informations pour continuer",
+                    style: CustomTextStyles.font14GreyMedium,
+                    textAlign: TextAlign.start,
+                  ),
 
-                    verticalSpace(30),
+                  verticalSpace(30),
 
-                    // ==== Email Field ====
-                    DepotCampTextFormField(
-                      controller: emailController,
-                      hintText: "Adresse e-mail",
-                      autofillHints: const <String>[AutofillHints.email],
-                      validator: (String? value) {
-                        if (value == null || value.isEmpty) {
-                          return "Veuillez entrer votre e-mail";
-                        }
-                        if (!RegExp(r"^[^@]+@[^@]+\.[^@]+").hasMatch(value)) {
-                          return "Veuillez entrer un e-mail valide";
-                        }
-                        return null;
-                      },
-                    ),
+                  // ==== Email Field ====
+                  DepotCampTextFormField(
+                    controller: emailController,
+                    hintText: "Adresse e-mail",
+                    autofillHints: const <String>[AutofillHints.email],
+                    validator: (String? value) {
+                      if (value == null || value.isEmpty) {
+                        return "Veuillez entrer votre e-mail";
+                      }
+                      if (!RegExp(r"^[^@]+@[^@]+\.[^@]+").hasMatch(value)) {
+                        return "Veuillez entrer un e-mail valide";
+                      }
+                      return null;
+                    },
+                  ),
 
-                    verticalSpace(16),
+                  verticalSpace(16),
 
-                    DepotCampTextFormField(
-                      controller: passwordController,
-                      hintText: "Mot de passe",
-                      isObscureText: _obscurePassword,
-                      autofillHints: const <String>[AutofillHints.password],
-                      suffixIcon: IconButton(
-                        icon: Icon(
-                          _obscurePassword
-                              ? Icons.visibility_off
-                              : Icons.visibility,
-                          color: ColorsManager.mainBlueColor,
-                        ),
-                        onPressed: () {
-                          setState(() {
-                            _obscurePassword = !_obscurePassword;
-                          });
-                        },
+                  DepotCampTextFormField(
+                    controller: passwordController,
+                    hintText: "Mot de passe",
+                    isObscureText: _obscurePassword,
+                    autofillHints: const <String>[AutofillHints.password],
+                    suffixIcon: IconButton(
+                      icon: Icon(
+                        _obscurePassword
+                            ? Icons.visibility_off
+                            : Icons.visibility,
+                        color: ColorsManager.mainBlueColor,
                       ),
-                      validator: (String? value) {
-                        if (value == null || value.isEmpty) {
-                          return "Veuillez entrer votre mot de passe";
-                        }
-                        if (value.length < 6) {
-                          return "Le mot de passe doit contenir au moins 6 caractères";
-                        }
-                        return null;
+                      onPressed: () {
+                        setState(() {
+                          _obscurePassword = !_obscurePassword;
+                        });
                       },
                     ),
+                    validator: (String? value) {
+                      if (value == null || value.isEmpty) {
+                        return "Veuillez entrer votre mot de passe";
+                      }
+                      if (value.length < 6) {
+                        return "Le mot de passe doit contenir au moins 6 caractères";
+                      }
+                      return null;
+                    },
+                  ),
 
-                    verticalSpace(20),
+                  verticalSpace(20),
 
-                    // Align(
-                    //   alignment: Alignment.centerRight,
-                    //   child: GestureDetector(
-                    //     onTap: () {
-                    //       Dialogs.showResetPasswordDialog(context);
-                    //     },
-                    //     child: Text(
-                    //       "Mot de passe oublié ?",
-                    //       style: CustomTextStyles.font18MainBlueMedium.copyWith(
-                    //         decoration: TextDecoration.underline,
-                    //         fontSize: 16.sp,
-                    //       ),
-                    //     ),
-                    //   ),
-                    // ),
-                    verticalSpace(20),
-                    // ==== Login Button ====
-                    DepotCampTextButton(
-                      buttonText: isLoading ? "Connexion..." : "Se connecter",
-                      backgroundColor: isLoading
-                          ? ColorsManager.greyColor.withValues(alpha: .5)
-                          : ColorsManager.mainBlueColor,
-                      onPressed: isLoading
-                          ? () {}
-                          : () {
-                              if (formKey.currentState!.validate()) {
-                                context.read<AuthCubit>().login(
-                                  email: emailController.text.trim(),
-                                  password: passwordController.text.trim(),
-                                );
-                              }
-                            },
-                      textStyle: CustomTextStyles.font18WhiteMedium,
-                    ),
+                  // Align(
+                  //   alignment: Alignment.centerRight,
+                  //   child: GestureDetector(
+                  //     onTap: () {
+                  //       Dialogs.showResetPasswordDialog(context);
+                  //     },
+                  //     child: Text(
+                  //       "Mot de passe oublié ?",
+                  //       style: CustomTextStyles.font18MainBlueMedium.copyWith(
+                  //         decoration: TextDecoration.underline,
+                  //         fontSize: 16.sp,
+                  //       ),
+                  //     ),
+                  //   ),
+                  // ),
+                  verticalSpace(20),
+                  // ==== Login Button ====
+                  DepotCampTextButton(
+                    buttonText: isLoading ? "Connexion..." : "Se connecter",
+                    backgroundColor: isLoading
+                        ? ColorsManager.greyColor.withValues(alpha: .5)
+                        : ColorsManager.mainBlueColor,
+                    onPressed: isLoading
+                        ? () {}
+                        : () {
+                            if (formKey.currentState!.validate()) {
+                              context.read<AuthCubit>().login(
+                                email: emailController.text.trim(),
+                                password: passwordController.text.trim(),
+                              );
+                            }
+                          },
+                    textStyle: CustomTextStyles.font18WhiteMedium,
+                  ),
 
-                    verticalSpace(30),
-                  ],
-                ),
+                  verticalSpace(30),
+                ],
               ),
-            );
-          },
-        ),
+            ),
+          );
+        },
       ),
-    );
+    ),
+  );
 }
