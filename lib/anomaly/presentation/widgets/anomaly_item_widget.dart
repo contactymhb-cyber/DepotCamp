@@ -26,12 +26,12 @@ class AnomalyItemWidget extends StatelessWidget {
       margin: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
       decoration: BoxDecoration(
         color: isUnread 
-            ? Colors.red.shade50.withValues(alpha: 0.3)
+            ? Colors.red.withValues(alpha: 0.3)
             : Colors.white,
-        borderRadius: BorderRadius.circular(8.r),
+        borderRadius: BorderRadius.circular(12.r),
         border: Border.all(
           color: isUnread 
-              ? Colors.red.shade300
+              ? Colors.red
               : Colors.grey.shade300,
           width: isUnread ? 2 : 1,
         ),
@@ -91,7 +91,7 @@ class AnomalyItemWidget extends StatelessWidget {
                     style: GoogleFonts.poppins(
                       fontSize: 14.sp,
                       fontWeight: isUnread ? FontWeight.w600 : FontWeight.w500,
-                      color: isUnread ? Colors.black87 : Colors.grey.shade700,
+                      color: isUnread ? Colors.black87 : Colors.black87,
                     ),
                   ),
                 ),
@@ -108,16 +108,15 @@ class AnomalyItemWidget extends StatelessWidget {
                     padding: EdgeInsets.all(8.w),
                     decoration: BoxDecoration(
                       color: isUnread 
-                          ? ColorsManager.mainBlueColor.withValues(alpha: 0.1)
+                          ? ColorsManager.mainBlueColor.withValues(alpha: 0.15)
                           : Colors.grey.shade100,
                       borderRadius: BorderRadius.circular(8.r),
                     ),
-                    child: Icon(
-                      Icons.camera_alt,
-                      color: isUnread 
-                          ? ColorsManager.mainBlueColor
-                          : Colors.grey.shade600,
-                      size: 24.sp,
+                    child: Image.asset(
+                      "assets/icons/camera.png",
+                      width: 24.sp,
+                      height: 24.sp,
+                      fit: BoxFit.contain,
                     ),
                   ),
                 ),

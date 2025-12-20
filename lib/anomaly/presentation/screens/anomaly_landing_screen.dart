@@ -180,7 +180,32 @@ class _AnomalyLandingScreenState extends State<AnomalyLandingScreen>
             anomalies: _fetchedAnomalies!,
           ),
         ),
-      );
+      ).then((_) {
+        // When returning from report screen, re-fetch anomalies
+        if (mounted) {
+          setState(() {
+            _isFetching = true;
+            _hasAnomalies = false;
+            _fetchedAnomalies = null;
+            _shouldAnimateButton = false;
+            _animationCount = 0;
+          });
+          
+          // Reset and restart magnifier animation
+          _magnifierAnimation = Tween<Offset>(
+            begin: Offset.zero,
+            end: _getRandomPosition(),
+          ).animate(CurvedAnimation(
+            parent: _animationController,
+            curve: Curves.easeInOut,
+          ));
+          _animationController.reset();
+          _startAnimationLoop();
+          
+          // Re-fetch anomalies
+          _fetchAnomalies();
+        }
+      });
     }
   }
 
@@ -316,7 +341,6 @@ class _AnomalyLandingScreenState extends State<AnomalyLandingScreen>
           }
         },
         child: SizedBox(
-          width: 250.w,
           height: 56.h,
           child: ElevatedButton(
             onPressed: isEnabled ? _navigateToReport : null,
@@ -359,7 +383,7 @@ class _AnomalyLandingScreenState extends State<AnomalyLandingScreen>
                     ],
                   )
                 : Text(
-                    "Voir le rapport",
+                    _hasAnomalies ? "Voir le rapport" : "Aucune anomalie trouvée",
                     style: GoogleFonts.poppins(
                       fontSize: 16.sp,
                       fontWeight: FontWeight.w700,

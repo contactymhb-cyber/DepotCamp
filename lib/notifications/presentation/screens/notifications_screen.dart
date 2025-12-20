@@ -1,6 +1,5 @@
 import "package:auto_route/auto_route.dart";
 import "package:depotcamp/app/presentation/theme/colors_manager.dart";
-import "package:depotcamp/app/presentation/theme/custom_text_styles.dart";
 import "package:depotcamp/core/presentation/helpers/snackbars.dart";
 import "package:depotcamp/core/presentation/helpers/spacing.dart";
 import "package:depotcamp/home/presentation/state/cubit/home_cubit.dart";
@@ -35,18 +34,6 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       },
       child: Scaffold(
         backgroundColor: Colors.grey.shade100,
-        appBar: AppBar(
-          title: Text(
-            "Notifications",
-            style: CustomTextStyles.font18MainBlueBold.copyWith(
-              color: Colors.white,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          backgroundColor: ColorsManager.mainBlueColor,
-          elevation: 0.5,
-          centerTitle: true,
-        ),
         body: BlocBuilder<HomeCubit, HomeState>(
           builder: (BuildContext context, HomeState state) => _buildNotificationsList(state),
         ),

@@ -13,6 +13,16 @@ enum AppTab {
 }
 
 extension MainTabExtensions on AppTab {
+  String get iconAsset => switch (this) {
+    AppTab.home => "assets/icons/money-bag.png",
+    AppTab.chat => "assets/icons/chat-icon.png",
+    AppTab.referral => "assets/icons/megaphone-icon.png",
+    AppTab.location => "assets/icons/location-icon.png",
+    AppTab.mode => "assets/icons/settings.png",
+    AppTab.notifications => "assets/icons/bell-icon.png",
+    AppTab.anomaly => "assets/icons/search-icon-black.png",
+  };
+
   IconData get iconActive => switch (this) {
     AppTab.home => Icons.euro,
     AppTab.chat => Icons.chat_rounded,

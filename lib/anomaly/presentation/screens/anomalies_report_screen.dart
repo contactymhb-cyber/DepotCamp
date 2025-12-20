@@ -19,10 +19,7 @@ import "package:photo_view/photo_view.dart";
 class AnomaliesReportScreen extends StatefulWidget {
   final List<Anomaly> anomalies;
 
-  const AnomaliesReportScreen({
-    required this.anomalies,
-    super.key,
-  });
+  const AnomaliesReportScreen({required this.anomalies, super.key});
 
   @override
   State<AnomaliesReportScreen> createState() => _AnomaliesReportScreenState();
@@ -30,13 +27,17 @@ class AnomaliesReportScreen extends StatefulWidget {
 
 class _AnomaliesReportScreenState extends State<AnomaliesReportScreen> {
   String? _clientUid;
+  late List<Anomaly> _displayedAnomalies;
 
   @override
   void initState() {
     super.initState();
     _clientUid = context.read<AuthCubit>().currentUser?.uid;
+    _displayedAnomalies = widget.anomalies;
     // Log screen view
-    getIt<AnalyticsService>().logScreenView(screenName: "Anomalies Report Screen");
+    getIt<AnalyticsService>().logScreenView(
+      screenName: "Anomalies Report Screen",
+    );
   }
 
   void _markAsRead(Anomaly anomaly) {
@@ -58,7 +59,7 @@ class _AnomaliesReportScreenState extends State<AnomaliesReportScreen> {
   Future<void> _showImageViewer(Anomaly anomaly) async {
     // Log anomaly viewed event
     await getIt<AnalyticsService>().logAnomalyViewed(anomalyId: anomaly.id);
-    
+
     // Mark as read when viewing image
     _markAsRead(anomaly);
 
@@ -117,113 +118,127 @@ class _AnomaliesReportScreenState extends State<AnomaliesReportScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget build(BuildContext context) => BlocListener<AnomalyCubit, AnomalyState>(
+    listener: (BuildContext context, AnomalyState state) {
+      state.maybeWhen(
+        loaded: (List<Anomaly> anomalies, int unreadCount) {
+          // Update displayed anomalies when state changes
+          if (mounted) {
+            setState(() {
+              _displayedAnomalies = anomalies;
+            });
+          }
+        },
+        orElse: () {},
+      );
+    },
+    child: Scaffold(
     backgroundColor: Colors.white,
-    appBar: AppBar(
-      backgroundColor: Colors.transparent,
-    ),
+    appBar: AppBar(backgroundColor: Colors.transparent),
     extendBodyBehindAppBar: true,
     body: SingleChildScrollView(
       child: Column(
         children: <Widget>[
-            // Header section with logo and texts (always visible)
-            Container(
-              padding: EdgeInsets.only(bottom: 12.h),
-              child: Column(
-                children: <Widget>[
-                  const SizedBox(height: 50),
-                  // Logo
-                  Image.asset(
-                    "assets/icons/logo-search.png",
-                    height: 150.h,
-                    width: 220.w,
-                    fit: BoxFit.contain,
+          // Header section with logo and texts (always visible)
+          Container(
+            padding: EdgeInsets.only(bottom: 12.h),
+            child: Column(
+              children: <Widget>[
+                const SizedBox(height: 50),
+                // Logo
+                Image.asset(
+                  "assets/icons/logo-search.png",
+                  height: 150.h,
+                  width: 220.w,
+                  fit: BoxFit.contain,
+                ),
+                SizedBox(height: 16.h),
+                // Title
+                Text(
+                  "Anomalie détectée(s)",
+                  style: GoogleFonts.poppins(
+                    fontSize: 22.sp,
+                    fontWeight: FontWeight.w900,
+                    color: ColorsManager.mainBlueColor,
                   ),
-                  SizedBox(height: 16.h),
-                  // Title
-                  Text(
-                    "Anomalie détectée(s)",
+                  textAlign: TextAlign.center,
+                ),
+                SizedBox(height: 8.h),
+                // Subtitle
+                Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 32.w),
+                  child: Text(
+                    "Liste des problèmes à corriger.",
                     style: GoogleFonts.poppins(
-                      fontSize: 22.sp,
-                      fontWeight: FontWeight.w900,
+                      fontSize: 16.sp,
+                      fontWeight: FontWeight.w700,
                       color: ColorsManager.mainBlueColor,
                     ),
                     textAlign: TextAlign.center,
                   ),
-                  SizedBox(height: 8.h),
-                  // Subtitle
-                  Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 32.w),
-                    child: Text(
-                      "Liste des problèmes à corriger.",
-                      style: GoogleFonts.poppins(
-                        fontSize: 16.sp,
-                        fontWeight: FontWeight.w700,
-                        color: ColorsManager.mainBlueColor,
-                      ),
-                      textAlign: TextAlign.center,
-                    ),
-                  ),
-                ],
-              ),
+                ),
+              ],
             ),
+          ),
 
-            // Divider (always visible)
-            Divider(height: 1, color: Colors.grey.shade300),
+          // Divider (always visible)
+          Divider(height: 1, color: Colors.grey.shade300),
 
-            // Content area (anomalies list)
-            widget.anomalies.isEmpty
-                ? Container(
-                    padding: EdgeInsets.symmetric(vertical: 60.h),
-                    child: const AnomalyEmptyWidget(),
-                  )
-                : Column(
-                    children: <Widget>[
-                      // Anomalies list
-                      ListView.builder(
-                        shrinkWrap: true,
-                        physics: const NeverScrollableScrollPhysics(),
-                        padding: EdgeInsets.only(top: 16.h),
-                        itemCount: widget.anomalies.length,
-                        itemBuilder: (BuildContext context, int index) {
-                          final Anomaly anomaly = widget.anomalies[index];
-                          return AnomalyItemWidget(
-                            anomaly: anomaly,
-                            onTap: () => _showImageViewer(anomaly),
-                            onImageTap: () => _showImageViewer(anomaly),
-                            forceReadAppearance: true, // Always show as read
-                          );
-                        },
-                      ),
+          // Content area (anomalies list)
+          if (_displayedAnomalies.isEmpty)
+            Container(
+              padding: EdgeInsets.symmetric(vertical: 60.h),
+              child: const AnomalyEmptyWidget(),
+            )
+          else
+            Column(
+              children: <Widget>[
+                // Anomalies list
+                ListView.builder(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  padding: EdgeInsets.only(top: 16.h),
+                  itemCount: _displayedAnomalies.length,
+                  itemBuilder: (BuildContext context, int index) {
+                    final Anomaly anomaly = _displayedAnomalies[index];
+                    return AnomalyItemWidget(
+                      anomaly: anomaly,
+                      onTap: () => _showImageViewer(anomaly),
+                      onImageTap: () => _showImageViewer(anomaly),
+                      // Don't force read appearance - show actual status
+                    );
+                  },
+                ),
 
-                      // Bottom message section
-                      Container(
-                        margin: EdgeInsets.symmetric(
-                          horizontal: 24.w,
-                          vertical: 24.h,
-                        ),
-                        padding: EdgeInsets.all(16.w),
-                        decoration: BoxDecoration(
-                          color: Colors.grey.shade50,
-                          borderRadius: BorderRadius.circular(8.r),
-                        ),
-                        child: Text(
-                          "Suite à l'examen de votre véhicule par notre atelier, nous vous informons avoir découvert un certain nombre de points qui nous semble essentiels de corriger avant la remise de votre véhicule aux nouveaux acheteurs.",
-                          style: GoogleFonts.poppins(
-                            fontSize: 13.sp,
-                            color: Colors.grey.shade700,
-                            height: 1.5,
-                          ),
-                          textAlign: TextAlign.justify,
-                        ),
-                      ),
-
-                      // Extra padding at bottom
-                      SizedBox(height: 40.h),
-                    ],
+                // Bottom message section
+                Container(
+                  margin: EdgeInsets.symmetric(
+                    horizontal: 24.w,
+                    vertical: 24.h,
                   ),
+                  padding: EdgeInsets.all(16.w),
+                  decoration: BoxDecoration(
+                    color: Colors.grey.shade50,
+                    borderRadius: BorderRadius.circular(8.r),
+                  ),
+                  child: Text(
+                    "Suite à l'examen de votre véhicule par notre atelier, nous vous informons avoir découvert un certain nombre de points qui nous semble essentiels de corriger avant la remise de votre véhicule aux nouveaux acheteurs.",
+                    style: GoogleFonts.poppins(
+                      fontSize: 13.sp,
+                      color: Colors.grey.shade700,
+                      height: 1.5,
+                    ),
+                    textAlign: TextAlign.justify,
+                  ),
+                ),
+
+                // Extra padding at bottom
+                SizedBox(height: 40.h),
+              ],
+            ),
         ],
       ),
+    ),
     ),
   );
 }

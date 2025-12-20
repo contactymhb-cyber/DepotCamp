@@ -37,19 +37,21 @@ class _AppHostScreenState extends State<AppHostScreen> {
     context.read<HomeCubit>().watchClient();
     context.read<HomeCubit>().watchChat();
     _loadAppVersion();
-    
+
     // Request notification permissions as soon as app starts
     _requestNotificationPermissions();
   }
-  
+
   Future<void> _requestNotificationPermissions() async {
     // Add a small delay to let the UI settle first
     await Future.delayed(const Duration(milliseconds: 500));
-    
+
     try {
-      final NotificationService notificationService = getIt<NotificationService>();
-      final bool granted = await notificationService.requestNotificationPermissions();
-      
+      final NotificationService notificationService =
+          getIt<NotificationService>();
+      final bool granted = await notificationService
+          .requestNotificationPermissions();
+
       if (granted) {
         debugPrint("✅ Notification permissions granted in AppHost");
       } else {
@@ -90,9 +92,9 @@ class _AppHostScreenState extends State<AppHostScreen> {
     child: Stack(
       fit: StackFit.expand,
       children: <Widget>[
-        // Background image placeholder
+        // Background image
         Image.asset(
-          "assets/images/drawer_header_placeholder.png",
+          "assets/icons/drawer_image.png",
           fit: BoxFit.cover,
           errorBuilder:
               (BuildContext context, Object error, StackTrace? stackTrace) =>
@@ -125,126 +127,47 @@ class _AppHostScreenState extends State<AppHostScreen> {
         ),
         // Logo and text content
         Padding(
-          padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 20.h),
+          padding: EdgeInsets.symmetric(horizontal: 16.w),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: <Widget>[
               // Logo: Dépôt and Camp - centered horizontally
               Padding(
-                padding: EdgeInsets.only(top: 40.h),
+                padding: EdgeInsets.only(top: 20.h),
                 child: Column(
                   children: <Widget>[
                     // Logo: Dépôt and Camp
-                    Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      // Dépôt in red
-                      Text(
-                        "Dépôt",
-                        style: TextStyle(
-                          fontSize: 32.sp,
-                          fontWeight: FontWeight.w900,
-                          color: Colors.red.shade700,
-                          shadows: const <Shadow>[
-                            Shadow(
-                              color: Colors.white,
-                              blurRadius: 2,
-                              offset: Offset(1, 1),
-                            ),
-                            Shadow(
-                              color: Colors.white,
-                              blurRadius: 2,
-                              offset: Offset(-1, -1),
-                            ),
-                            Shadow(
-                              color: Colors.white,
-                              blurRadius: 2,
-                              offset: Offset(1, -1),
-                            ),
-                            Shadow(
-                              color: Colors.white,
-                              blurRadius: 2,
-                              offset: Offset(-1, 1),
-                            ),
-                          ],
-                        ),
-                      ),
-                      SizedBox(width: 4.w),
-                      // Camp in blue
-                      Text(
-                        "Camp",
-                        style: TextStyle(
-                          fontSize: 32.sp,
-                          fontWeight: FontWeight.w900,
-                          color: ColorsManager.mainBlueColor,
-                          shadows: const <Shadow>[
-                            Shadow(
-                              color: Colors.white,
-                              blurRadius: 2,
-                              offset: Offset(1, 1),
-                            ),
-                            Shadow(
-                              color: Colors.white,
-                              blurRadius: 2,
-                              offset: Offset(-1, -1),
-                            ),
-                            Shadow(
-                              color: Colors.white,
-                              blurRadius: 2,
-                              offset: Offset(1, -1),
-                            ),
-                            Shadow(
-                              color: Colors.white,
-                              blurRadius: 2,
-                              offset: Offset(-1, 1),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                  SizedBox(height: 4.h),
-                  // Camping-Car-Van subtitle - centered
-                  Text(
-                    "Camping-Car-Van",
-                    style: TextStyle(
-                      fontSize: 12.sp,
-                      fontWeight: FontWeight.w500,
-                      color: Colors.white,
-                      shadows: <Shadow>[
-                        Shadow(
-                          color: Colors.black.withValues(alpha: 0.5),
-                          blurRadius: 4,
-                          offset: const Offset(0, 1),
-                        ),
-                      ],
+                    Image(
+                      image: const AssetImage("assets/icons/logo-nobg.png"),
+                      height: 140.h,
+                      width: 140.w,
                     ),
-                    textAlign: TextAlign.center,
-                  ),
-                ],
-                ),
-              ),
-              // Promotional text at bottom - centered
-              Center(
-                child: Text(
-                  "Nouveau ! Gérez tout en 1 clic !",
-                  style: TextStyle(
-                    fontSize: 16.sp,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.white,
-                    shadows: <Shadow>[
-                      Shadow(
-                        color: Colors.black.withValues(alpha: 0.7),
-                        blurRadius: 6,
-                        offset: const Offset(0, 2),
-                      ),
-                    ],
-                  ),
-                  textAlign: TextAlign.center,
+                  ],
                 ),
               ),
             ],
+          ),
+        ),
+        // Promotional text at bottom - centered
+        Positioned(
+          bottom: 20,
+          left: 0,
+          right: 0,
+          child: Text(
+            "Nouveau ! Gérez tout en 1 clic !",
+            style: TextStyle(
+              fontSize: 20.sp,
+              fontWeight: FontWeight.w600,
+              color: Colors.white,
+              shadows: <Shadow>[
+                Shadow(
+                  color: Colors.black.withValues(alpha: 0.7),
+                  blurRadius: 6,
+                  offset: const Offset(0, 2),
+                ),
+              ],
+            ),
+            textAlign: TextAlign.center,
           ),
         ),
       ],
@@ -262,33 +185,47 @@ class _AppHostScreenState extends State<AppHostScreen> {
       AppTab.mode.router,
       AppTab.chat.router,
       AppTab.notifications.router,
-      AppTab.anomaly.router, // This will be AnomalyHostRoute with nested routes
+      AppTab.anomaly.router,
+      // This will be AnomalyHostRoute with nested routes
     ],
     resizeToAvoidBottomInset: true,
     extendBodyBehindAppBar: true,
-    appBarBuilder: (BuildContext context, TabsRouter tabsRouter) => AppBar(
-      backgroundColor: Colors.transparent,
-      elevation: 0,
-      leading: IconButton(
-        icon: Icon(Icons.menu, color: ColorsManager.mainBlueColor, size: 36.sp),
-        onPressed: () {
-          final ScaffoldState? state = _scaffoldKey.currentState;
-          final bool isOpen = state?.isDrawerOpen ?? false;
-          if (isOpen) {
-            state?.closeDrawer();
-          } else {
-            state?.openDrawer();
-          }
-        },
-      ),
-    ),
+    appBarBuilder: (BuildContext context, TabsRouter tabsRouter) {
+      final AppTab currentTab = tabsRouter.activeIndex.toAppTab;
+      final bool isNotifications = currentTab == AppTab.notifications;
+      
+      return AppBar(
+        backgroundColor: isNotifications ? Colors.white : Colors.transparent,
+        elevation: isNotifications ? 0.5 : 0,
+        leading: IconButton(
+          icon: Icon(Icons.menu, color: ColorsManager.mainBlueColor, size: 36.sp),
+          onPressed: () {
+            final ScaffoldState? state = _scaffoldKey.currentState;
+            final bool isOpen = state?.isDrawerOpen ?? false;
+            if (isOpen) {
+              state?.closeDrawer();
+            } else {
+              state?.openDrawer();
+            }
+          },
+        ),
+        title: isNotifications
+            ? Text(
+                "Notifications",
+                style: CustomTextStyles.font18MainBlueBold.copyWith(
+                  color: ColorsManager.mainBlueColor,
+                  fontWeight: FontWeight.w700,
+                ),
+              )
+            : null,
+        centerTitle: false,
+      );
+    },
     drawer: Builder(
       builder: (BuildContext context) => SizedBox(
         width: MediaQuery.of(context).size.width * .8,
         child: Drawer(
-          shape: const RoundedRectangleBorder(
-            
-          ),
+          shape: const RoundedRectangleBorder(),
           child: Container(
             decoration: BoxDecoration(
               color: Colors.white,
@@ -313,145 +250,148 @@ class _AppHostScreenState extends State<AppHostScreen> {
                         SingleChildScrollView(
                           child: Column(
                             children: <Widget>[
-                                _DrawerItem(
-                                  tab: AppTab.chat,
-                                  active:
-                                      AutoTabsRouter.of(context).activeIndex ==
-                                      AppTab.chat.tabIndex,
-                                  badgeCount:
-                                      // Hide badge when actively viewing chat
-                                      AutoTabsRouter.of(context).activeIndex ==
-                                              AppTab.chat.tabIndex
-                                          ? 0
-                                          : (state
-                                                  .chatMetadata
-                                                  ?.unreadCountForClient ??
-                                              0),
-                                  onClick: (AppTab selected) {
-                                    _scaffoldKey.currentState?.closeDrawer();
-                                    AutoTabsRouter.of(
-                                      context,
-                                    ).setActiveIndex(selected.tabIndex);
-                                  },
-                                ),
-                                _DrawerItem(
-                                  tab: AppTab.home,
-                                  active:
-                                      AutoTabsRouter.of(context).activeIndex ==
-                                      AppTab.home.tabIndex,
-                                  onClick: (AppTab selected) {
-                                    _scaffoldKey.currentState?.closeDrawer();
-                                    AutoTabsRouter.of(
-                                      context,
-                                    ).setActiveIndex(selected.tabIndex);
-                                  },
-                                ),
-                                _DrawerItem(
-                                  tab: AppTab.mode,
-                                  active:
-                                      AutoTabsRouter.of(context).activeIndex ==
-                                      AppTab.mode.tabIndex,
-                                  onClick: (AppTab selected) {
-                                    _scaffoldKey.currentState?.closeDrawer();
-                                    AutoTabsRouter.of(
-                                      context,
-                                    ).setActiveIndex(selected.tabIndex);
-                                  },
-                                ),
-                                _DrawerItem(
-                                  tab: AppTab.notifications,
-                                  active:
-                                      AutoTabsRouter.of(context).activeIndex ==
-                                      AppTab.notifications.tabIndex,
-                                  badgeCount: state.notifications
-                                      .where((notification) =>
+                              _DrawerItem(
+                                tab: AppTab.chat,
+                                active:
+                                    AutoTabsRouter.of(context).activeIndex ==
+                                    AppTab.chat.tabIndex,
+                                badgeCount:
+                                    // Hide badge when actively viewing chat
+                                    AutoTabsRouter.of(context).activeIndex ==
+                                        AppTab.chat.tabIndex
+                                    ? 0
+                                    : (state
+                                              .chatMetadata
+                                              ?.unreadCountForClient ??
+                                          0),
+                                onClick: (AppTab selected) {
+                                  _scaffoldKey.currentState?.closeDrawer();
+                                  AutoTabsRouter.of(
+                                    context,
+                                  ).setActiveIndex(selected.tabIndex);
+                                },
+                              ),
+                              _DrawerItem(
+                                tab: AppTab.home,
+                                active:
+                                    AutoTabsRouter.of(context).activeIndex ==
+                                    AppTab.home.tabIndex,
+                                onClick: (AppTab selected) {
+                                  _scaffoldKey.currentState?.closeDrawer();
+                                  AutoTabsRouter.of(
+                                    context,
+                                  ).setActiveIndex(selected.tabIndex);
+                                },
+                              ),
+                              _DrawerItem(
+                                tab: AppTab.mode,
+                                active:
+                                    AutoTabsRouter.of(context).activeIndex ==
+                                    AppTab.mode.tabIndex,
+                                onClick: (AppTab selected) {
+                                  _scaffoldKey.currentState?.closeDrawer();
+                                  AutoTabsRouter.of(
+                                    context,
+                                  ).setActiveIndex(selected.tabIndex);
+                                },
+                              ),
+                              _DrawerItem(
+                                tab: AppTab.notifications,
+                                active:
+                                    AutoTabsRouter.of(context).activeIndex ==
+                                    AppTab.notifications.tabIndex,
+                                badgeCount: state.notifications
+                                    .where(
+                                      (notification) =>
                                           !notification.chat &&
-                                          !notification.readByClient)
-                                      .length,
-                                  onClick: (AppTab selected) {
-                                    _scaffoldKey.currentState?.closeDrawer();
-                                    AutoTabsRouter.of(
-                                      context,
-                                    ).setActiveIndex(selected.tabIndex);
-                                  },
+                                          !notification.readByClient,
+                                    )
+                                    .length,
+                                onClick: (AppTab selected) {
+                                  _scaffoldKey.currentState?.closeDrawer();
+                                  AutoTabsRouter.of(
+                                    context,
+                                  ).setActiveIndex(selected.tabIndex);
+                                },
+                              ),
+                              _DrawerItem(
+                                tab: AppTab.referral,
+                                active:
+                                    AutoTabsRouter.of(context).activeIndex ==
+                                    AppTab.referral.tabIndex,
+                                onClick: (AppTab selected) {
+                                  _scaffoldKey.currentState?.closeDrawer();
+                                  AutoTabsRouter.of(
+                                    context,
+                                  ).setActiveIndex(selected.tabIndex);
+                                },
+                              ),
+                              BlocBuilder<AnomalyCubit, AnomalyState>(
+                                builder:
+                                    (
+                                      BuildContext context,
+                                      AnomalyState anomalyState,
+                                    ) {
+                                      return _DrawerItem(
+                                        tab: AppTab.anomaly,
+                                        active:
+                                            AutoTabsRouter.of(
+                                              context,
+                                            ).activeIndex ==
+                                            AppTab.anomaly.tabIndex,
+                                        badgeCount: 0,
+                                        // Badge hidden for now
+                                        onClick: (AppTab selected) {
+                                          _scaffoldKey.currentState
+                                              ?.closeDrawer();
+                                          AutoTabsRouter.of(
+                                            context,
+                                          ).setActiveIndex(selected.tabIndex);
+                                        },
+                                      );
+                                    },
+                              ),
+                              _DrawerItem(
+                                tab: AppTab.location,
+                                active:
+                                    AutoTabsRouter.of(context).activeIndex ==
+                                    AppTab.location.tabIndex,
+                                onClick: (AppTab selected) {
+                                  _scaffoldKey.currentState?.closeDrawer();
+                                  AutoTabsRouter.of(
+                                    context,
+                                  ).setActiveIndex(selected.tabIndex);
+                                },
+                              ),
+                              SizedBox(height: 8.h),
+                              const _ListTileLogout(),
+                              // Footer with version
+                              Padding(
+                                padding: EdgeInsets.only(
+                                  top: 8.h,
+                                  bottom: 16.h,
+                                  left: 12.w,
+                                  right: 12.w,
                                 ),
-                                _DrawerItem(
-                                  tab: AppTab.referral,
-                                  active:
-                                      AutoTabsRouter.of(context).activeIndex ==
-                                      AppTab.referral.tabIndex,
-                                  onClick: (AppTab selected) {
-                                    _scaffoldKey.currentState?.closeDrawer();
-                                    AutoTabsRouter.of(
-                                      context,
-                                    ).setActiveIndex(selected.tabIndex);
-                                  },
-                                ),
-                                BlocBuilder<AnomalyCubit, AnomalyState>(
-                                  builder: (BuildContext context, AnomalyState anomalyState) {
-                                    // Keep counting logic but hide badge
-                                    final int unreadCount = anomalyState.maybeWhen(
-                                      loaded: (anomalies, count) => count,
-                                      orElse: () => 0,
-                                    );
-                                    // Logic is kept for future use, but badge is hidden
-                                    
-                                    return _DrawerItem(
-                                      tab: AppTab.anomaly,
-                                      active:
-                                          AutoTabsRouter.of(context).activeIndex ==
-                                          AppTab.anomaly.tabIndex,
-                                      badgeCount: 0, // Hidden but counting logic preserved above
-                                      onClick: (AppTab selected) {
-                                        _scaffoldKey.currentState?.closeDrawer();
-                                        AutoTabsRouter.of(
-                                          context,
-                                        ).setActiveIndex(selected.tabIndex);
-                                      },
-                                    );
-                                  },
-                                ),
-                                _DrawerItem(
-                                  tab: AppTab.location,
-                                  active:
-                                      AutoTabsRouter.of(context).activeIndex ==
-                                      AppTab.location.tabIndex,
-                                  onClick: (AppTab selected) {
-                                    _scaffoldKey.currentState?.closeDrawer();
-                                    AutoTabsRouter.of(
-                                      context,
-                                    ).setActiveIndex(selected.tabIndex);
-                                  },
-                                ),
-                                SizedBox(height: 8.h),
-                                const _ListTileLogout(),
-                                // Footer with version
-                                Padding(
-                                  padding: EdgeInsets.only(
-                                    top: 8.h,
-                                    bottom: 16.h,
-                                    left: 12.w,
-                                    right: 12.w,
+                                child: Center(
+                                  child: Text(
+                                    "version $_appVersion",
+                                    style: CustomTextStyles.font14GreyRegular
+                                        .copyWith(
+                                          fontSize: 13.sp,
+                                          color: ColorsManager.darkGreyColor
+                                              .withValues(alpha: 0.7),
+                                          fontWeight: FontWeightHelper.medium,
+                                        ),
+                                    textAlign: TextAlign.center,
                                   ),
-                                  child: Center(
-                                    child: Text(
-                                      "version $_appVersion",
-                                      style: CustomTextStyles.font14GreyRegular
-                                          .copyWith(
-                                            fontSize: 13.sp,
-                                            color: ColorsManager.darkGreyColor
-                                                .withValues(alpha: 0.7),
-                                            fontWeight: FontWeightHelper.medium,
-                                          ),
-                                      textAlign: TextAlign.center,
-                                    ),
-                                  ),
                                 ),
-                              ],
-                            ),
+                              ),
+                            ],
                           ),
                         ),
                   ),
+                ),
               ],
             ),
           ),
@@ -482,14 +422,15 @@ class _DrawerItem extends StatelessWidget {
           ? ColorsManager.greyColor.withValues(alpha: 0.15)
           : Colors.transparent,
     ),
-      child: ListTile(
+    child: ListTile(
       contentPadding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 4.h),
       leading: Padding(
         padding: EdgeInsets.only(left: 16.w),
-        child: Icon(
-          active ? tab.iconActive : tab.iconInactive,
-          size: 24.sp,
-          color: ColorsManager.darkGreyColor,
+        child: Image.asset(
+          tab.iconAsset,
+          width: 24.sp,
+          height: 24.sp,
+          fit: BoxFit.contain,
         ),
       ),
       title: Row(
@@ -508,10 +449,7 @@ class _DrawerItem extends StatelessWidget {
           ),
           if (badgeCount > 0)
             Container(
-              constraints: BoxConstraints(
-                minWidth: 20.w,
-                minHeight: 20.h,
-              ),
+              constraints: BoxConstraints(minWidth: 20.w, minHeight: 20.h),
               padding: EdgeInsets.symmetric(
                 horizontal: badgeCount > 9 ? 6.w : 4.w,
                 vertical: 3.h,
