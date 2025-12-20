@@ -17,7 +17,6 @@ import "package:depotcamp/login/presentation/state/cubit/auth_cubit.dart";
 import "package:flutter/material.dart";
 import "package:flutter_bloc/flutter_bloc.dart";
 import "package:flutter_screenutil/flutter_screenutil.dart";
-import "package:get_it/get_it.dart";
 
 @RoutePage()
 class AppHostScreen extends StatefulWidget {
@@ -83,7 +82,8 @@ class _AppHostScreenState extends State<AppHostScreen> {
 
   @override
   void dispose() {
-    GetIt.I<HomeCubit>().close();
+    // Do NOT close HomeCubit here as it's a singleton and should live for the entire app lifecycle
+    // Closing it causes issues when navigating back to this screen
     super.dispose();
   }
 

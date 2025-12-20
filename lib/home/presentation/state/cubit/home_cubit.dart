@@ -124,7 +124,11 @@ class HomeCubit extends Cubit<HomeState> {
   }
 
   void watchClient() {
-    emit(state.copyWith(loading: true));
+    // Only set loading if we don't already have client data
+    // This prevents showing loading indicator when re-initializing subscriptions
+    if (state.client == null) {
+      emit(state.copyWith(loading: true));
+    }
 
     final String? uid = getCurrentUserId();
     if (uid == null) {
