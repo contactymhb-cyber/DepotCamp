@@ -750,20 +750,17 @@ class _HomeScreenState extends State<HomeScreen> {
                                     horizontal: 20.w,
                                   ),
                                 ),
-                                // onPressed:
-                                //     state.priceGauge != null &&
-                                //         !isSold &&
-                                //         client.sellPrice != null &&
-                                //         !state.boostingSellPrice
-                                //     ? () => _showBoostConfirmationDialog(
-                                //         context,
-                                //         state,
-                                //         client,
-                                //       )
-                                //     : null,
-                                onPressed: (){
-                                  context.pushRoute(const LavageRoute());
-                                },
+                                onPressed:
+                                    state.priceGauge != null &&
+                                        !isSold &&
+                                        client.sellPrice != null &&
+                                        !state.boostingSellPrice
+                                    ? () => _showBoostConfirmationDialog(
+                                        context,
+                                        state,
+                                        client,
+                                      )
+                                    : null,
                                 child: Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: <Widget>[
