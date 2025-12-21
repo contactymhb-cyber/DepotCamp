@@ -4,21 +4,161 @@ import "package:flutter/material.dart";
 import "package:flutter_screenutil/flutter_screenutil.dart";
 
 @RoutePage()
-class LavageScreen extends StatelessWidget {
+class LavageScreen extends StatefulWidget {
   const LavageScreen({super.key});
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-        body: Container(
-          width: double.infinity,
-          height: double.infinity,
-          decoration: const BoxDecoration(
-            image: DecorationImage(
-              image: AssetImage("assets/icons/background-lavage-no-foam.png"),
-              fit: BoxFit.fill,
+  State<LavageScreen> createState() => _LavageScreenState();
+}
+
+class _LavageScreenState extends State<LavageScreen>
+    with SingleTickerProviderStateMixin {
+  late AnimationController _animationController;
+  late Animation<double> _soapHorizontalAnimation;
+  late Animation<double> _soapVerticalAnimation;
+  late Animation<double> _soapRotationAnimation;
+  late Animation<double> _foamSlideAnimation;
+
+  @override
+  void initState() {
+    super.initState();
+    _initializeAnimations();
+  }
+
+  void _initializeAnimations() {
+    // Main animation controller - 5 seconds, infinite loop
+    _animationController = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 5),
+    )..repeat();
+
+    // Soap horizontal movement (left to right, with curves)
+    _soapHorizontalAnimation = TweenSequence<double>(
+      <TweenSequenceItem<double>>[
+        TweenSequenceItem<double>(
+          tween: Tween<double>(begin: -0.3, end: 0.5)
+              .chain(CurveTween(curve: Curves.easeInOutSine)),
+          weight: 25,
+        ),
+        TweenSequenceItem<double>(
+          tween: Tween<double>(begin: 0.5, end: 1.2)
+              .chain(CurveTween(curve: Curves.easeInOutSine)),
+          weight: 25,
+        ),
+        TweenSequenceItem<double>(
+          tween: Tween<double>(begin: 1.2, end: 0.3)
+              .chain(CurveTween(curve: Curves.easeInOutSine)),
+          weight: 25,
+        ),
+        TweenSequenceItem<double>(
+          tween: Tween<double>(begin: 0.3, end: -0.3)
+              .chain(CurveTween(curve: Curves.easeInOutSine)),
+          weight: 25,
+        ),
+      ],
+    ).animate(_animationController);
+
+    // Soap vertical movement (circular/wave pattern)
+    _soapVerticalAnimation = TweenSequence<double>(
+      <TweenSequenceItem<double>>[
+        TweenSequenceItem<double>(
+          tween: Tween<double>(begin: 0.3, end: 0.45)
+              .chain(CurveTween(curve: Curves.easeInOutCubic)),
+          weight: 25,
+        ),
+        TweenSequenceItem<double>(
+          tween: Tween<double>(begin: 0.45, end: 0.55)
+              .chain(CurveTween(curve: Curves.easeInOutCubic)),
+          weight: 25,
+        ),
+        TweenSequenceItem<double>(
+          tween: Tween<double>(begin: 0.55, end: 0.4)
+              .chain(CurveTween(curve: Curves.easeInOutCubic)),
+          weight: 25,
+        ),
+        TweenSequenceItem<double>(
+          tween: Tween<double>(begin: 0.4, end: 0.3)
+              .chain(CurveTween(curve: Curves.easeInOutCubic)),
+          weight: 25,
+        ),
+      ],
+    ).animate(_animationController);
+
+    // Soap rotation (adds dynamic feel)
+    _soapRotationAnimation = Tween<double>(
+      begin: -0.1,
+      end: 0.1,
+    ).animate(
+      CurvedAnimation(
+        parent: _animationController,
+        curve: Curves.easeInOutSine,
+      ),
+    );
+
+    // Foam slide animation (25% visible -> 100% -> 25%)
+    _foamSlideAnimation = TweenSequence<double>(
+      <TweenSequenceItem<double>>[
+        TweenSequenceItem<double>(
+          tween: Tween<double>(begin: 0.75, end: 0.0)
+              .chain(CurveTween(curve: Curves.easeInOutQuad)),
+          weight: 40,
+        ),
+        TweenSequenceItem<double>(
+          tween: ConstantTween<double>(0.0),
+          weight: 20,
+        ),
+        TweenSequenceItem<double>(
+          tween: Tween<double>(begin: 0.0, end: 0.75)
+              .chain(CurveTween(curve: Curves.easeInOutQuad)),
+          weight: 40,
+        ),
+      ],
+    ).animate(_animationController);
+  }
+
+  @override
+  void dispose() {
+    _animationController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final double screenWidth = MediaQuery.of(context).size.width;
+    final double screenHeight = MediaQuery.of(context).size.height;
+
+    return Scaffold(
+      body: Stack(
+        children: <Widget>[
+          // Background image
+          Container(
+            width: double.infinity,
+            height: double.infinity,
+            decoration: const BoxDecoration(
+              image: DecorationImage(
+                image: AssetImage("assets/icons/background-lavage-no-foam.png"),
+                fit: BoxFit.fill,
+              ),
             ),
           ),
-          child: SafeArea(
+
+          // Animated foam overlay
+          AnimatedBuilder(
+            animation: _foamSlideAnimation,
+            builder: (BuildContext context, Widget? child) => Positioned(
+              left: 0,
+              right: 0,
+              top: -100*_foamSlideAnimation.value,
+              child: Image.asset(
+                "assets/icons/foam.png",
+                width: screenWidth,
+                fit: BoxFit.cover,
+              ),
+            ),
+          ),
+
+          // Main content
+          SafeArea(
             child: Column(
               children: <Widget>[
                 SizedBox(height: 30.h),
@@ -41,15 +181,6 @@ class LavageScreen extends StatelessWidget {
                     color: Colors.white,
                   ),
                   textAlign: TextAlign.center,
-                ),
-
-                SizedBox(height: 20.h),
-
-                // Placeholder icon/image
-                Image.asset(
-                  "assets/icons/soap.png",
-                  height: 150.h,
-                  fit: BoxFit.contain,
                 ),
 
                 const Spacer(),
@@ -76,7 +207,6 @@ class LavageScreen extends StatelessWidget {
                   height: 40,
                   child: OutlinedButton(
                     onPressed: () {
-                      // Navigate to home and clear stack
                       context.router.pushAndPopUntil(
                         AppHostRoute(),
                         predicate: (_) => false,
@@ -87,7 +217,10 @@ class LavageScreen extends StatelessWidget {
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(30.r),
                       ),
-                      padding: EdgeInsets.symmetric(horizontal: 60.w, vertical: 4.h),
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 60.w,
+                        vertical: 4.h,
+                      ),
                     ),
                     child: Text(
                       "Retour",
@@ -104,6 +237,34 @@ class LavageScreen extends StatelessWidget {
               ],
             ),
           ),
-        ),
-      );
+
+          // Animated soap moving across screen
+          AnimatedBuilder(
+            animation: _animationController,
+            builder: (BuildContext context, Widget? child) {
+              final double soapWidth = 128;
+              final double soapHeight = soapWidth * 0.8; // Maintain aspect ratio
+              final double horizontalOffset =
+                  screenWidth*.75 * _soapHorizontalAnimation.value;
+              final double verticalOffset =
+                  screenHeight *1.5 * _soapVerticalAnimation.value;
+
+              return Positioned(
+                left: horizontalOffset,
+                top: verticalOffset - (soapHeight * 0.75), // 75% above screen
+                child: Transform.rotate(
+                  angle: _soapRotationAnimation.value,
+                  child: Image.asset(
+                    "assets/icons/soap.png",
+                    width: soapWidth,
+                    fit: BoxFit.contain,
+                  ),
+                ),
+              );
+            },
+          ),
+        ],
+      ),
+    );
+  }
 }
