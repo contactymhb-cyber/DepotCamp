@@ -1,6 +1,5 @@
 import "package:auto_route/auto_route.dart";
 import "package:depotcamp/app/presentation/router/app_router.gr.dart";
-import "package:depotcamp/app/presentation/theme/colors_manager.dart";
 import "package:flutter/material.dart";
 import "package:flutter_screenutil/flutter_screenutil.dart";
 
@@ -13,15 +12,10 @@ class LavageScreen extends StatelessWidget {
         body: Container(
           width: double.infinity,
           height: double.infinity,
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: <Color>[
-                const Color(0xFF87CEEB), // Sky blue
-                const Color(0xFFFFFFFF).withValues(alpha: 0.9), // White with opacity
-                const Color(0xFF90EE90), // Light green
-              ],
+          decoration: const BoxDecoration(
+            image: DecorationImage(
+              image: AssetImage("assets/icons/background-lavage-no-foam.png"),
+              fit: BoxFit.fill,
             ),
           ),
           child: SafeArea(
@@ -31,19 +25,19 @@ class LavageScreen extends StatelessWidget {
 
                 // Logo
                 Image.asset(
-                  "assets/icons/logo.png",
-                  height: 80.h,
+                  "assets/icons/logo-nobg.png",
+                  height: 150.h,
                   fit: BoxFit.contain,
                 ),
 
-                SizedBox(height: 40.h),
+                SizedBox(height: 20.h),
 
                 // Title
                 Text(
                   "À la douche !",
                   style: TextStyle(
-                    fontSize: 36.sp,
-                    fontWeight: FontWeight.bold,
+                    fontSize: 45.sp,
+                    fontWeight: FontWeight.w900,
                     color: Colors.white,
                   ),
                   textAlign: TextAlign.center,
@@ -52,40 +46,13 @@ class LavageScreen extends StatelessWidget {
                 SizedBox(height: 20.h),
 
                 // Placeholder icon/image
-                Container(
-                  width: 200.w,
-                  height: 200.h,
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.3),
-                    borderRadius: BorderRadius.circular(20.r),
-                  ),
-                  child: Center(
-                    child: Text(
-                      "🧼",
-                      style: TextStyle(fontSize: 100.sp),
-                    ),
-                  ),
-                ),
-
-                SizedBox(height: 30.h),
-
-                // RV/Vehicle placeholder
-                Container(
-                  width: 300.w,
+                Image.asset(
+                  "assets/icons/soap.png",
                   height: 150.h,
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.5),
-                    borderRadius: BorderRadius.circular(15.r),
-                  ),
-                  child: Center(
-                    child: Text(
-                      "🚐",
-                      style: TextStyle(fontSize: 80.sp),
-                    ),
-                  ),
+                  fit: BoxFit.contain,
                 ),
 
-                SizedBox(height: 20.h),
+                const Spacer(),
 
                 // Body text
                 Padding(
@@ -93,18 +60,20 @@ class LavageScreen extends StatelessWidget {
                   child: Text(
                     "Votre véhicule nécessite un bon lavage !",
                     style: TextStyle(
-                      fontSize: 16.sp,
-                      color: Colors.black87,
+                      fontSize: 20.sp,
+                      fontFamily: "ArialRounded",
+                      fontWeight: FontWeight.w700,
+                      color: Colors.white.withAlpha(50),
                     ),
                     textAlign: TextAlign.center,
                   ),
                 ),
 
-                const Spacer(),
+                const SizedBox(height: 16),
 
                 // Retour button
-                Padding(
-                  padding: EdgeInsets.only(bottom: 40.h),
+                SizedBox(
+                  height: 40,
                   child: OutlinedButton(
                     onPressed: () {
                       // Navigate to home and clear stack
@@ -118,17 +87,20 @@ class LavageScreen extends StatelessWidget {
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(30.r),
                       ),
-                      padding: EdgeInsets.symmetric(horizontal: 60.w, vertical: 16.h),
+                      padding: EdgeInsets.symmetric(horizontal: 60.w, vertical: 4.h),
                     ),
                     child: Text(
                       "Retour",
                       style: TextStyle(
-                        fontSize: 18.sp,
-                        color: Colors.black87,
+                        fontSize: 20.sp,
+                        fontFamily: "ArialRounded",
+                        fontWeight: FontWeight.w700,
+                        color: const Color(0xFF6C243B),
                       ),
                     ),
                   ),
                 ),
+                const SizedBox(height: 24),
               ],
             ),
           ),

@@ -200,12 +200,13 @@ class _OfferScreenState extends State<OfferScreen> {
                                 ),
                                 child: Image.asset(
                                   "assets/icons/handshake.png",
-                                  width: 70.w,
-                                  height: 70.w,
+                                  width: 56.w,
+                                  height: 56.w,
                                   fit: BoxFit.contain,
                                 ),
                               ),
                             ),
+                            const SizedBox(height: 12),
                             // Price in dark badge with "Nouvelle offre!" inside
                             Container(
                               padding: EdgeInsets.symmetric(
@@ -223,8 +224,9 @@ class _OfferScreenState extends State<OfferScreen> {
                                   Text(
                                     "Nouvelle offre !",
                                     style: TextStyle(
-                                      fontSize: 20.sp,
-                                      fontWeight: FontWeight.bold,
+                                      fontSize: 24.sp,
+                                      fontFamily:"ArialRounded",
+                                      fontWeight: FontWeight.w900,
                                       color: Colors.white,
                                     ),
                                   ),

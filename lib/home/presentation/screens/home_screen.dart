@@ -1,5 +1,7 @@
 import "package:auto_route/annotations.dart";
+import "package:auto_route/auto_route.dart";
 import "package:depotcamp/app/domain/entities/client.dart";
+import "package:depotcamp/app/presentation/router/app_router.gr.dart";
 import "package:depotcamp/app/presentation/theme/colors_manager.dart";
 import "package:depotcamp/core/presentation/helpers/dialogs.dart";
 import "package:depotcamp/core/presentation/helpers/snackbars.dart";
@@ -748,17 +750,20 @@ class _HomeScreenState extends State<HomeScreen> {
                                     horizontal: 20.w,
                                   ),
                                 ),
-                                onPressed:
-                                    state.priceGauge != null &&
-                                        !isSold &&
-                                        client.sellPrice != null &&
-                                        !state.boostingSellPrice
-                                    ? () => _showBoostConfirmationDialog(
-                                        context,
-                                        state,
-                                        client,
-                                      )
-                                    : null,
+                                // onPressed:
+                                //     state.priceGauge != null &&
+                                //         !isSold &&
+                                //         client.sellPrice != null &&
+                                //         !state.boostingSellPrice
+                                //     ? () => _showBoostConfirmationDialog(
+                                //         context,
+                                //         state,
+                                //         client,
+                                //       )
+                                //     : null,
+                                onPressed: (){
+                                  context.pushRoute(const LavageRoute());
+                                },
                                 child: Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: <Widget>[

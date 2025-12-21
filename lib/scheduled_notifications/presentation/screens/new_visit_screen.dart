@@ -1,6 +1,5 @@
 import "package:auto_route/auto_route.dart";
 import "package:depotcamp/app/presentation/router/app_router.gr.dart";
-import "package:depotcamp/app/presentation/theme/colors_manager.dart";
 import "package:flutter/material.dart";
 import "package:flutter_screenutil/flutter_screenutil.dart";
 
@@ -13,15 +12,10 @@ class NewVisitScreen extends StatelessWidget {
         body: Container(
           width: double.infinity,
           height: double.infinity,
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: <Color>[
-                const Color(0xFF87CEEB), // Sky blue
-                const Color(0xFFFFFFFF).withValues(alpha: 0.9), // White with opacity
-                const Color(0xFF90EE90), // Light green
-              ],
+          decoration: const BoxDecoration(
+            image: DecorationImage(
+              image: AssetImage("assets/icons/background-new-visit.png"),
+              fit: BoxFit.cover,
             ),
           ),
           child: SafeArea(
@@ -31,8 +25,8 @@ class NewVisitScreen extends StatelessWidget {
 
                 // Logo
                 Image.asset(
-                  "assets/icons/logo.png",
-                  height: 70.h,
+                  "assets/icons/logo-nobg.png",
+                  height: 150.h,
                   fit: BoxFit.contain,
                 ),
 
@@ -42,8 +36,8 @@ class NewVisitScreen extends StatelessWidget {
                 Text(
                   "Whoaouuuu !",
                   style: TextStyle(
-                    fontSize: 36.sp,
-                    fontWeight: FontWeight.bold,
+                    fontSize: 45.sp,
+                    fontWeight: FontWeight.w900,
                     color: Colors.white,
                   ),
                   textAlign: TextAlign.center,
@@ -55,8 +49,8 @@ class NewVisitScreen extends StatelessWidget {
                 Text(
                   "Une nouvelle visite\nprogrammée !",
                   style: TextStyle(
-                    fontSize: 22.sp,
-                    fontWeight: FontWeight.w600,
+                    fontSize: 28.sp,
+                    fontWeight: FontWeight.w800,
                     color: Colors.white,
                   ),
                   textAlign: TextAlign.center,
@@ -65,44 +59,10 @@ class NewVisitScreen extends StatelessWidget {
                 SizedBox(height: 40.h),
 
                 // Trophy icon with +1 badge
-                Stack(
-                  clipBehavior: Clip.none,
-                  children: <Widget>[
-                    Container(
-                      width: 180.w,
-                      height: 180.h,
-                      decoration: BoxDecoration(
-                        color: Colors.yellow.shade700.withValues(alpha: 0.8),
-                        shape: BoxShape.circle,
-                      ),
-                      child: Center(
-                        child: Text(
-                          "🏆",
-                          style: TextStyle(fontSize: 100.sp),
-                        ),
-                      ),
-                    ),
-                    Positioned(
-                      top: -10.h,
-                      right: -10.w,
-                      child: Container(
-                        padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
-                        decoration: BoxDecoration(
-                          color: Colors.yellow,
-                          borderRadius: BorderRadius.circular(20.r),
-                          border: Border.all(color: Colors.white, width: 2.w),
-                        ),
-                        child: Text(
-                          "+1",
-                          style: TextStyle(
-                            fontSize: 20.sp,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.black87,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
+                Image.asset(
+                  "assets/icons/trophy.png",
+                  height: 200.h,
+                  fit: BoxFit.contain,
                 ),
 
                 SizedBox(height: 40.h),
@@ -111,8 +71,8 @@ class NewVisitScreen extends StatelessWidget {
                 Text(
                   "Croisons les doigts.",
                   style: TextStyle(
-                    fontSize: 20.sp,
-                    fontWeight: FontWeight.w600,
+                    fontSize: 32.sp,
+                    fontWeight: FontWeight.w900,
                     color: Colors.white,
                   ),
                   textAlign: TextAlign.center,
@@ -126,8 +86,9 @@ class NewVisitScreen extends StatelessWidget {
                   child: Text(
                     "Une nouvelle offre\npeut arriver !",
                     style: TextStyle(
-                      fontSize: 14.sp,
-                      color: Colors.black87,
+                      fontSize: 20.sp,
+                      fontWeight: FontWeight.w700,
+                      color: Colors.white.withAlpha(50),
                     ),
                     textAlign: TextAlign.center,
                   ),
@@ -156,8 +117,10 @@ class NewVisitScreen extends StatelessWidget {
                     child: Text(
                       "Retour",
                       style: TextStyle(
-                        fontSize: 18.sp,
-                        color: Colors.black87,
+                        fontSize: 20.sp,
+                        fontFamily: "ArialRounded",
+                        fontWeight: FontWeight.w700,
+                        color: const Color(0xFF6C243B),
                       ),
                     ),
                   ),

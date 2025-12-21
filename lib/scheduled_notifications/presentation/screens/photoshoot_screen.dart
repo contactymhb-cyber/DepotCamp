@@ -1,6 +1,5 @@
 import "package:auto_route/auto_route.dart";
 import "package:depotcamp/app/presentation/router/app_router.gr.dart";
-import "package:depotcamp/app/presentation/theme/colors_manager.dart";
 import "package:flutter/material.dart";
 import "package:flutter_screenutil/flutter_screenutil.dart";
 
@@ -13,15 +12,10 @@ class PhotoshootScreen extends StatelessWidget {
         body: Container(
           width: double.infinity,
           height: double.infinity,
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: <Color>[
-                const Color(0xFF87CEEB), // Sky blue
-                const Color(0xFFFFFFFF).withValues(alpha: 0.9), // White with opacity
-                const Color(0xFF90EE90), // Light green
-              ],
+          decoration: const BoxDecoration(
+            image: DecorationImage(
+              image: AssetImage("assets/icons/background-photoshoot.png"),
+              fit: BoxFit.fill,
             ),
           ),
           child: SafeArea(
@@ -31,19 +25,19 @@ class PhotoshootScreen extends StatelessWidget {
 
                 // Logo
                 Image.asset(
-                  "assets/icons/logo.png",
-                  height: 70.h,
+                  "assets/icons/logo-nobg.png",
+                  height: 150.h,
                   fit: BoxFit.contain,
                 ),
 
-                SizedBox(height: 30.h),
+                SizedBox(height: 20.h),
 
                 // Title
                 Text(
                   "Shooting !",
                   style: TextStyle(
-                    fontSize: 36.sp,
-                    fontWeight: FontWeight.bold,
+                    fontSize: 45.sp,
+                    fontWeight: FontWeight.w900,
                     color: Colors.white,
                   ),
                   textAlign: TextAlign.center,
@@ -53,61 +47,23 @@ class PhotoshootScreen extends StatelessWidget {
 
                 // Subtitle
                 Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 40.w),
+                  padding: EdgeInsets.symmetric(horizontal: 24.w),
                   child: Text(
                     "Votre véhicule vient de passer à la photo & vidéo ! Les annonces seront bientôt en ligne...",
                     style: TextStyle(
-                      fontSize: 14.sp,
-                      color: Colors.black87,
+                      fontSize: 26.sp,
+                      fontWeight:FontWeight.w700,
+                      color: const Color(0xFF7FA85A),
                     ),
-                    textAlign: TextAlign.center,
-                  ),
-                ),
-
-                SizedBox(height: 30.h),
-
-                // Camera icons placeholder
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: <Widget>[
-                    Text("📷", style: TextStyle(fontSize: 80.sp)),
-                    SizedBox(width: 20.w),
-                    Text("📷", style: TextStyle(fontSize: 80.sp)),
-                  ],
-                ),
-
-                SizedBox(height: 30.h),
-
-                // RV/Vehicle with red carpet placeholder
-                Container(
-                  width: 320.w,
-                  height: 180.h,
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.5),
-                    borderRadius: BorderRadius.circular(15.r),
-                  ),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: <Widget>[
-                      Text("🚐", style: TextStyle(fontSize: 80.sp)),
-                      SizedBox(height: 10.h),
-                      Container(
-                        width: 200.w,
-                        height: 10.h,
-                        decoration: BoxDecoration(
-                          color: Colors.red,
-                          borderRadius: BorderRadius.circular(5.r),
-                        ),
-                      ),
-                    ],
+                    textAlign: TextAlign.start,
                   ),
                 ),
 
                 const Spacer(),
 
                 // Retour button
-                Padding(
-                  padding: EdgeInsets.only(bottom: 40.h),
+                SizedBox(
+                  height: 40,
                   child: OutlinedButton(
                     onPressed: () {
                       // Navigate to home and clear stack
@@ -121,17 +77,21 @@ class PhotoshootScreen extends StatelessWidget {
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(30.r),
                       ),
-                      padding: EdgeInsets.symmetric(horizontal: 60.w, vertical: 16.h),
+                      backgroundColor: const Color(0xFF7FA85A),
+                      padding: EdgeInsets.symmetric(horizontal: 60.w, vertical: 4.h),
                     ),
                     child: Text(
                       "Retour",
                       style: TextStyle(
-                        fontSize: 18.sp,
-                        color: Colors.black87,
+                        fontSize: 20.sp,
+                        fontFamily: "ArialRounded",
+                        fontWeight: FontWeight.w700,
+                        color: const Color(0xFF6C243B),
                       ),
                     ),
                   ),
                 ),
+                const SizedBox(height: 24),
               ],
             ),
           ),

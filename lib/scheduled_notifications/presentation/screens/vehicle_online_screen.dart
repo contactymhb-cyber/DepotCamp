@@ -12,15 +12,10 @@ class VehicleOnlineScreen extends StatelessWidget {
     body: Container(
       width: double.infinity,
       height: double.infinity,
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: <Color>[
-            const Color(0xFF87CEEB), // Sky blue
-            const Color(0xFFDEB887), // Burlywood/desert
-            const Color(0xFFD2691E), // Chocolate brown
-          ],
+      decoration: const BoxDecoration(
+        image: DecorationImage(
+          image: AssetImage("assets/icons/background-vehicle-online.png"),
+          fit: BoxFit.cover,
         ),
       ),
       child: SafeArea(
@@ -30,8 +25,8 @@ class VehicleOnlineScreen extends StatelessWidget {
 
             // Logo
             Image.asset(
-              "assets/icons/logo.png",
-              height: 80.h,
+              "assets/icons/logo-nobg.png",
+              height: 150.h,
               fit: BoxFit.contain,
             ),
 
@@ -41,8 +36,8 @@ class VehicleOnlineScreen extends StatelessWidget {
             Text(
               "Rien à l'horizon !",
               style: TextStyle(
-                fontSize: 32.sp,
-                fontWeight: FontWeight.bold,
+                fontSize: 40.sp,
+                fontWeight: FontWeight.w900,
                 color: Colors.white,
               ),
               textAlign: TextAlign.center,
@@ -53,36 +48,27 @@ class VehicleOnlineScreen extends StatelessWidget {
             // Subtitle
             Padding(
               padding: EdgeInsets.symmetric(horizontal: 40.w),
-              child: Text(
-                "Ajustez maintenant votre prix net vendeur pour faire revenir la demande. Il y a urgence.",
-                style: TextStyle(fontSize: 14.sp, color: Colors.white),
-                textAlign: TextAlign.center,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Expanded(
+                    child: Text(
+                      "Ajustez maintenant votre prix net vendeur pour faire revenir la demande. Il y a urgence.",
+                      style: TextStyle(
+                        fontSize: 24.sp,
+                        fontWeight: FontWeight.w700,
+                        color: const Color(0xFF87AC61),
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
+                ],
               ),
             ),
 
             SizedBox(height: 30.h),
 
-            // Desert/horizon placeholder
-            Container(
-              width: 300.w,
-              height: 200.h,
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.2),
-                borderRadius: BorderRadius.circular(15.r),
-              ),
-              child: Center(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: <Widget>[
-                    Text("🏜️", style: TextStyle(fontSize: 80.sp)),
-                    SizedBox(height: 10.h),
-                    Text("🌵", style: TextStyle(fontSize: 60.sp)),
-                  ],
-                ),
-              ),
-            ),
-
-            SizedBox(height: 30.h),
+            const Spacer(),
 
             // Action button
             ElevatedButton(
@@ -94,7 +80,7 @@ class VehicleOnlineScreen extends StatelessWidget {
                 );
               },
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF90EE90),
+                backgroundColor: const Color(0xFF5F935B),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(30.r),
                 ),
@@ -103,42 +89,14 @@ class VehicleOnlineScreen extends StatelessWidget {
               child: Text(
                 "Ajuster mon prix",
                 style: TextStyle(
-                  fontSize: 18.sp,
-                  color: Colors.black87,
+                  fontSize: 20.sp,
+                  fontFamily: "ArialRounded",
+                  color: const Color(0xFF6C243B),
                   fontWeight: FontWeight.w600,
                 ),
               ),
             ),
-
-            const Spacer(),
-
-            // Retour button
-            Padding(
-              padding: EdgeInsets.only(bottom: 40.h),
-              child: OutlinedButton(
-                onPressed: () {
-                  // Navigate to home and clear stack
-                  context.router.pushAndPopUntil(
-                    AppHostRoute(),
-                    predicate: (_) => false,
-                  );
-                },
-                style: OutlinedButton.styleFrom(
-                  side: BorderSide(color: Colors.white, width: 2.w),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(30.r),
-                  ),
-                  padding: EdgeInsets.symmetric(
-                    horizontal: 60.w,
-                    vertical: 16.h,
-                  ),
-                ),
-                child: Text(
-                  "Retour",
-                  style: TextStyle(fontSize: 18.sp, color: Colors.white),
-                ),
-              ),
-            ),
+            const SizedBox(height: 32),
           ],
         ),
       ),
