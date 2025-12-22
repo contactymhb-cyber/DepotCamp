@@ -236,27 +236,41 @@ class _GaugePainter extends CustomPainter {
     final double needleAngle = startAngle + 
                               (levelIndex * arcPerLevel) + 
                               (arcPerLevel * progressInLevel);
+
+    // Draw custom needle shape (like image - elongated triangle)
+    final double needleLength = radius +5;
+    final double needleWidth = 16.0; // Width at the base (doubled)
     
-    final double needleAngleDegrees = needleAngle * 180 / math.pi;
-
-    // Draw needle (clean black, no shadow)
-    final double needleLength = radius + 5;
-    final double needleEndX = centerX + needleLength * math.cos(needleAngle);
-    final double needleEndY = centerY + needleLength * math.sin(needleAngle);
-
+    // Create needle path (custom shape)
+    final Path needlePath = Path();
+    
+    // Calculate the tip of the needle
+    final double tipX = centerX + needleLength * math.cos(needleAngle);
+    final double tipY = centerY + needleLength * math.sin(needleAngle);
+    
+    // Calculate the perpendicular angle for the base width
+    final double perpAngle = needleAngle + (math.pi / 2);
+    
+    // Base points (wider part at center)
+    final double baseLeft1X = centerX + (needleWidth / 2) * math.cos(perpAngle);
+    final double baseLeft1Y = centerY + (needleWidth / 2) * math.sin(perpAngle);
+    final double baseRight1X = centerX - (needleWidth / 2) * math.cos(perpAngle);
+    final double baseRight1Y = centerY - (needleWidth / 2) * math.sin(perpAngle);
+    
+    // Create the needle shape: triangle from base to tip
+    needlePath.moveTo(baseLeft1X, baseLeft1Y);
+    needlePath.lineTo(tipX, tipY);
+    needlePath.lineTo(baseRight1X, baseRight1Y);
+    needlePath.close();
+    
+    // Draw the needle with solid black fill
     final Paint needlePaint = Paint()
       ..color = Colors.black
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 4 // Thicker for better visibility
-      ..strokeCap = StrokeCap.round;
+      ..style = PaintingStyle.fill;
+    
+    canvas.drawPath(needlePath, needlePaint);
 
-    canvas.drawLine(
-      Offset(centerX, centerY),
-      Offset(needleEndX, needleEndY),
-      needlePaint,
-    );
-
-    // Center circle (larger, with border)
+    // Center circle (larger, with border) - to cover the base of the needle
     final Paint centerBorderPaint = Paint()
       ..color = Colors.black
       ..style = PaintingStyle.fill;
