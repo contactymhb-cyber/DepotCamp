@@ -11,6 +11,15 @@ class PriceLevelCardWidget extends StatelessWidget {
     super.key,
   });
 
+  /// Convert hex color string to Color object
+  Color _getColorFromHex(String hexColor) {
+    String hex = hexColor.replaceAll("#", "");
+    if (hex.length == 6) {
+      hex = "FF$hex"; // Add alpha if not present
+    }
+    return Color(int.parse(hex, radix: 16));
+  }
+
   @override
   Widget build(BuildContext context) {
     if (priceLevel == null) {
@@ -18,6 +27,7 @@ class PriceLevelCardWidget extends StatelessWidget {
     }
 
     const double iconSize = 50.0;
+    final Color backgroundColor = _getColorFromHex(priceLevel!.colorCode);
     
     return Stack(
       clipBehavior: Clip.none,
@@ -32,8 +42,8 @@ class PriceLevelCardWidget extends StatelessWidget {
             bottom: 16.h,
           ),
           decoration: BoxDecoration(
-            // Solid green color matching the design image
-            color: const Color(0xFF94B355), // #94B355
+            // Dynamic color based on price level
+            color: backgroundColor,
             borderRadius: BorderRadius.circular(16.r),
             boxShadow: <BoxShadow>[
               BoxShadow(

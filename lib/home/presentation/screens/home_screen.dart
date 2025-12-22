@@ -608,7 +608,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           padding: EdgeInsets.symmetric(horizontal: 16.w),
                           child: PriceLevelCardWidget(
                             priceLevel: state.priceGauge!.getLevelForPrice(
-                              client.sellPrice!,
+                              _currentSliderValue ?? client.sellPrice!,
                             ),
                           ),
                         ),
@@ -617,7 +617,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
                         // Gauge Widget
                         PriceGaugeWidget(
-                          currentPrice: client.sellPrice!,
+                          currentPrice: _currentSliderValue ?? client.sellPrice!,
                           priceGauge: state.priceGauge!,
                         ),
 
