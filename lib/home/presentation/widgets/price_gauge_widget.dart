@@ -54,8 +54,8 @@ class PriceGaugeWidget extends StatelessWidget {
             child: Text(
               "Expres",
               style: GoogleFonts.poppins(
-                fontSize: 13.sp,
-                color: Colors.grey[400],
+                fontSize: 14.sp,
+                color: Colors.grey[500],
                 fontWeight: FontWeight.w500,
               ),
             ),
@@ -71,8 +71,8 @@ class PriceGaugeWidget extends StatelessWidget {
             child: Text(
               "Bien placé",
               style: GoogleFonts.poppins(
-                fontSize: 13.sp,
-                color: Colors.grey[400],
+                fontSize: 14.sp,
+                color: Colors.grey[500],
                 fontWeight: FontWeight.w500,
               ),
             ),
@@ -88,8 +88,8 @@ class PriceGaugeWidget extends StatelessWidget {
             child: Text(
               "Hors marché",
               style: GoogleFonts.poppins(
-                fontSize: 13.sp,
-                color: Colors.grey[400],
+                fontSize: 14.sp,
+                color: Colors.grey[500],
                 fontWeight: FontWeight.w500,
               ),
             ),
@@ -105,8 +105,8 @@ class PriceGaugeWidget extends StatelessWidget {
             child: Text(
               "Miracle",
               style: GoogleFonts.poppins(
-                fontSize: 13.sp,
-                color: Colors.grey[400],
+                fontSize: 14.sp,
+                color: Colors.grey[500],
                 fontWeight: FontWeight.w500,
               ),
             ),
