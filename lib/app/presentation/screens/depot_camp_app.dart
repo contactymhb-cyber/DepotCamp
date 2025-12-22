@@ -7,6 +7,7 @@ import "package:depotcamp/home/presentation/state/cubit/home_cubit.dart";
 import "package:depotcamp/login/presentation/state/cubit/auth_cubit.dart";
 import "package:depotcamp/offers/presentation/state/cubit/offer_cubit.dart";
 import "package:flutter/material.dart";
+import "package:flutter/services.dart";
 import "package:flutter_bloc/flutter_bloc.dart";
 import "package:flutter_screenutil/flutter_screenutil.dart";
 import "package:in_app_notification/in_app_notification.dart";
@@ -159,14 +160,30 @@ class _DepotCampAppState extends State<DepotCampApp> {
         designSize: const Size(430, 932),
         minTextAdapt: true,
         splitScreenMode: true,
-        child: MaterialApp.router(
-          title: "CampingCar",
-          theme: ThemeData(),
-          debugShowCheckedModeBanner: false,
-          routerConfig: appRouter.config(
-            navigatorObservers: () => <NavigatorObserver>[
-              getIt<AnalyticsService>().observer,
-            ],
+        child: AnnotatedRegion<SystemUiOverlayStyle>(
+          value: const SystemUiOverlayStyle(
+            statusBarColor: ColorsManager.mainBlueColor,
+            statusBarIconBrightness: Brightness.light,
+            statusBarBrightness: Brightness.dark,
+          ),
+          child: MaterialApp.router(
+            title: "CampingCar",
+            theme: ThemeData(
+              primaryColor: ColorsManager.mainBlueColor,
+              appBarTheme: const AppBarTheme(
+                systemOverlayStyle: SystemUiOverlayStyle(
+                  statusBarColor: ColorsManager.mainBlueColor,
+                  statusBarIconBrightness: Brightness.light,
+                  statusBarBrightness: Brightness.dark,
+                ),
+              ),
+            ),
+            debugShowCheckedModeBanner: false,
+            routerConfig: appRouter.config(
+              navigatorObservers: () => <NavigatorObserver>[
+                getIt<AnalyticsService>().observer,
+              ],
+            ),
           ),
         ),
       ),

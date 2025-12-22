@@ -15,6 +15,7 @@ import "package:depotcamp/home/presentation/state/cubit/home_cubit.dart";
 import "package:depotcamp/home/presentation/state/cubit/home_state.dart";
 import "package:depotcamp/login/presentation/state/cubit/auth_cubit.dart";
 import "package:flutter/material.dart";
+import "package:flutter/services.dart";
 import "package:flutter_bloc/flutter_bloc.dart";
 import "package:flutter_screenutil/flutter_screenutil.dart";
 
@@ -198,6 +199,11 @@ class _AppHostScreenState extends State<AppHostScreen> {
       return AppBar(
         backgroundColor: isNotifications ? Colors.white : Colors.transparent,
         elevation: isNotifications ? 0.5 : 0,
+        systemOverlayStyle: const SystemUiOverlayStyle(
+          statusBarColor: ColorsManager.mainBlueColor,
+          statusBarIconBrightness: Brightness.light,
+          statusBarBrightness: Brightness.dark,
+        ),
         leading: IconButton(
           icon: Icon(Icons.menu, color: ColorsManager.mainBlueColor, size: 36.sp),
           onPressed: () {
