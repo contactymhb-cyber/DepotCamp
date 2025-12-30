@@ -1,6 +1,6 @@
 import "package:auto_route/auto_route.dart";
+import "package:depotcamp/app/presentation/notification_service.dart";
 import "package:depotcamp/app/presentation/router/app_router.gr.dart";
-import "package:depotcamp/app/presentation/theme/colors_manager.dart";
 import "package:depotcamp/core/presentation/helpers/snackbars.dart";
 import "package:depotcamp/offers/domain/entities/offer.dart";
 import "package:depotcamp/offers/presentation/state/cubit/offer_cubit.dart";
@@ -11,7 +11,10 @@ import "package:flutter_screenutil/flutter_screenutil.dart";
 
 @RoutePage()
 class OfferScreen extends StatefulWidget {
-  const OfferScreen({super.key});
+  final String? notificationId;
+  final String? clientUid;
+
+  const OfferScreen({super.key, this.notificationId, this.clientUid});
 
   @override
   State<OfferScreen> createState() => _OfferScreenState();
@@ -23,6 +26,23 @@ class _OfferScreenState extends State<OfferScreen> {
     super.initState();
     // Load active offer when screen is initialized
     Future.microtask(() => context.read<OfferCubit>().loadActiveOffer());
+
+    // Mark notification as read after screen is displayed
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _markNotificationAsRead();
+    });
+  }
+
+  void _markNotificationAsRead() {
+    if (widget.notificationId != null &&
+        widget.notificationId!.isNotEmpty &&
+        widget.clientUid != null &&
+        widget.clientUid!.isNotEmpty) {
+      NotificationService.markNotificationAsRead(
+        widget.notificationId!,
+        widget.clientUid!,
+      );
+    }
   }
 
   String _formatDuration(Duration duration) {
@@ -207,60 +227,65 @@ class _OfferScreenState extends State<OfferScreen> {
                               ),
                             ),
                             const SizedBox(height: 12),
-                            // Price in dark badge with "Nouvelle offre!" inside
-                            Container(
-                              padding: EdgeInsets.symmetric(
-                                horizontal: 32.w,
-                                vertical: 20.h,
-                              ),
-                              decoration: BoxDecoration(
-                                color: Colors.black.withAlpha(140),
-                                borderRadius: BorderRadius.circular(12.r),
-                              ),
-                              child: Column(
-                                mainAxisSize: MainAxisSize.min,
-                                children: <Widget>[
-                                  // "Nouvelle offre !" text
-                                  Text(
-                                    "Nouvelle offre !",
-                                    style: TextStyle(
-                                      fontSize: 24.sp,
-                                      fontFamily:"ArialRounded",
-                                      fontWeight: FontWeight.w900,
-                                      color: Colors.white,
+                            // Price in dark badge with "Nouvelle offre!" inside (Custom bubble shape)
+                            CustomPaint(
+                              painter: _OfferBubblePainter(),
+                              child: Container(
+                                padding: EdgeInsets.only(
+                                  left: 32.w,
+                                  right: 32.w,
+                                  top: 20.h,
+                                  bottom: 32.h, // Extra padding for the tail
+                                ),
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: <Widget>[
+                                    // "Nouvelle offre !" text
+                                    Text(
+                                      "Nouvelle offre !",
+                                      style: TextStyle(
+                                        fontSize: 24.sp,
+                                        fontFamily: "ArialRounded",
+                                        fontWeight: FontWeight.w900,
+                                        color: Colors.white,
+                                      ),
                                     ),
-                                  ),
-                                  SizedBox(height: 8.h),
-                                  // Price
-                                  Text(
-                                    "${offer.price.toStringAsFixed(0)}€",
-                                    style: TextStyle(
-                                      fontSize: 48.sp,
-                                      fontWeight: FontWeight.bold,
-                                      color: Colors.white,
+                                    SizedBox(height: 8.h),
+                                    // Price
+                                    Text(
+                                      "${offer.price.toStringAsFixed(0)}€",
+                                      style: TextStyle(
+                                        fontSize: 48.sp,
+                                        fontWeight: FontWeight.bold,
+                                        color: Colors.white,
+                                      ),
                                     ),
-                                  ),
-                                ],
+                                  ],
+                                ),
                               ),
                             ),
 
                             SizedBox(height: 16.h),
 
                             // Timer
-                            Text(
-                              "Plus que ${_formatDuration(timeRemaining)} pour accepter.",
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                fontSize: 16.sp,
-                                fontWeight: FontWeight.w600,
-                                color: Colors.white,
-                                shadows: const <Shadow>[
-                                  Shadow(
-                                    color: Colors.black26,
-                                    blurRadius: 4,
-                                    offset: Offset(0, 1),
-                                  ),
-                                ],
+                            Container(
+                              margin: const EdgeInsets.only(left: 32),
+                              child: Text(
+                                "Plus que ${_formatDuration(timeRemaining)} pour accepter.",
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  fontSize: 20.sp,
+                                  fontWeight: FontWeight.w600,
+                                  fontFamily: "ArialRounded",
+                                  color: Colors.white,
+                                  shadows: const <Shadow>[
+                                    Shadow(
+                                      color: Colors.black26,
+                                      blurRadius: 4,
+                                      offset: Offset(0, 1),
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
                           ],
@@ -286,8 +311,8 @@ class _OfferScreenState extends State<OfferScreen> {
                                   onPressed: isProcessing
                                       ? null
                                       : () => context
-                                          .read<OfferCubit>()
-                                          .rejectOffer(offer.offerId),
+                                            .read<OfferCubit>()
+                                            .rejectOffer(offer.offerId),
                                   style: OutlinedButton.styleFrom(
                                     backgroundColor: Colors.white,
                                     side: BorderSide(
@@ -295,9 +320,7 @@ class _OfferScreenState extends State<OfferScreen> {
                                       width: 2.w,
                                     ),
                                     shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(
-                                        50.r,
-                                      ),
+                                      borderRadius: BorderRadius.circular(50.r),
                                     ),
                                   ),
                                   child: state is OfferRejecting
@@ -306,15 +329,16 @@ class _OfferScreenState extends State<OfferScreen> {
                                           width: 24.w,
                                           child:
                                               const CircularProgressIndicator(
-                                            strokeWidth: 2,
-                                          ),
+                                                strokeWidth: 2,
+                                              ),
                                         )
                                       : Text(
                                           "Je décline",
                                           style: TextStyle(
-                                            fontSize: 18.sp,
-                                            fontWeight: FontWeight.w600,
-                                            color: Colors.grey[700],
+                                            fontSize: 26.sp,
+                                            fontFamily: "ArialRounded",
+                                            fontWeight: FontWeight.w900,
+                                            color: const Color(0xFF8B8B8B),
                                           ),
                                         ),
                                 ),
@@ -331,15 +355,12 @@ class _OfferScreenState extends State<OfferScreen> {
                                   onPressed: isProcessing
                                       ? null
                                       : () => context
-                                          .read<OfferCubit>()
-                                          .acceptOffer(offer.offerId),
+                                            .read<OfferCubit>()
+                                            .acceptOffer(offer.offerId),
                                   style: ElevatedButton.styleFrom(
-                                    backgroundColor:
-                                        ColorsManager.mainGreenColor,
+                                    backgroundColor: Colors.white,
                                     shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(
-                                        50.r,
-                                      ),
+                                      borderRadius: BorderRadius.circular(50.r),
                                     ),
                                   ),
                                   child: state is OfferAccepting
@@ -348,19 +369,20 @@ class _OfferScreenState extends State<OfferScreen> {
                                           width: 24.w,
                                           child:
                                               const CircularProgressIndicator(
-                                            strokeWidth: 2,
-                                            valueColor:
-                                                AlwaysStoppedAnimation<Color>(
-                                              Colors.white,
-                                            ),
-                                          ),
+                                                strokeWidth: 2,
+                                                valueColor:
+                                                    AlwaysStoppedAnimation<
+                                                      Color
+                                                    >(Colors.white),
+                                              ),
                                         )
                                       : Text(
                                           "J'accepte !",
                                           style: TextStyle(
-                                            fontSize: 18.sp,
-                                            fontWeight: FontWeight.bold,
-                                            color: Colors.white,
+                                            fontSize: 26.sp,
+                                            fontFamily: "ArialRounded",
+                                            fontWeight: FontWeight.w900,
+                                            color: const Color(0xFF7FA859),
                                           ),
                                         ),
                                 ),
@@ -379,4 +401,61 @@ class _OfferScreenState extends State<OfferScreen> {
       ), // Close Stack
     ), // Close Scaffold
   ); // Close PopScope
+}
+
+// Custom painter for speech bubble shape
+class _OfferBubblePainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final Paint paint = Paint()
+      ..color = Colors.black.withAlpha(140)
+      ..style = PaintingStyle.fill
+      ..isAntiAlias = true;
+
+    final Path path = Path();
+
+    const double radius = 12.0;
+    const double tailWidth = 24.0;
+    const double tailHeight = 12.0;
+
+    // Start from top left, going clockwise
+    path
+      ..moveTo(radius, 0)
+      // Top edge
+      ..lineTo(size.width - radius, 0)
+      // Top right corner
+      ..arcToPoint(
+        Offset(size.width, radius),
+        radius: const Radius.circular(radius),
+      )
+      // Right edge (stop before the tail area at bottom)
+      ..lineTo(size.width, size.height - tailHeight - radius)
+      // Bottom right corner
+      ..arcToPoint(
+        Offset(size.width - radius, size.height - tailHeight),
+        radius: const Radius.circular(radius),
+      )
+      // Bottom edge to tail (right side)
+      ..lineTo(tailWidth, size.height - tailHeight)
+      // Tail pointing down (center bottom)
+      ..lineTo(0, size.height + tailHeight)
+      ..lineTo(0, size.height - tailHeight)
+      // Bottom edge to left (left side of tail)
+      ..lineTo(0, radius)
+      // Bottom left corner
+      ..arcToPoint(
+        Offset(0, size.height - tailHeight - radius),
+        radius: const Radius.circular(radius),
+      )
+      // Left edge
+      ..lineTo(0, radius)
+      // Top left corner
+      ..arcToPoint(Offset(radius, 0), radius: const Radius.circular(radius))
+      ..close();
+
+    canvas.drawPath(path, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }

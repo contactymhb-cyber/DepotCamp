@@ -66,7 +66,7 @@ class _SplashScreenState extends State<SplashScreen> {
                       if (offer != null && mounted) {
                         // Active offer exists, navigate to offer screen
                         context.router.pushAndPopUntil(
-                          const OfferRoute(),
+                           OfferRoute(),
                           predicate: (_) => false,
                         );
                       } else if (mounted) {

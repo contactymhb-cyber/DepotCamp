@@ -1,11 +1,19 @@
 import "package:auto_route/auto_route.dart";
+import "package:depotcamp/app/presentation/notification_service.dart";
 import "package:depotcamp/app/presentation/router/app_router.gr.dart";
 import "package:flutter/material.dart";
 import "package:flutter_screenutil/flutter_screenutil.dart";
 
 @RoutePage()
 class LavageScreen extends StatefulWidget {
-  const LavageScreen({super.key});
+  final String? notificationId;
+  final String? clientUid;
+
+  const LavageScreen({
+    super.key,
+    this.notificationId,
+    this.clientUid,
+  });
 
   @override
   State<LavageScreen> createState() => _LavageScreenState();
@@ -23,6 +31,23 @@ class _LavageScreenState extends State<LavageScreen>
   void initState() {
     super.initState();
     _initializeAnimations();
+    
+    // Mark notification as read after screen is displayed
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _markNotificationAsRead();
+    });
+  }
+
+  void _markNotificationAsRead() {
+    if (widget.notificationId != null && 
+        widget.notificationId!.isNotEmpty &&
+        widget.clientUid != null && 
+        widget.clientUid!.isNotEmpty) {
+      NotificationService.markNotificationAsRead(
+        widget.notificationId!,
+        widget.clientUid!,
+      );
+    }
   }
 
   void _initializeAnimations() {
@@ -132,8 +157,8 @@ class _LavageScreenState extends State<LavageScreen>
         children: <Widget>[
           // Background image
           Container(
-            width: double.infinity,
-            height: double.infinity,
+          width: double.infinity,
+          height: double.infinity,
             decoration: const BoxDecoration(
               image: DecorationImage(
                 image: AssetImage("assets/icons/background-lavage-no-foam.png"),

@@ -162,7 +162,7 @@ class _DepotCampAppState extends State<DepotCampApp> {
         splitScreenMode: true,
         child: AnnotatedRegion<SystemUiOverlayStyle>(
           value: const SystemUiOverlayStyle(
-            statusBarColor: ColorsManager.mainBlueColor,
+            statusBarColor: Colors.transparent,
             statusBarIconBrightness: Brightness.light,
             statusBarBrightness: Brightness.dark,
           ),
@@ -172,7 +172,7 @@ class _DepotCampAppState extends State<DepotCampApp> {
               primaryColor: ColorsManager.mainBlueColor,
               appBarTheme: const AppBarTheme(
                 systemOverlayStyle: SystemUiOverlayStyle(
-                  statusBarColor: ColorsManager.mainBlueColor,
+                  statusBarColor: Colors.transparent,
                   statusBarIconBrightness: Brightness.light,
                   statusBarBrightness: Brightness.dark,
                 ),

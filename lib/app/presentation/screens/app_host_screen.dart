@@ -178,34 +178,38 @@ class _AppHostScreenState extends State<AppHostScreen> {
 
   @override
   Widget build(BuildContext context) => AutoTabsScaffold(
-      key: _key,
-      scaffoldKey: _scaffoldKey,
-      routes: <PageRouteInfo>[
-        AppTab.home.router,
-        AppTab.location.router,
-        AppTab.referral.router,
-        AppTab.mode.router,
-        AppTab.chat.router,
-        AppTab.notifications.router,
-        AppTab.anomaly.router,
-        // This will be AnomalyHostRoute with nested routes
-      ],
-      resizeToAvoidBottomInset: true,
-      extendBodyBehindAppBar: true,
-      appBarBuilder: (BuildContext context, TabsRouter tabsRouter) {
+    key: _key,
+    scaffoldKey: _scaffoldKey,
+    routes: <PageRouteInfo>[
+      AppTab.home.router,
+      AppTab.location.router,
+      AppTab.referral.router,
+      AppTab.mode.router,
+      AppTab.chat.router,
+      AppTab.notifications.router,
+      AppTab.anomaly.router,
+      // This will be AnomalyHostRoute with nested routes
+    ],
+    resizeToAvoidBottomInset: true,
+    extendBodyBehindAppBar: true,
+    appBarBuilder: (BuildContext context, TabsRouter tabsRouter) {
       final AppTab currentTab = tabsRouter.activeIndex.toAppTab;
       final bool isNotifications = currentTab == AppTab.notifications;
-      
+
       return AppBar(
         backgroundColor: isNotifications ? Colors.white : Colors.transparent,
         elevation: isNotifications ? 0.5 : 0,
         systemOverlayStyle: const SystemUiOverlayStyle(
-          statusBarColor: ColorsManager.mainBlueColor,
+          statusBarColor: Colors.transparent,
           statusBarIconBrightness: Brightness.light,
           statusBarBrightness: Brightness.dark,
         ),
         leading: IconButton(
-          icon: Icon(Icons.menu, color: ColorsManager.mainBlueColor, size: 36.sp),
+          icon: Icon(
+            Icons.menu,
+            color: Colors.black,
+            size: 36.sp,
+          ),
           onPressed: () {
             final ScaffoldState? state = _scaffoldKey.currentState;
             final bool isOpen = state?.isDrawerOpen ?? false;

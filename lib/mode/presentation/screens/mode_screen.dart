@@ -85,6 +85,7 @@ class _ModeScreenState extends State<ModeScreen> {
                       title: "Mode hivernage*",
                       description:
                           "Ce mode vous permet de solliciter nos techniciens à mettre votre véhicule en hivernage.",
+                      subDescription: "*Hivernage unique, valable 1 fois.",
                       value: client?.isModeHivernage ?? false,
                       onChanged: (bool val) {
                         _currentlyUpdatingMode = "hivernage";
@@ -105,6 +106,7 @@ class _ModeScreenState extends State<ModeScreen> {
                       title: "Charge complète*",
                       description:
                           "Ce mode vous permet de solliciter nos techniciens à mettre vos batteries cellule en charge.",
+                      subDescription: "*1 charge maximum tous les 15 jours",
                       value: client?.isModeChargeComplete ?? false,
                       onChanged: (bool val) {
                         _currentlyUpdatingMode = "charge";
@@ -125,6 +127,7 @@ class _ModeScreenState extends State<ModeScreen> {
                       title: "Test étanchéité*",
                       description:
                           "Des forts orages ? Un doute ? Demandez à nos techniciens de se rendre dans votre camping-car afin d'effectuer un rapide contrôle.",
+                      subDescription: "",
                       value: client?.isModeTestEtancheite ?? false,
                       onChanged: (bool val) {
                         _currentlyUpdatingMode = "etancheite";
@@ -162,7 +165,7 @@ class _ModeScreenState extends State<ModeScreen> {
                     // ==== Footer note ====
                     Text(
                       // "*Une fois cochée, la demande est aussitôt envoyée à nos techniciens qui s'occuperont de votre demande dans les plus brefs délais. Nous vous garantissons la bonne exécution de votre demande sous un délai maximum de 5 jours ouvrés.",
-                      "Une fois cochée, votre demande sera traitée par nos techniciens sous un délai de 72 heures ouvrées.",
+                      "*Une fois cochée, votre demande sera traitée par nos techniciens sous un délai de 72 heures ouvrées.",
                       style: CustomTextStyles.font14GreyRegular,
                       textAlign: TextAlign.start,
                     ),

@@ -1,7 +1,6 @@
 import "package:auto_route/annotations.dart";
 import "package:auto_route/auto_route.dart";
 import "package:depotcamp/app/domain/entities/client.dart";
-import "package:depotcamp/app/presentation/router/app_router.gr.dart";
 import "package:depotcamp/app/presentation/theme/colors_manager.dart";
 import "package:depotcamp/core/presentation/helpers/dialogs.dart";
 import "package:depotcamp/core/presentation/helpers/snackbars.dart";
@@ -512,47 +511,47 @@ class _HomeScreenState extends State<HomeScreen> {
     backgroundColor: Colors.white,
     body: SingleChildScrollView(
       child: BlocListener<HomeCubit, HomeState>(
-          listener: (BuildContext context, HomeState state) {
-            if (state.alertSuccess != null) {
-              showSuccessSnackbar(context, state.alertSuccess!);
-              context.read<HomeCubit>().clearAlerts();
-              // Close dialog if it's open and update was successful
-              if (Navigator.canPop(context)) {
-                Navigator.of(context).pop();
-              }
+        listener: (BuildContext context, HomeState state) {
+          if (state.alertSuccess != null) {
+            showSuccessSnackbar(context, state.alertSuccess!);
+            context.read<HomeCubit>().clearAlerts();
+            // Close dialog if it's open and update was successful
+            if (Navigator.canPop(context)) {
+              Navigator.of(context).pop();
             }
-            if (state.alertFailure != null) {
-              showErrorSnackbar(context, state.alertFailure!);
-              context.read<HomeCubit>().clearAlerts();
+          }
+          if (state.alertFailure != null) {
+            showErrorSnackbar(context, state.alertFailure!);
+            context.read<HomeCubit>().clearAlerts();
+          }
+          if (state.client != null) {
+            _sellPriceController.text =
+                state.client!.sellPrice?.toStringAsFixed(0) ?? "";
+            // Update slider values when client data changes
+            if (state.client!.sellPrice != null) {
+              _maxPrice = state.client!.sellPrice;
+              _currentSliderValue = state.client!.sellPrice;
             }
-            if (state.client != null) {
+          }
+        },
+        child: BlocBuilder<HomeCubit, HomeState>(
+          builder: (BuildContext context, HomeState state) {
+            if (state.loading) {
+              return const Center(child: CircularProgressIndicator());
+            }
+            if (state.client == null) {
+              return const Center(child: Text("Aucun client trouvé"));
+            } else {
               _sellPriceController.text =
                   state.client!.sellPrice?.toStringAsFixed(0) ?? "";
-              // Update slider values when client data changes
-              if (state.client!.sellPrice != null) {
-                _maxPrice = state.client!.sellPrice;
-                _currentSliderValue = state.client!.sellPrice;
-              }
+              _initializeSliderValues(state.client!);
+              return _buildContent(state, state.client!);
             }
           },
-          child: BlocBuilder<HomeCubit, HomeState>(
-            builder: (BuildContext context, HomeState state) {
-              if (state.loading) {
-                return const Center(child: CircularProgressIndicator());
-              }
-              if (state.client == null) {
-                return const Center(child: Text("Aucun client trouvé"));
-              } else {
-                _sellPriceController.text =
-                    state.client!.sellPrice?.toStringAsFixed(0) ?? "";
-                _initializeSliderValues(state.client!);
-                return _buildContent(state, state.client!);
-              }
-            },
-          ),
         ),
       ),
-    );
+    ),
+  );
 
   Widget _buildContent(HomeState state, Client client) {
     final bool isSold = client.vehicleStatus == VehicleStatus.vendu;
@@ -617,7 +616,8 @@ class _HomeScreenState extends State<HomeScreen> {
 
                         // Gauge Widget
                         PriceGaugeWidget(
-                          currentPrice: _currentSliderValue ?? client.sellPrice!,
+                          currentPrice:
+                              _currentSliderValue ?? client.sellPrice!,
                           priceGauge: state.priceGauge!,
                         ),
 
@@ -801,10 +801,11 @@ class _HomeScreenState extends State<HomeScreen> {
                               child: TextButton(
                                 style: TextButton.styleFrom(
                                   backgroundColor: Colors.transparent,
-                                  foregroundColor: Colors.white,
+                                  foregroundColor: const Color(0xFFB8D68F),
+                                  // Lighter green
                                   padding: EdgeInsets.symmetric(
                                     vertical: 12.h,
-                                    horizontal: 24.w,
+                                    horizontal: 20.w,
                                   ),
                                 ),
                                 onPressed:
@@ -823,7 +824,8 @@ class _HomeScreenState extends State<HomeScreen> {
                                         height: 20.h,
                                         child: const Center(
                                           child: CircularProgressIndicator(
-                                            color: Colors.white,
+                                            color: Color(0xFFB8D68F),
+                                            // Lighter green
                                             strokeWidth: 2,
                                           ),
                                         ),
@@ -834,7 +836,11 @@ class _HomeScreenState extends State<HomeScreen> {
                                       style: GoogleFonts.poppins(
                                         fontSize: 16.sp,
                                         fontWeight: FontWeight.w700,
-                                        color: Colors.white,
+                                        color:
+                                            _currentSliderValue ==
+                                                state.client?.sellPrice
+                                            ? const Color(0xFFB8D68F)
+                                            : Colors.white,
                                       ),
                                     );
                                   },
@@ -861,7 +867,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             fontFamily: "ArialRounded",
                             fontSize: 18.sp,
                             fontWeight: FontWeight.w700,
-                            color: ColorsManager.mainBlueColor,
+                            color: const Color(0xFF586B97),
                             height: 1.4,
                           ),
                         ),
@@ -873,7 +879,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             fontFamily: "ArialRounded",
                             fontSize: 14.sp,
                             fontWeight: FontWeight.w400,
-                            color: ColorsManager.mainBlueColor,
+                            color: const Color(0xFF586B97),
                             fontStyle: FontStyle.italic,
                           ),
                         ),
@@ -914,11 +920,11 @@ class _HomeScreenState extends State<HomeScreen> {
                         Text(
                           "Rachat immédiat",
                           style: GoogleFonts.poppins(
-                            fontSize: 28.sp,
-                            fontWeight: FontWeight.bold,
+                            fontSize: 30.sp,
+                            fontWeight: FontWeight.w900,
                             color: isSold
                                 ? Colors.grey[500]
-                                : ColorsManager.mainGreenColor,
+                                : const Color(0xFF6D6D6D),
                           ),
                         ),
                         verticalSpace(10),
@@ -932,7 +938,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             fontWeight: FontWeight.bold,
                             color: isSold
                                 ? Colors.grey[400]
-                                : const Color(0xFF9E9E9E),
+                                : const Color(0xFF8D8D8D),
                             decoration: isSold
                                 ? TextDecoration.lineThrough
                                 : null,
@@ -950,15 +956,11 @@ class _HomeScreenState extends State<HomeScreen> {
                                       begin: Alignment.topCenter,
                                       end: Alignment.bottomCenter,
                                       colors: <Color>[
-                                        Color(0xFFACDB7F), // light green
-                                        Color(
-                                          0xFFACDB7F,
-                                        ), // keep the same color a bit longer
-                                        Color(0xFF48B243), // dark green
+                                        Color(0xFF6EBB3B), // light green
+                                        Color(0xFF559E3E), // dark green
                                       ],
                                       stops: <double>[
                                         0.0,
-                                        0.5,
                                         1.0,
                                       ], // <- makes the "line" sharper
                                     ),
@@ -1030,7 +1032,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             fontFamily: "ArialRounded",
                             fontSize: 18.sp,
                             fontWeight: FontWeight.bold,
-                            color: ColorsManager.mainGreenColor,
+                            color: const Color(0xFF559E3E),
                           ),
                         ),
                         Text(
@@ -1040,7 +1042,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             fontFamily: "ArialRounded",
                             fontSize: 14.sp,
                             fontWeight: FontWeight.w400,
-                            color: ColorsManager.mainGreenColor,
+                            color: const Color(0xFF559E3E),
                           ),
                         ),
                       ],

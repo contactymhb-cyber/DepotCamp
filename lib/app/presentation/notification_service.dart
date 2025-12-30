@@ -482,41 +482,61 @@ class NotificationService {
       "🔔 Notification clicked - Type: $type, NotificationId: $notificationId",
     );
 
-    // Handle offer notifications - mark as read AND navigate to offer screen
+    // Handle offer notifications - navigate to offer screen (mark as read AFTER screen displays)
     if (type == "offer" || type == "offerReminder") {
       debugPrint(
-        "🔔 Offer notification clicked - marking as read and navigating to offer screen",
+        "🔔 Offer notification clicked - navigating to offer screen (will mark as read after display)",
       );
-      if (notificationId.isNotEmpty && clientUid.isNotEmpty) {
-        await _markNotificationAsRead(notificationId, clientUid);
-      }
       // Navigate to offer screen and clear stack (blocking navigation)
-      appRouter.pushAndPopUntil(const OfferRoute(), predicate: (_) => false);
+      appRouter.pushAndPopUntil(
+        OfferRoute(
+          notificationId: notificationId,
+          clientUid: clientUid,
+        ),
+        predicate: (_) => false,
+      );
       debugPrint("✅ Navigated to offer screen");
       return;
     }
 
-    // Handle scheduled notifications - mark as read AND navigate
+    // Handle scheduled notifications - navigate with data (mark as read AFTER screen displays)
     if (type == "lavage" ||
         type == "photoshoot" ||
         type == "vehicleOnline" ||
         type == "newVisite") {
       debugPrint(
-        "🔔 Scheduled notification clicked ($type) - marking as read and navigating",
+        "🔔 Scheduled notification clicked ($type) - navigating (will mark as read after display)",
       );
-      if (notificationId.isNotEmpty && clientUid.isNotEmpty) {
-        await _markNotificationAsRead(notificationId, clientUid);
-      }
 
-      // Navigate based on type
+      // Navigate based on type, passing notification data
       if (type == "lavage") {
-        appRouter.push(const LavageRoute());
+        appRouter.push(
+          LavageRoute(
+            notificationId: notificationId,
+            clientUid: clientUid,
+          ),
+        );
       } else if (type == "photoshoot") {
-        appRouter.push(const PhotoshootRoute());
+        appRouter.push(
+          PhotoshootRoute(
+            notificationId: notificationId,
+            clientUid: clientUid,
+          ),
+        );
       } else if (type == "vehicleOnline") {
-        appRouter.push(const VehicleOnlineRoute());
+        appRouter.push(
+          VehicleOnlineRoute(
+            notificationId: notificationId,
+            clientUid: clientUid,
+          ),
+        );
       } else if (type == "newVisite") {
-        appRouter.push(const NewVisitRoute());
+        appRouter.push(
+          NewVisitRoute(
+            notificationId: notificationId,
+            clientUid: clientUid,
+          ),
+        );
       }
       return;
     }
@@ -552,8 +572,8 @@ class NotificationService {
     }
   }
 
-  // Mark notification as read
-  static Future<void> _markNotificationAsRead(
+  // Mark notification as read (public method for screens to call)
+  static Future<void> markNotificationAsRead(
     String notificationId,
     String clientUid,
   ) async {

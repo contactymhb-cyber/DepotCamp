@@ -11,7 +11,7 @@ class ColorsManager {
   static const Color chatBlueColor = Color(0xFF007AFF);
 
   /// Main Blue : primary elements, buttons, titles
-  static const Color mainBlueColor = Color(0xFF3C55A6);
+  static const Color mainBlueColor = Color(0xFF6D86D9);
 
   /// Light Blue : secondary buttons, highlights
   static const Color lightBlueColor = Color(0xFF91A3D3);

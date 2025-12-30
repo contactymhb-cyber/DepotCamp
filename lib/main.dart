@@ -45,9 +45,15 @@ Future<void> main() async {
 
       // Enable automatic data collection
       await firebaseApp.setAutomaticDataCollectionEnabled(true);
-      SystemChrome.setSystemUIOverlayStyle(
-        const SystemUiOverlayStyle(statusBarColor: ColorsManager.mainBlueColor),
+
+      // Hide status bar only, keep navigation bar visible
+      await SystemChrome.setEnabledSystemUIMode(
+        SystemUiMode.manual,
+        overlays: <SystemUiOverlay>[SystemUiOverlay.bottom],
       );
+      // SystemChrome.setSystemUIOverlayStyle(
+      //   const SystemUiOverlayStyle(statusBarColor: ColorsManager.mainBlueColor),
+      // );
 
       // Initialize dependency injection
       await initAppDependencies(

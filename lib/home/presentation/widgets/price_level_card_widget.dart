@@ -24,7 +24,9 @@ class PriceLevelCardWidget extends StatelessWidget {
     }
 
     const double iconSize = 50.0;
-    final Color backgroundColor = _getColorFromHex(priceLevel!.colorCode);
+    // final Color backgroundColor = _getColorFromHex(priceLevel!.colorCode);
+    // const Color backgroundColor = Color(0xFF94B355);
+    final Color backgroundColor = const Color(0xFFCBCBCB).withAlpha(100);
 
     return Stack(
       clipBehavior: Clip.none,
@@ -36,20 +38,22 @@ class PriceLevelCardWidget extends StatelessWidget {
             left: (iconSize / 2).w,
           ),
           padding: EdgeInsets.only(
-            left: (iconSize / 2 + 14).w,
-            right: 18.w,
-            top: 16.h,
-            bottom: 16.h,
+            left: (iconSize / 2 + 10).w,
+            right: 10.w,
+            top: 10.h,
+            bottom: 10.h,
           ),
           decoration: BoxDecoration(
             // Dynamic color based on price level
             color: backgroundColor,
+            border: Border.all(color: backgroundColor),
             borderRadius: BorderRadius.circular(16.r),
             boxShadow: <BoxShadow>[
               BoxShadow(
-                color: Colors.black.withValues(alpha: 0.08),
-                blurRadius: 8,
-                offset: const Offset(0, 2),
+                color: Colors.black.withValues(alpha: 0.12),
+                blurRadius: 10,
+                spreadRadius: 0,
+                offset: const Offset(0, 6),
               ),
             ],
           ),

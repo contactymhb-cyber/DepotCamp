@@ -1,11 +1,46 @@
 import "package:auto_route/auto_route.dart";
+import "package:depotcamp/app/presentation/notification_service.dart";
 import "package:depotcamp/app/presentation/router/app_router.gr.dart";
 import "package:flutter/material.dart";
 import "package:flutter_screenutil/flutter_screenutil.dart";
 
 @RoutePage()
-class PhotoshootScreen extends StatelessWidget {
-  const PhotoshootScreen({super.key});
+class PhotoshootScreen extends StatefulWidget {
+  final String? notificationId;
+  final String? clientUid;
+
+  const PhotoshootScreen({
+    super.key,
+    this.notificationId,
+    this.clientUid,
+  });
+
+  @override
+  State<PhotoshootScreen> createState() => _PhotoshootScreenState();
+}
+
+class _PhotoshootScreenState extends State<PhotoshootScreen> {
+  @override
+  void initState() {
+    super.initState();
+    
+    // Mark notification as read after screen is displayed
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _markNotificationAsRead();
+    });
+  }
+
+  void _markNotificationAsRead() {
+    if (widget.notificationId != null && 
+        widget.notificationId!.isNotEmpty &&
+        widget.clientUid != null && 
+        widget.clientUid!.isNotEmpty) {
+      NotificationService.markNotificationAsRead(
+        widget.notificationId!,
+        widget.clientUid!,
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) => Scaffold(

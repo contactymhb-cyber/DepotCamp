@@ -177,18 +177,65 @@ class HomeRoute extends _i18.PageRouteInfo<void> {
 
 /// generated route for
 /// [_i7.LavageScreen]
-class LavageRoute extends _i18.PageRouteInfo<void> {
-  const LavageRoute({List<_i18.PageRouteInfo>? children})
-    : super(LavageRoute.name, initialChildren: children);
+class LavageRoute extends _i18.PageRouteInfo<LavageRouteArgs> {
+  LavageRoute({
+    _i20.Key? key,
+    String? notificationId,
+    String? clientUid,
+    List<_i18.PageRouteInfo>? children,
+  }) : super(
+         LavageRoute.name,
+         args: LavageRouteArgs(
+           key: key,
+           notificationId: notificationId,
+           clientUid: clientUid,
+         ),
+         initialChildren: children,
+       );
 
   static const String name = 'LavageRoute';
 
   static _i18.PageInfo page = _i18.PageInfo(
     name,
     builder: (data) {
-      return const _i7.LavageScreen();
+      final args = data.argsAs<LavageRouteArgs>(
+        orElse: () => const LavageRouteArgs(),
+      );
+      return _i7.LavageScreen(
+        key: args.key,
+        notificationId: args.notificationId,
+        clientUid: args.clientUid,
+      );
     },
   );
+}
+
+class LavageRouteArgs {
+  const LavageRouteArgs({this.key, this.notificationId, this.clientUid});
+
+  final _i20.Key? key;
+
+  final String? notificationId;
+
+  final String? clientUid;
+
+  @override
+  String toString() {
+    return 'LavageRouteArgs{key: $key, notificationId: $notificationId, clientUid: $clientUid}';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! LavageRouteArgs) return false;
+    return key == other.key &&
+        notificationId == other.notificationId &&
+        clientUid == other.clientUid;
+  }
+
+  @override
+  int get hashCode =>
+      key.hashCode ^ notificationId.hashCode ^ clientUid.hashCode;
 }
 
 /// generated route for
@@ -241,18 +288,65 @@ class ModeRoute extends _i18.PageRouteInfo<void> {
 
 /// generated route for
 /// [_i11.NewVisitScreen]
-class NewVisitRoute extends _i18.PageRouteInfo<void> {
-  const NewVisitRoute({List<_i18.PageRouteInfo>? children})
-    : super(NewVisitRoute.name, initialChildren: children);
+class NewVisitRoute extends _i18.PageRouteInfo<NewVisitRouteArgs> {
+  NewVisitRoute({
+    _i20.Key? key,
+    String? notificationId,
+    String? clientUid,
+    List<_i18.PageRouteInfo>? children,
+  }) : super(
+         NewVisitRoute.name,
+         args: NewVisitRouteArgs(
+           key: key,
+           notificationId: notificationId,
+           clientUid: clientUid,
+         ),
+         initialChildren: children,
+       );
 
   static const String name = 'NewVisitRoute';
 
   static _i18.PageInfo page = _i18.PageInfo(
     name,
     builder: (data) {
-      return const _i11.NewVisitScreen();
+      final args = data.argsAs<NewVisitRouteArgs>(
+        orElse: () => const NewVisitRouteArgs(),
+      );
+      return _i11.NewVisitScreen(
+        key: args.key,
+        notificationId: args.notificationId,
+        clientUid: args.clientUid,
+      );
     },
   );
+}
+
+class NewVisitRouteArgs {
+  const NewVisitRouteArgs({this.key, this.notificationId, this.clientUid});
+
+  final _i20.Key? key;
+
+  final String? notificationId;
+
+  final String? clientUid;
+
+  @override
+  String toString() {
+    return 'NewVisitRouteArgs{key: $key, notificationId: $notificationId, clientUid: $clientUid}';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! NewVisitRouteArgs) return false;
+    return key == other.key &&
+        notificationId == other.notificationId &&
+        clientUid == other.clientUid;
+  }
+
+  @override
+  int get hashCode =>
+      key.hashCode ^ notificationId.hashCode ^ clientUid.hashCode;
 }
 
 /// generated route for
@@ -273,34 +367,128 @@ class NotificationsRoute extends _i18.PageRouteInfo<void> {
 
 /// generated route for
 /// [_i13.OfferScreen]
-class OfferRoute extends _i18.PageRouteInfo<void> {
-  const OfferRoute({List<_i18.PageRouteInfo>? children})
-    : super(OfferRoute.name, initialChildren: children);
+class OfferRoute extends _i18.PageRouteInfo<OfferRouteArgs> {
+  OfferRoute({
+    _i20.Key? key,
+    String? notificationId,
+    String? clientUid,
+    List<_i18.PageRouteInfo>? children,
+  }) : super(
+         OfferRoute.name,
+         args: OfferRouteArgs(
+           key: key,
+           notificationId: notificationId,
+           clientUid: clientUid,
+         ),
+         initialChildren: children,
+       );
 
   static const String name = 'OfferRoute';
 
   static _i18.PageInfo page = _i18.PageInfo(
     name,
     builder: (data) {
-      return const _i13.OfferScreen();
+      final args = data.argsAs<OfferRouteArgs>(
+        orElse: () => const OfferRouteArgs(),
+      );
+      return _i13.OfferScreen(
+        key: args.key,
+        notificationId: args.notificationId,
+        clientUid: args.clientUid,
+      );
     },
   );
 }
 
+class OfferRouteArgs {
+  const OfferRouteArgs({this.key, this.notificationId, this.clientUid});
+
+  final _i20.Key? key;
+
+  final String? notificationId;
+
+  final String? clientUid;
+
+  @override
+  String toString() {
+    return 'OfferRouteArgs{key: $key, notificationId: $notificationId, clientUid: $clientUid}';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! OfferRouteArgs) return false;
+    return key == other.key &&
+        notificationId == other.notificationId &&
+        clientUid == other.clientUid;
+  }
+
+  @override
+  int get hashCode =>
+      key.hashCode ^ notificationId.hashCode ^ clientUid.hashCode;
+}
+
 /// generated route for
 /// [_i14.PhotoshootScreen]
-class PhotoshootRoute extends _i18.PageRouteInfo<void> {
-  const PhotoshootRoute({List<_i18.PageRouteInfo>? children})
-    : super(PhotoshootRoute.name, initialChildren: children);
+class PhotoshootRoute extends _i18.PageRouteInfo<PhotoshootRouteArgs> {
+  PhotoshootRoute({
+    _i20.Key? key,
+    String? notificationId,
+    String? clientUid,
+    List<_i18.PageRouteInfo>? children,
+  }) : super(
+         PhotoshootRoute.name,
+         args: PhotoshootRouteArgs(
+           key: key,
+           notificationId: notificationId,
+           clientUid: clientUid,
+         ),
+         initialChildren: children,
+       );
 
   static const String name = 'PhotoshootRoute';
 
   static _i18.PageInfo page = _i18.PageInfo(
     name,
     builder: (data) {
-      return const _i14.PhotoshootScreen();
+      final args = data.argsAs<PhotoshootRouteArgs>(
+        orElse: () => const PhotoshootRouteArgs(),
+      );
+      return _i14.PhotoshootScreen(
+        key: args.key,
+        notificationId: args.notificationId,
+        clientUid: args.clientUid,
+      );
     },
   );
+}
+
+class PhotoshootRouteArgs {
+  const PhotoshootRouteArgs({this.key, this.notificationId, this.clientUid});
+
+  final _i20.Key? key;
+
+  final String? notificationId;
+
+  final String? clientUid;
+
+  @override
+  String toString() {
+    return 'PhotoshootRouteArgs{key: $key, notificationId: $notificationId, clientUid: $clientUid}';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! PhotoshootRouteArgs) return false;
+    return key == other.key &&
+        notificationId == other.notificationId &&
+        clientUid == other.clientUid;
+  }
+
+  @override
+  int get hashCode =>
+      key.hashCode ^ notificationId.hashCode ^ clientUid.hashCode;
 }
 
 /// generated route for
@@ -337,16 +525,63 @@ class SplashRoute extends _i18.PageRouteInfo<void> {
 
 /// generated route for
 /// [_i17.VehicleOnlineScreen]
-class VehicleOnlineRoute extends _i18.PageRouteInfo<void> {
-  const VehicleOnlineRoute({List<_i18.PageRouteInfo>? children})
-    : super(VehicleOnlineRoute.name, initialChildren: children);
+class VehicleOnlineRoute extends _i18.PageRouteInfo<VehicleOnlineRouteArgs> {
+  VehicleOnlineRoute({
+    _i20.Key? key,
+    String? notificationId,
+    String? clientUid,
+    List<_i18.PageRouteInfo>? children,
+  }) : super(
+         VehicleOnlineRoute.name,
+         args: VehicleOnlineRouteArgs(
+           key: key,
+           notificationId: notificationId,
+           clientUid: clientUid,
+         ),
+         initialChildren: children,
+       );
 
   static const String name = 'VehicleOnlineRoute';
 
   static _i18.PageInfo page = _i18.PageInfo(
     name,
     builder: (data) {
-      return const _i17.VehicleOnlineScreen();
+      final args = data.argsAs<VehicleOnlineRouteArgs>(
+        orElse: () => const VehicleOnlineRouteArgs(),
+      );
+      return _i17.VehicleOnlineScreen(
+        key: args.key,
+        notificationId: args.notificationId,
+        clientUid: args.clientUid,
+      );
     },
   );
+}
+
+class VehicleOnlineRouteArgs {
+  const VehicleOnlineRouteArgs({this.key, this.notificationId, this.clientUid});
+
+  final _i20.Key? key;
+
+  final String? notificationId;
+
+  final String? clientUid;
+
+  @override
+  String toString() {
+    return 'VehicleOnlineRouteArgs{key: $key, notificationId: $notificationId, clientUid: $clientUid}';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! VehicleOnlineRouteArgs) return false;
+    return key == other.key &&
+        notificationId == other.notificationId &&
+        clientUid == other.clientUid;
+  }
+
+  @override
+  int get hashCode =>
+      key.hashCode ^ notificationId.hashCode ^ clientUid.hashCode;
 }

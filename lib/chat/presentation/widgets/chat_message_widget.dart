@@ -2,7 +2,6 @@ import "package:depotcamp/app/presentation/theme/colors_manager.dart";
 import "package:depotcamp/chat/presentation/widgets/message_attachment_widget.dart";
 import "package:depotcamp/home/domain/entities/chat_message.dart";
 import "package:flutter/material.dart";
-import "package:intl/intl.dart";
 
 class MessageWidget extends StatelessWidget {
   final ChatMessage message;
@@ -23,7 +22,9 @@ class MessageWidget extends StatelessWidget {
           maxWidth: MediaQuery.of(context).size.width * 0.75,
         ),
         decoration: BoxDecoration(
-          color: isClientMessage ? ColorsManager.chatBlueColor : Colors.white,
+          color: isClientMessage
+              ? ColorsManager.chatBlueColor
+              : const Color(0xFFE6E5EB), // #E6E5EB
           borderRadius: BorderRadius.only(
             topLeft: const Radius.circular(12),
             topRight: const Radius.circular(12),
@@ -39,17 +40,6 @@ class MessageWidget extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
-            if (!isClientMessage)
-              Text(
-                message.senderName,
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.grey[700],
-                ),
-              ),
-            const SizedBox(height: 2),
-            
             // Show attachment if present
             if (hasAttachment)
               MessageAttachmentWidget(
@@ -62,19 +52,12 @@ class MessageWidget extends StatelessWidget {
               Text(
                 message.message,
                 style: TextStyle(
-                  color: isClientMessage ? Colors.white : Colors.black87,
+                  color: isClientMessage
+                      ? Colors.white
+                      : const Color(0xFF767676), // #767676
                   fontSize: 14,
                 ),
               ),
-            
-            const SizedBox(height: 4),
-            Text(
-              DateFormat("HH:mm").format(message.timestamp),
-              style: TextStyle(
-                fontSize: 10,
-                color: isClientMessage ? Colors.white70 : Colors.grey[600],
-              ),
-            ),
           ],
         ),
       ),
