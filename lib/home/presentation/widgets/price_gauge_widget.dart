@@ -3,11 +3,14 @@ import "package:depotcamp/home/domain/entities/price_gauge.dart";
 import "package:depotcamp/home/domain/entities/price_level.dart";
 import "package:flutter/material.dart";
 import "package:flutter_screenutil/flutter_screenutil.dart";
-import "package:google_fonts/google_fonts.dart";
 
 class PriceGaugeWidget extends StatelessWidget {
   final double currentPrice;
   final PriceGauge priceGauge;
+
+  /// Gap between the outer gauge border and the text labels baseline
+  /// Adjust this value to move labels closer or further from the gauge
+  static const double labelGap = 20.0;
 
   const PriceGaugeWidget({
     required this.currentPrice,
@@ -24,105 +27,34 @@ class PriceGaugeWidget extends StatelessWidget {
     return SizedBox(
       width: 300.w,
       height: 200.h,
-      child: Stack(
-        children: <Widget>[
-          // Main gauge
-          Positioned.fill(
-            child: CustomPaint(
-              painter: _GaugePainter(
-                levels: sortedLevels,
-                currentPrice: currentPrice,
-              ),
-            ),
-          ),
-
-          // Labels around the gauge, aligned with arcs
-          _buildAlignedLabels(sortedLevels),
-        ],
+      child: CustomPaint(
+        painter: _GaugePainter(
+          levels: sortedLevels,
+          currentPrice: currentPrice,
+          labelGap: labelGap,
+        ),
       ),
     );
   }
-
-  Widget _buildAlignedLabels(List<PriceLevel> levels) => Stack(
-      children: <Widget>[
-        // Bottom left - Expres (rotated -45 degrees)
-        Positioned(
-          left: -6.w, // Back to visible position
-          bottom: 80.h, // Moved up by 48px (was 15.h)
-          child: Transform.rotate(
-            angle: -70 * (math.pi / 180), // -45 degrees in radians
-            child: Text(
-              "Expres",
-              style: GoogleFonts.poppins(
-                fontSize: 14.sp,
-                color: Colors.grey[500],
-                fontWeight: FontWeight.w500,
-              ),
-            ),
-          ),
-        ),
-
-        // Top left - Bien placé (rotated -40 degrees)
-        Positioned(
-          left: 45.w,
-          top: 19.h,
-          child: Transform.rotate(
-            angle: -29 * (math.pi / 180), // -40 degrees in radians
-            child: Text(
-              "Bien placé",
-              style: GoogleFonts.poppins(
-                fontSize: 14.sp,
-                color: Colors.grey[500],
-                fontWeight: FontWeight.w500,
-              ),
-            ),
-          ),
-        ),
-
-        // Top right - Hors marché (rotated 40 degrees)
-        Positioned(
-          right: 30.w,
-          top: 25.h,
-          child: Transform.rotate(
-            angle: 35 * (math.pi / 180), // 40 degrees in radians
-            child: Text(
-              "Hors marché",
-              style: GoogleFonts.poppins(
-                fontSize: 14.sp,
-                color: Colors.grey[500],
-                fontWeight: FontWeight.w500,
-              ),
-            ),
-          ),
-        ),
-
-        // Bottom right - Miracle (rotated 60 degrees)
-        Positioned(
-          right: -12.w, // Back to visible position
-          bottom: 63.h, // Moved up by 48px (was 15.h)
-          child: Transform.rotate(
-            angle: 73 * (math.pi / 180), // 60 degrees in radians
-            child: Text(
-              "Miracle",
-              style: GoogleFonts.poppins(
-                fontSize: 14.sp,
-                color: Colors.grey[500],
-                fontWeight: FontWeight.w500,
-              ),
-            ),
-          ),
-        ),
-      ],
-    );
 }
 
 class _GaugePainter extends CustomPainter {
   final List<PriceLevel> levels;
   final double currentPrice;
+  final double labelGap;
+
+  // Label configuration: text, startArcIndex, endArcIndex (0-based)
+  static const List<_LabelConfig> _labels = <_LabelConfig>[
+    _LabelConfig(text: "Express", startArc: 0, endArc: 0),
+    _LabelConfig(text: "Bien placé", startArc: 1, endArc: 2),
+    _LabelConfig(text: "Hors marché", startArc: 3, endArc: 4),
+    _LabelConfig(text: "Miracle", startArc: 5, endArc: 5),
+  ];
 
   _GaugePainter({
     required this.levels,
     required this.currentPrice,
+    required this.labelGap,
   });
 
   @override
@@ -183,13 +115,15 @@ class _GaugePainter extends CustomPainter {
       ..strokeCap = StrokeCap.round;
 
     // Calculate border positions
-    final double outerRadius = radius + 15;
+    final double outerRadius = radius + 10;
     
     // Calculate endpoints
     final double leftOuterX = centerX + outerRadius * math.cos(startAngle);
     final double leftOuterY = centerY + outerRadius * math.sin(startAngle);
-    final double rightOuterX = centerX + outerRadius * math.cos(startAngle + sweepAngle);
-    final double rightOuterY = centerY + outerRadius * math.sin(startAngle + sweepAngle);
+    final double rightOuterX =
+        centerX + outerRadius * math.cos(startAngle + sweepAngle);
+    final double rightOuterY =
+        centerY + outerRadius * math.sin(startAngle + sweepAngle);
     
     // Draw outer arc border
     canvas.drawArc(
@@ -215,6 +149,18 @@ class _GaugePainter extends CustomPainter {
       baseLinePaint,
     );
 
+    // Draw curved text labels outside the outer border
+    // labelGap controls the space between the gauge border and text labels
+    final double labelRadius = outerRadius + labelGap;
+    _drawCurvedLabels(
+      canvas: canvas,
+      centerX: centerX,
+      centerY: centerY,
+      labelRadius: labelRadius,
+      startAngle: startAngle,
+      arcPerLevel: arcPerLevel,
+    );
+
     // Draw needle based on which level the price falls in (ABOVE border)
     // Find which level contains the current price (ordered by order field)
     int levelIndex = 0;
@@ -238,7 +184,7 @@ class _GaugePainter extends CustomPainter {
                               (arcPerLevel * progressInLevel);
 
     // Draw custom needle shape (like image - elongated triangle)
-    final double needleLength = radius +5;
+    final double needleLength = radius + 5;
     final double needleWidth = 16.0; // Width at the base (doubled)
     
     // Create needle path (custom shape)
@@ -284,6 +230,113 @@ class _GaugePainter extends CustomPainter {
     canvas.drawCircle(Offset(centerX, centerY), 6, centerPaint);
   }
 
+  /// Draws text labels along a curved path following the gauge arc
+  void _drawCurvedLabels({
+    required Canvas canvas,
+    required double centerX,
+    required double centerY,
+    required double labelRadius,
+    required double startAngle,
+    required double arcPerLevel,
+  }) {
+    for (final _LabelConfig label in _labels) {
+      // Calculate the center angle for this label's arc span
+      final double labelStartAngle =
+          startAngle + (label.startArc * arcPerLevel);
+      final double labelEndAngle =
+          startAngle + ((label.endArc + 1) * arcPerLevel);
+      final double labelCenterAngle =
+          (labelStartAngle + labelEndAngle) / 2;
+
+      _drawTextAlongArc(
+        canvas: canvas,
+        text: label.text,
+        centerX: centerX,
+        centerY: centerY,
+        radius: labelRadius,
+        centerAngle: labelCenterAngle,
+      );
+    }
+  }
+
+  /// Draws a single text string along an arc, with each character following
+  /// the curve
+  void _drawTextAlongArc({
+    required Canvas canvas,
+    required String text,
+    required double centerX,
+    required double centerY,
+    required double radius,
+    required double centerAngle,
+  }) {
+    // Text style matching Poppins - grey color
+    const TextStyle textStyle = TextStyle(
+      color: Color(0xFF9E9E9E), // Grey 500 equivalent
+      fontSize: 14.0,
+      fontFamily: "Poppins",
+      fontWeight: FontWeight.w500,
+    );
+
+    // Measure each character's width using TextPainter
+    final List<double> charWidths = <double>[];
+    final List<TextPainter> charPainters = <TextPainter>[];
+    double totalWidth = 0;
+
+    for (int i = 0; i < text.length; i++) {
+      final TextPainter painter = TextPainter(
+        text: TextSpan(text: text[i], style: textStyle),
+        textDirection: TextDirection.ltr,
+      )..layout();
+      
+      charPainters.add(painter);
+      charWidths.add(painter.width);
+      totalWidth += painter.width;
+    }
+
+    // Calculate the angular span needed for the text
+    // Arc length = radius * angle, so angle = arc length / radius
+    final double totalAngleSpan = totalWidth / radius;
+
+    // Start angle for the first character (centered around centerAngle)
+    double currentAngle = centerAngle - (totalAngleSpan / 2);
+
+    // Draw each character
+    for (int i = 0; i < text.length; i++) {
+      final TextPainter painter = charPainters[i];
+      final double charWidth = charWidths[i];
+
+      // Calculate angle for this character's center
+      final double charAngleSpan = charWidth / radius;
+      final double charCenterAngle = currentAngle + (charAngleSpan / 2);
+
+      // Calculate position on the arc
+      final double x = centerX + radius * math.cos(charCenterAngle);
+      final double y = centerY + radius * math.sin(charCenterAngle);
+
+      // Save canvas state
+      canvas.save();
+
+      // Translate to character position
+      canvas.translate(x, y);
+
+      // Rotate to follow the arc tangent
+      // Add π/2 (90°) because text baseline should be perpendicular to radius
+      canvas.rotate(charCenterAngle + (math.pi / 2));
+
+      // Draw the character centered at the position
+      painter.paint(
+        canvas,
+        Offset(-charWidth / 2, -painter.height / 2),
+      );
+
+      // Restore canvas state
+      canvas.restore();
+
+      // Move to next character position
+      currentAngle += charAngleSpan;
+    }
+  }
+
   Color _hexToColor(String hexCode) {
     final String hex = hexCode.replaceAll("#", "");
     return Color(int.parse("FF$hex", radix: 16));
@@ -292,6 +345,20 @@ class _GaugePainter extends CustomPainter {
   @override
   bool shouldRepaint(_GaugePainter oldDelegate) =>
       oldDelegate.currentPrice != currentPrice ||
-      oldDelegate.levels != levels;
+      oldDelegate.levels != levels ||
+      oldDelegate.labelGap != labelGap;
+}
+
+/// Configuration for a label on the gauge
+class _LabelConfig {
+  final String text;
+  final int startArc; // 0-based index of the starting arc
+  final int endArc; // 0-based index of the ending arc
+
+  const _LabelConfig({
+    required this.text,
+    required this.startArc,
+    required this.endArc,
+  });
 }
 
