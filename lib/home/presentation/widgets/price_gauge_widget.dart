@@ -221,54 +221,84 @@ class _GaugePainter extends CustomPainter {
         (levelIndex * arcPerLevel) +
         (arcPerLevel * progressInLevel);
 
-    // Draw custom needle shape (like image - elongated triangle)
-    final double needleLength = radius + 5;
-    const double needleWidth = 16.0; // Width at the base (doubled)
+    // ============ NEEDLE PIVOT POINT (moves entire needle + circle as one unit) ============
+    // Offset for the needle pivot point (adjustable - moves entire needle assembly)
+    const double needlePivotOffsetX = 0.0; // Horizontal offset (positive = right, negative = left)
+    const double needlePivotOffsetY = 4.0; // Vertical offset (positive = down, negative = up)
+    
+    // Calculate the pivot point (center of the needle assembly)
+    final double pivotX = centerX + needlePivotOffsetX;
+    final double pivotY = centerY + needlePivotOffsetY;
 
-    // Create needle path (custom shape)
+    // Draw custom needle shape (like reference image - wider, tapered with curved sides)
+    final double needleLength = radius + 8;
+    const double needleBaseWidth = 22.0; // Width at the base
+    const double needleTipWidth = 4.0; // Width at the tip (slightly rounded, not sharp)
+
+    // Create needle path (custom shape with curved sides)
     final Path needlePath = Path();
 
-    // Calculate the tip of the needle
-    final double tipX = centerX + needleLength * math.cos(needleAngle);
-    final double tipY = centerY + needleLength * math.sin(needleAngle);
-
-    // Calculate the perpendicular angle for the base width
+    // Calculate the perpendicular angle for width
     final double perpAngle = needleAngle + (math.pi / 2);
 
-    // Base points (wider part at center)
-    final double baseLeft1X = centerX + (needleWidth / 2) * math.cos(perpAngle);
-    final double baseLeft1Y = centerY + (needleWidth / 2) * math.sin(perpAngle);
-    final double baseRight1X =
-        centerX - (needleWidth / 2) * math.cos(perpAngle);
-    final double baseRight1Y =
-        centerY - (needleWidth / 2) * math.sin(perpAngle);
+    // Base points (at pivot point)
+    final double baseLeftX = pivotX + (needleBaseWidth / 2) * math.cos(perpAngle);
+    final double baseLeftY = pivotY + (needleBaseWidth / 2) * math.sin(perpAngle);
+    final double baseRightX = pivotX - (needleBaseWidth / 2) * math.cos(perpAngle);
+    final double baseRightY = pivotY - (needleBaseWidth / 2) * math.sin(perpAngle);
 
-    // Create the needle shape: triangle from base to tip
+    // Tip points (slightly apart for rounded tip effect)
+    final double tipLeftX = pivotX + needleLength * math.cos(needleAngle) +
+        (needleTipWidth / 2) * math.cos(perpAngle);
+    final double tipLeftY = pivotY + needleLength * math.sin(needleAngle) +
+        (needleTipWidth / 2) * math.sin(perpAngle);
+    final double tipRightX = pivotX + needleLength * math.cos(needleAngle) -
+        (needleTipWidth / 2) * math.cos(perpAngle);
+    final double tipRightY = pivotY + needleLength * math.sin(needleAngle) -
+        (needleTipWidth / 2) * math.sin(perpAngle);
+
+    // Control points for curved sides (at ~60% of needle length)
+    const double curvePosition = 0.6;
+    final double controlLeftX = pivotX + (needleLength * curvePosition) * math.cos(needleAngle) +
+        (needleBaseWidth * 0.25) * math.cos(perpAngle);
+    final double controlLeftY = pivotY + (needleLength * curvePosition) * math.sin(needleAngle) +
+        (needleBaseWidth * 0.25) * math.sin(perpAngle);
+    final double controlRightX = pivotX + (needleLength * curvePosition) * math.cos(needleAngle) -
+        (needleBaseWidth * 0.25) * math.cos(perpAngle);
+    final double controlRightY = pivotY + (needleLength * curvePosition) * math.sin(needleAngle) -
+        (needleBaseWidth * 0.25) * math.sin(perpAngle);
+
+    // Create the needle shape with curved sides
     needlePath
-      ..moveTo(baseLeft1X, baseLeft1Y)
-      ..lineTo(tipX, tipY)
-      ..lineTo(baseRight1X, baseRight1Y)
+      ..moveTo(baseLeftX, baseLeftY)
+      ..quadraticBezierTo(controlLeftX, controlLeftY, tipLeftX, tipLeftY)
+      ..lineTo(tipRightX+1, tipRightY+1) // Tip edge (creates slightly rounded tip)
+      ..quadraticBezierTo(controlRightX, controlRightY, baseRightX, baseRightY)
       ..close();
 
-    // Draw the needle with solid black fill
+    // Draw the needle with dark grey/black fill
     final Paint needlePaint = Paint()
-      ..color = Colors.black
+      ..color = const Color(0xFF3D3D3D)
       ..style = PaintingStyle.fill;
 
     canvas.drawPath(needlePath, needlePaint);
 
-    // Center circle (larger, with border) - to cover the base of the needle
+    // Center circle (larger, with thick black ring and white center)
+    // Uses the same pivot point so it moves with the needle
+    const double outerCircleRadius = 14.0;
+    const double innerCircleRadius = 8.0;
+
     final Paint centerBorderPaint = Paint()
-      ..color = Colors.black
+      ..color = const Color(0xFF3D3D3D)
       ..style = PaintingStyle.fill;
 
-    canvas.drawCircle(Offset(centerX, centerY), 10, centerBorderPaint);
+    canvas.drawCircle(Offset(pivotX, pivotY), outerCircleRadius, centerBorderPaint);
 
     final Paint centerPaint = Paint()
       ..color = Colors.white
       ..style = PaintingStyle.fill;
 
-    canvas.drawCircle(Offset(centerX, centerY), 6, centerPaint);
+    canvas.drawCircle(Offset(pivotX, pivotY), innerCircleRadius, centerPaint);
   }
 
   /// Draws text labels along a curved path following the gauge arc
