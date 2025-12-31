@@ -1,4 +1,5 @@
 import "dart:math" as math;
+
 import "package:depotcamp/home/domain/entities/price_gauge.dart";
 import "package:depotcamp/home/domain/entities/price_level.dart";
 import "package:flutter/material.dart";
@@ -10,7 +11,7 @@ class PriceGaugeWidget extends StatelessWidget {
 
   /// Gap between the outer gauge border and the text labels baseline
   /// Adjust this value to move labels closer or further from the gauge
-  static const double labelGap = 20.0;
+  static const double labelGap = 12.0;
 
   const PriceGaugeWidget({
     required this.currentPrice,
@@ -69,20 +70,97 @@ class _GaugePainter extends CustomPainter {
 
     final double arcPerLevel = sweepAngle / levels.length;
 
-    // Draw gray background track
-    final Paint trackPaint = Paint()
-      ..color = const Color(0xFFE8E8E8) // #E8E8E8
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 32
-      ..strokeCap = StrokeCap.round;
+    // Gray perimeter dimensions
+    const double arcThickness = 33.0; // Thickness of the colored arc area
+    const double borderThickness = 12.0; // Gray border around the arc
+    final double innerRadius = radius - (arcThickness / 5) - borderThickness;
+    final double outerRadius = radius + (arcThickness / 2) + borderThickness;
 
-    canvas.drawArc(
-      Rect.fromCircle(center: Offset(centerX, centerY), radius: radius),
-      startAngle,
-      sweepAngle,
-      false,
-      trackPaint,
+    // Bottom base dimensions
+    const double baseHeight = 16.0; // Height of the flat bottom base
+    final double capRadius =
+        (outerRadius - innerRadius) / 2; // Radius for end caps
+
+    // Calculate key points
+    final double leftOuterX = centerX - outerRadius; // Left edge of outer arc
+    final double rightOuterX = centerX + outerRadius; // Right edge of outer arc
+    final double leftInnerX = centerX - innerRadius; // Left edge of inner arc
+    final double rightInnerX = centerX + innerRadius; // Right edge of inner arc
+    final double baseY = centerY + baseHeight; // Bottom of the base
+
+    // Draw unified gray perimeter as a single filled Path
+    final Path perimeterPath = Path();
+    final Paint perimeterPaint = Paint()
+      ..color = const Color(0xFFE8E8E8)
+      ..style = PaintingStyle.fill
+      ..isAntiAlias = true;
+
+    // Start at top-left of outer arc
+    perimeterPath
+      ..moveTo(leftOuterX, centerY)
+      // Outer arc (from left to right, 180° sweep)
+      ..arcTo(
+        Rect.fromCircle(center: Offset(centerX, centerY), radius: outerRadius),
+        startAngle, // Start at left (π)
+        sweepAngle, // Sweep to right (π)
+        false,
+      )
+      // Right side: line down to base, with rounded corner
+      ..arcTo(
+        Rect.fromCircle(
+          center: Offset(rightOuterX - capRadius, centerY),
+          radius: capRadius,
+        ),
+        -math.pi / 2, // Start from top
+        math.pi / 2, // Sweep 90° to right side
+        false,
+      )
+      ..lineTo(rightOuterX, baseY - capRadius)
+      ..arcTo(
+        Rect.fromCircle(
+          center: Offset(rightOuterX - capRadius, baseY - capRadius),
+          radius: capRadius,
+        ),
+        0, // Start from right
+        math.pi / 2, // Sweep 90° to bottom
+        false,
+      )
+      // Bottom base line (from right to left)
+      ..lineTo(leftOuterX + capRadius, baseY)
+      // Left side: rounded corner and line up
+      ..arcTo(
+        Rect.fromCircle(
+          center: Offset(leftOuterX + capRadius, baseY - capRadius),
+          radius: capRadius,
+        ),
+        math.pi / 2, // Start from bottom
+        math.pi / 2, // Sweep 90° to left
+        false,
+      )
+      ..lineTo(leftOuterX, centerY)
+      ..close();
+
+    // Now cut out the inner area (create the hollow center)
+    // Inner arc path (counter-clockwise to cut out)
+    final Path innerCutout = Path()
+      ..moveTo(leftInnerX, centerY)
+      ..arcTo(
+        Rect.fromCircle(center: Offset(centerX, centerY), radius: innerRadius),
+        startAngle,
+        sweepAngle,
+        false,
+      )
+      ..lineTo(rightInnerX, centerY)
+      ..close();
+
+    // Combine paths: perimeter minus inner cutout
+    final Path finalPath = Path.combine(
+      PathOperation.difference,
+      perimeterPath,
+      innerCutout,
     );
+
+    canvas.drawPath(finalPath, perimeterPaint);
 
     // Draw colored arcs in order from left to right (based on order field)
     for (int i = 0; i < levels.length; i++) {
@@ -92,7 +170,7 @@ class _GaugePainter extends CustomPainter {
       final Paint paint = Paint()
         ..color = color
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 30
+        ..strokeWidth = arcThickness
         ..strokeCap = StrokeCap.butt;
 
       final double currentStartAngle = startAngle + (i * arcPerLevel);
@@ -106,48 +184,6 @@ class _GaugePainter extends CustomPainter {
         paint,
       );
     }
-
-    // Draw gray border and base line (12px thick) - AFTER colored arcs
-    final Paint borderPaint = Paint()
-      ..color = const Color(0xFFE8E8E8) // #E8E8E8
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 12
-      ..strokeCap = StrokeCap.round;
-
-    // Calculate border positions
-    final double outerRadius = radius + 10;
-    
-    // Calculate endpoints
-    final double leftOuterX = centerX + outerRadius * math.cos(startAngle);
-    final double leftOuterY = centerY + outerRadius * math.sin(startAngle);
-    final double rightOuterX =
-        centerX + outerRadius * math.cos(startAngle + sweepAngle);
-    final double rightOuterY =
-        centerY + outerRadius * math.sin(startAngle + sweepAngle);
-    
-    // Draw outer arc border
-    canvas.drawArc(
-      Rect.fromCircle(center: Offset(centerX, centerY), radius: outerRadius),
-      startAngle,
-      sweepAngle,
-      false,
-      borderPaint,
-    );
-    
-    // Draw gray base line at the bottom (connecting the two extremities)
-    // Increased by 8px (20px total) to expand downward
-    final Paint baseLinePaint = Paint()
-      ..color = const Color(0xFFE8E8E8)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 20 // Increased from 12px by 8px
-      ..strokeCap = StrokeCap.round;
-    
-    // Move base line down by 4px (half of the increase) to expand downward
-    canvas.drawLine(
-      Offset(leftOuterX, leftOuterY + 4),
-      Offset(rightOuterX, rightOuterY + 4),
-      baseLinePaint,
-    );
 
     // Draw curved text labels outside the outer border
     // labelGap controls the space between the gauge border and text labels
@@ -165,7 +201,7 @@ class _GaugePainter extends CustomPainter {
     // Find which level contains the current price (ordered by order field)
     int levelIndex = 0;
     double progressInLevel = 0.0;
-    
+
     for (int i = 0; i < levels.length; i++) {
       final PriceLevel level = levels[i];
       if (currentPrice >= level.minPrice && currentPrice <= level.maxPrice) {
@@ -173,47 +209,51 @@ class _GaugePainter extends CustomPainter {
         // Calculate progress within this specific level (0.0 to 1.0)
         final double range = level.maxPrice - level.minPrice;
         progressInLevel = (currentPrice - level.minPrice) / range;
-        
+
         break;
       }
     }
-    
+
     // Calculate needle angle based on level index (left to right order)
-    final double needleAngle = startAngle + 
-                              (levelIndex * arcPerLevel) + 
-                              (arcPerLevel * progressInLevel);
+    final double needleAngle =
+        startAngle +
+        (levelIndex * arcPerLevel) +
+        (arcPerLevel * progressInLevel);
 
     // Draw custom needle shape (like image - elongated triangle)
     final double needleLength = radius + 5;
-    final double needleWidth = 16.0; // Width at the base (doubled)
-    
+    const double needleWidth = 16.0; // Width at the base (doubled)
+
     // Create needle path (custom shape)
     final Path needlePath = Path();
-    
+
     // Calculate the tip of the needle
     final double tipX = centerX + needleLength * math.cos(needleAngle);
     final double tipY = centerY + needleLength * math.sin(needleAngle);
-    
+
     // Calculate the perpendicular angle for the base width
     final double perpAngle = needleAngle + (math.pi / 2);
-    
+
     // Base points (wider part at center)
     final double baseLeft1X = centerX + (needleWidth / 2) * math.cos(perpAngle);
     final double baseLeft1Y = centerY + (needleWidth / 2) * math.sin(perpAngle);
-    final double baseRight1X = centerX - (needleWidth / 2) * math.cos(perpAngle);
-    final double baseRight1Y = centerY - (needleWidth / 2) * math.sin(perpAngle);
-    
+    final double baseRight1X =
+        centerX - (needleWidth / 2) * math.cos(perpAngle);
+    final double baseRight1Y =
+        centerY - (needleWidth / 2) * math.sin(perpAngle);
+
     // Create the needle shape: triangle from base to tip
-    needlePath.moveTo(baseLeft1X, baseLeft1Y);
-    needlePath.lineTo(tipX, tipY);
-    needlePath.lineTo(baseRight1X, baseRight1Y);
-    needlePath.close();
-    
+    needlePath
+      ..moveTo(baseLeft1X, baseLeft1Y)
+      ..lineTo(tipX, tipY)
+      ..lineTo(baseRight1X, baseRight1Y)
+      ..close();
+
     // Draw the needle with solid black fill
     final Paint needlePaint = Paint()
       ..color = Colors.black
       ..style = PaintingStyle.fill;
-    
+
     canvas.drawPath(needlePath, needlePaint);
 
     // Center circle (larger, with border) - to cover the base of the needle
@@ -245,8 +285,7 @@ class _GaugePainter extends CustomPainter {
           startAngle + (label.startArc * arcPerLevel);
       final double labelEndAngle =
           startAngle + ((label.endArc + 1) * arcPerLevel);
-      final double labelCenterAngle =
-          (labelStartAngle + labelEndAngle) / 2;
+      final double labelCenterAngle = (labelStartAngle + labelEndAngle) / 2;
 
       _drawTextAlongArc(
         canvas: canvas,
@@ -287,7 +326,7 @@ class _GaugePainter extends CustomPainter {
         text: TextSpan(text: text[i], style: textStyle),
         textDirection: TextDirection.ltr,
       )..layout();
-      
+
       charPainters.add(painter);
       charWidths.add(painter.width);
       totalWidth += painter.width;
@@ -324,10 +363,7 @@ class _GaugePainter extends CustomPainter {
       canvas.rotate(charCenterAngle + (math.pi / 2));
 
       // Draw the character centered at the position
-      painter.paint(
-        canvas,
-        Offset(-charWidth / 2, -painter.height / 2),
-      );
+      painter.paint(canvas, Offset(-charWidth / 2, -painter.height / 2));
 
       // Restore canvas state
       canvas.restore();
@@ -361,4 +397,3 @@ class _LabelConfig {
     required this.endArc,
   });
 }
-
