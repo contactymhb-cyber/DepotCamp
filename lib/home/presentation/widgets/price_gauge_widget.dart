@@ -77,9 +77,10 @@ class _GaugePainter extends CustomPainter {
     final double outerRadius = radius + (arcThickness / 2) + borderThickness;
 
     // Bottom base dimensions
-    const double baseHeight = 16.0; // Height of the flat bottom base
+    const double baseHeight = 14.0; // Height of the flat bottom base
     final double capRadius =
-        (outerRadius - innerRadius) / 2; // Radius for end caps
+        (outerRadius - innerRadius) / 2; // Radius for end caps (top corners)
+    const double bottomCornerRadius = 10.0; // Radius for bottom corners (adjustable)
 
     // Calculate key points
     final double leftOuterX = centerX - outerRadius; // Left edge of outer arc
@@ -115,23 +116,23 @@ class _GaugePainter extends CustomPainter {
         math.pi / 2, // Sweep 90° to right side
         false,
       )
-      ..lineTo(rightOuterX, baseY - capRadius)
+      ..lineTo(rightOuterX, baseY - bottomCornerRadius)
       ..arcTo(
         Rect.fromCircle(
-          center: Offset(rightOuterX - capRadius, baseY - capRadius),
-          radius: capRadius,
+          center: Offset(rightOuterX - bottomCornerRadius, baseY - bottomCornerRadius),
+          radius: bottomCornerRadius,
         ),
         0, // Start from right
         math.pi / 2, // Sweep 90° to bottom
         false,
       )
       // Bottom base line (from right to left)
-      ..lineTo(leftOuterX + capRadius, baseY)
+      ..lineTo(leftOuterX + bottomCornerRadius, baseY)
       // Left side: rounded corner and line up
       ..arcTo(
         Rect.fromCircle(
-          center: Offset(leftOuterX + capRadius, baseY - capRadius),
-          radius: capRadius,
+          center: Offset(leftOuterX + bottomCornerRadius, baseY - bottomCornerRadius),
+          radius: bottomCornerRadius,
         ),
         math.pi / 2, // Start from bottom
         math.pi / 2, // Sweep 90° to left
