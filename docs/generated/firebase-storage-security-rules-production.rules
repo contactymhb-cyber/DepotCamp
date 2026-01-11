@@ -1,0 +1,113 @@
+rules_version = '2';
+
+// Firebase Storage Security Rules for DepotCamp - Production
+// 
+// Storage Structure:
+// - anomalies/{clientUid}/{anomalyId}.jpg - Anomaly images uploaded by admins
+// - chats/{clientUid}/{messageId}/{filename} - Chat attachments (images, videos, files)
+//
+// Admin Authorization:
+// - Admins are identified by checking if their UID exists as a document in the 'admins' Firestore collection
+// - This is done using firestore.exists() within the storage rules
+//
+// File Size Limits:
+// - Maximum file size: 50MB for all uploads
+//
+// Content Type Restrictions:
+// - Anomalies: Only images (image/*)
+// - Chat attachments: No restrictions (images, videos, and general files allowed)
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    
+    // ============================================
+    // Helper Functions
+    // ============================================
+    
+    // Check if user is admin by verifying document existence in Firestore 'admins' collection
+    function isAdmin() {
+      return request.auth != null &&
+        firestore.exists(/databases/(default)/documents/admins/$(request.auth.uid));
+    }
+    
+    // Check if user is authenticated
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    // Check if file size is within limit (50MB)
+    function isValidFileSize() {
+      return request.resource.size <= 50 * 1024 * 1024;
+    }
+    
+    // Check if content type is an image
+    function isImage() {
+      return request.resource.contentType.matches('image/.*');
+    }
+    
+    // Check if content type is a video
+    function isVideo() {
+      return request.resource.contentType.matches('video/.*');
+    }
+    
+    // ============================================
+    // Anomalies Storage Rules
+    // ============================================
+    // Path: anomalies/{clientUid}/{imageId}
+    // 
+    // Used for: Vehicle anomaly images uploaded by admins from backoffice
+    // Max 20 anomalies per client (enforced in Cloud Functions)
+    //
+    // Access Control:
+    // - Admins: Can upload, update, and delete anomaly images
+    // - Clients: Can read only their own anomaly images
+    //
+    match /anomalies/{clientUid}/{imageId} {
+      // Admins can write (create, update, delete) anomaly images
+      // Must be an image and within size limit
+      allow write: if isAdmin() && isImage() && isValidFileSize();
+      
+      // Clients can read their own anomaly images
+      allow read: if isAuthenticated() && request.auth.uid == clientUid;
+      
+      // Admins can read all anomaly images
+      allow read: if isAdmin();
+    }
+    
+    // ============================================
+    // Chat Attachments Storage Rules
+    // ============================================
+    // Path: chats/{clientUid}/{messageId}/{filename}
+    //
+    // Used for: Chat message attachments (images, videos, files, video thumbnails)
+    // Uploaded by: Clients (mobile app) and Admins (backoffice)
+    //
+    // Access Control:
+    // - Clients: Can upload to their own chat folder and read their own attachments
+    // - Admins: Can upload to any chat folder and read all attachments
+    //
+    // Supported file types:
+    // - Images: .jpg, .jpeg, .png, .gif, .webp
+    // - Videos: .mp4, .mov, .avi
+    // - Files: Any file type (for documents, PDFs, etc.)
+    //
+    match /chats/{clientUid}/{messageId}/{filename} {
+      // Write rules: Clients can upload to their own chat, Admins can upload to any chat
+      // All uploads must respect the 50MB file size limit
+      allow write: if isValidFileSize() && 
+                      ((isAuthenticated() && request.auth.uid == clientUid) || isAdmin());
+      
+      // Read rules: Clients can read their own chat attachments, Admins can read all
+      allow read: if (isAuthenticated() && request.auth.uid == clientUid) || isAdmin();
+    }
+    
+    // ============================================
+    // Default Deny Rule
+    // ============================================
+    // Deny all access to any other storage paths not explicitly defined above
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}
+
