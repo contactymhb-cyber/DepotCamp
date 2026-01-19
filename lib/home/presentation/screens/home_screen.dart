@@ -1036,7 +1036,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           ),
                         ),
                         Text(
-                          "sous réserve d’acceptation de la part de Dépôt Camp.",
+                          "*sous réserve d’acceptation de la part de Dépôt Camp.",
                           textAlign: TextAlign.start,
                           style: TextStyle(
                             fontFamily: "ArialRounded",

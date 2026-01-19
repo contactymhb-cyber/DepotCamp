@@ -205,11 +205,7 @@ class _AppHostScreenState extends State<AppHostScreen> {
           statusBarBrightness: Brightness.dark,
         ),
         leading: IconButton(
-          icon: Icon(
-            Icons.menu,
-            color: Colors.black,
-            size: 36.sp,
-          ),
+          icon: Icon(Icons.menu, color: Colors.black, size: 36.sp),
           onPressed: () {
             final ScaffoldState? state = _scaffoldKey.currentState;
             final bool isOpen = state?.isDrawerOpen ?? false;

@@ -1,0 +1,7 @@
+{
+  "projects": {
+    "default": "depot-camp---dev",
+    "dev": "depot-camp---dev",
+    "prod": "depotcamp-prod"
+  }
+}

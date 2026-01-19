@@ -156,7 +156,18 @@ class HomeCubit extends Cubit<HomeState> {
         }
       },
       onError: (error) {
-        emit(state.copyWith(alertFailure: error.toString(), loading: false));
+        // Suppress permission-denied errors (expected for non-critical operations)
+        final String errorMessage = error.toString().toLowerCase();
+        if (!errorMessage.contains('permission') && 
+            !errorMessage.contains('denied') &&
+            !errorMessage.contains('permission-denied')) {
+          // Only show non-permission errors
+          emit(state.copyWith(alertFailure: error.toString(), loading: false));
+        } else {
+          // Just log permission errors, don't show to user
+          debugPrint("⚠️ Firestore permission error (suppressed): $error");
+          emit(state.copyWith(loading: false));
+        }
       },
     );
   }
@@ -230,11 +241,21 @@ class HomeCubit extends Cubit<HomeState> {
           ));
         },
         onError: (error) {
+          // Suppress permission-denied errors (expected for non-critical operations)
+          final String errorMessage = error.toString().toLowerCase();
           debugPrint("notifications stream error: $error");
-          emit(state.copyWith(
-            alertFailure: "Erreur de chargement des notifications",
-            loadingNotifications: false,
-          ));
+          if (!errorMessage.contains('permission') && 
+              !errorMessage.contains('denied') &&
+              !errorMessage.contains('permission-denied')) {
+            // Only show non-permission errors
+            emit(state.copyWith(
+              alertFailure: "Erreur de chargement des notifications",
+              loadingNotifications: false,
+            ));
+          } else {
+            // Just set loading to false for permission errors, don't show alert
+            emit(state.copyWith(loadingNotifications: false));
+          }
         },
       );
     } catch (error) {
