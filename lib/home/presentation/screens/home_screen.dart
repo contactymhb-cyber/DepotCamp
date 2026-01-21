@@ -603,10 +603,12 @@ class _HomeScreenState extends State<HomeScreen> {
                     Column(
                       children: <Widget>[
                         // Price Level Message Card (green card at top)
+                        // Uses getLevelForNeedlePosition to show the message
+                        // corresponding to the colored zone the needle is pointing to
                         Padding(
                           padding: EdgeInsets.symmetric(horizontal: 16.w),
                           child: PriceLevelCardWidget(
-                            priceLevel: state.priceGauge!.getLevelForPrice(
+                            priceLevel: state.priceGauge!.getLevelForNeedlePosition(
                               _currentSliderValue ?? client.sellPrice!,
                             ),
                           ),

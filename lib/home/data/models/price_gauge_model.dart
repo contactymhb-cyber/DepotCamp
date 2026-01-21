@@ -9,6 +9,8 @@ class PriceGaugeModel extends PriceGauge {
     super.createdAt,
     super.updatedAt,
     super.updatedBy,
+    super.minPrice,
+    super.maxPrice,
   });
 
   /// Create from main document (without levels - will be fetched separately)
@@ -23,6 +25,12 @@ class PriceGaugeModel extends PriceGauge {
         ? (json["updatedAt"] as Timestamp).toDate()
         : null,
     updatedBy: json["updatedBy"] as String?,
+    minPrice: json["minPrice"] != null
+        ? (json["minPrice"] as num).toDouble()
+        : 0,
+    maxPrice: json["maxPrice"] != null
+        ? (json["maxPrice"] as num).toDouble()
+        : 100000,
   );
 
   Map<String, dynamic> toJson() => <String, dynamic>{
@@ -30,6 +38,8 @@ class PriceGaugeModel extends PriceGauge {
     "createdAt": createdAt != null ? Timestamp.fromDate(createdAt!) : null,
     "updatedAt": updatedAt != null ? Timestamp.fromDate(updatedAt!) : null,
     "updatedBy": updatedBy,
+    "minPrice": minPrice,
+    "maxPrice": maxPrice,
     // Note: history not included here - it's in a separate subcollection
   };
   
@@ -40,6 +50,8 @@ class PriceGaugeModel extends PriceGauge {
     createdAt: createdAt,
     updatedAt: updatedAt,
     updatedBy: updatedBy,
+    minPrice: minPrice,
+    maxPrice: maxPrice,
   );
 }
 

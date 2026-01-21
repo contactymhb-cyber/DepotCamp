@@ -1,0 +1,5 @@
+# Ignore build output folder (we'll commit it for Netlify)
+# build/
+
+# But keep build folder in Git for Netlify deployment
+!build/web/
