@@ -1,9 +1,19 @@
+import java.util.Properties
+import java.io.FileInputStream
+
 plugins {
     id("com.android.application")
     id("kotlin-android")
     id("dev.flutter.flutter-gradle-plugin")
     id("com.google.gms.google-services")
     id("com.google.firebase.crashlytics")
+}
+
+// Load keystore properties
+val keystoreProperties = Properties()
+val keystorePropertiesFile = rootProject.file("key.properties")
+if (keystorePropertiesFile.exists()) {
+    keystoreProperties.load(FileInputStream(keystorePropertiesFile))
 }
 
 android {
@@ -45,6 +55,16 @@ android {
         }
     }
 
+    // Signing configuration
+    signingConfigs {
+        create("release") {
+            keyAlias = "upload"
+            keyPassword = "depotcamp123"
+            storeFile = file("upload-keystore.jks")
+            storePassword = "depotcamp123"
+        }
+    }
+
     buildTypes {
         getByName("debug") {
             isMinifyEnabled = false
@@ -58,7 +78,7 @@ android {
         getByName("release") {
             isMinifyEnabled = true
             isShrinkResources = true
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName("release")
             
             // Enable Crashlytics mapping file upload for release builds
             configure<com.google.firebase.crashlytics.buildtools.gradle.CrashlyticsExtension> {
