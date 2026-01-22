@@ -1,11 +1,8 @@
 flutter_launcher_icons:
   android: true
   min_sdk_android: 21
-  image_path: "assets/icons/depotcamp.jpg"
+  image_path: "assets/icons/app_icon.png"
+  adaptive_icon_background: "#ffffff"
+  adaptive_icon_foreground: "assets/icons/app_icon.png"
 
-  adaptive_icon_background: "#ffffff" # <- Add solid background
-  # or use a background image:
-  # adaptive_icon_background: "assets/icon/background.png"
-
-  ios: true
-  remove_alpha_ios: true
+  ios: false
