@@ -10,8 +10,6 @@
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
     
     <!-- Media permissions for file picker and image picker -->
-    <!-- <uses-permission android:name="android.permission.READ_MEDIA_IMAGES"/> -->
-    <!-- <uses-permission android:name="android.permission.READ_MEDIA_VIDEO"/> -->
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"
                      android:maxSdkVersion="32"/>
     <uses-permission android:name="android.permission.CAMERA"/>
