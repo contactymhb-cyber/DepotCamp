@@ -173,8 +173,38 @@ Press `q` to exit the status view
 firewall-cmd --state
 ```
 
-**If you see**: `running` - Firewall is active (proceed to next step)  
-**If you see**: `not running` or error - Skip to Step 3.4
+**If you see**: `running` - Firewall is active (proceed to Step 3.2) ✅  
+**If you see**: `not running` - Skip to Step 3.4  
+**If you see**: `bash: firewall-cmd: command not found` - **STOP HERE** and see below ⚠️
+
+---
+
+### ⚠️ FIREWALL NOT INSTALLED?
+
+If you get `command not found`, firewalld is not installed.
+
+**EASY FIX** - Run these commands:
+
+```bash
+# Install firewalld
+dnf install firewalld -y
+
+# Start and enable it
+systemctl start firewalld
+systemctl enable firewalld
+
+# Verify it's running
+firewall-cmd --state
+```
+
+**Expected Output**: `running` ✅
+
+**If this works**, continue to Step 3.2 below!
+
+**If this doesn't work**, see the detailed guide:
+📖 **File**: `backoffice/FIREWALL_SETUP_GUIDE.md`
+
+---
 
 ### Step 3.2: Open HTTP Port (80)
 
@@ -352,6 +382,33 @@ ls -la
 - `canvaskit/` directory
 - etc.
 
+### Step 6.7: Fix File Permissions
+
+```bash
+chmod 755 /var/www/backoffice.depotcamp.com
+find /var/www/backoffice.depotcamp.com -type d -exec chmod 755 {} \;
+find /var/www/backoffice.depotcamp.com -type f -exec chmod 644 {} \;
+```
+
+**Expected Output**: (none)
+
+### Step 6.8: Fix SELinux (CRITICAL - Prevents 403 Errors)
+
+**⚠️ IMPORTANT**: On AlmaLinux 9, SELinux blocks nginx by default. This causes 403 Forbidden errors.
+
+```bash
+# Temporarily disable SELinux
+setenforce 0
+
+# Set correct SELinux context for nginx
+chcon -R -t httpd_sys_content_t /var/www/backoffice.depotcamp.com/
+
+# Re-enable SELinux
+setenforce 1
+```
+
+**Expected Output**: (none means success)
+
 **✅ Checkpoint**: Website files are on the server and extracted!
 
 ---
@@ -371,7 +428,7 @@ server {
     listen 80;
     listen [::]:80;
     
-    server_name backoffice.depotcamp.com;
+    server_name backoffice.depotcamp.com 87.106.23.135;
     root /var/www/backoffice.depotcamp.com;
     
     index index.html;
@@ -474,7 +531,46 @@ Press `q` to exit
 
 ## PART 8: TEST HTTP ACCESS (Before SSL)
 
-### Step 8.1: Test from Server
+### Step 8.1: Test from Server via IP Address
+
+```bash
+curl -I http://87.106.23.135
+```
+
+**Expected Output**: Should show `HTTP/1.1 200 OK`
+
+**❌ If you get 403 Forbidden**: SELinux is blocking. Run:
+```bash
+setenforce 0
+curl -I http://87.106.23.135
+chcon -R -t httpd_sys_content_t /var/www/backoffice.depotcamp.com/
+setenforce 1
+```
+
+### Step 8.2: Test from Your Computer
+
+From your laptop/computer terminal:
+
+```bash
+curl -I http://87.106.23.135
+```
+
+**Expected Output**: Should show `HTTP/1.1 200 OK`
+
+### Step 8.3: Test in Browser via IP
+
+Open your browser and go to:
+```
+http://87.106.23.135
+```
+
+**Expected Result**: You should see your backoffice website loading!
+
+**✅ If website loads via IP**: Great! Continue to Step 8.4
+
+**❌ If you see 403 Forbidden**: Check PART 10 Troubleshooting section
+
+### Step 8.4: Test via Domain Name (if DNS is ready)
 
 ```bash
 curl -I http://backoffice.depotcamp.com
@@ -482,7 +578,9 @@ curl -I http://backoffice.depotcamp.com
 
 **Expected Output**: Should show `HTTP/1.1 200 OK`
 
-### Step 8.2: Test from Your Browser
+**If this doesn't work**: DNS might not be configured yet. That's OK - continue with IP address testing for now.
+
+### Step 8.5: Test in Browser via Domain
 
 Open your browser and go to:
 ```
@@ -503,7 +601,29 @@ http://backoffice.depotcamp.com
 
 ## PART 9: INSTALL SSL CERTIFICATE
 
-### Step 9.1: Install Certbot (Let's Encrypt)
+**⚠️ IMPORTANT**: Only proceed with SSL if:
+- ✅ Website works via IP address (http://87.106.23.135)
+- ✅ DNS is configured and pointing to 87.106.23.135
+- ✅ Website works via domain (http://backoffice.depotcamp.com)
+
+If DNS is not ready yet, **skip this part** and use IP address for now. You can add SSL later.
+
+### Step 9.1: Install EPEL Repository
+
+```bash
+dnf install epel-release -y
+```
+
+**Expected Output**:
+```
+Installed:
+  epel-release-...
+Complete!
+```
+
+**⚠️ Note**: On AlmaLinux 9, certbot requires EPEL repository.
+
+### Step 9.2: Install Certbot (Let's Encrypt)
 
 ```bash
 dnf install certbot python3-certbot-nginx -y
@@ -518,7 +638,7 @@ Installed:
 Complete!
 ```
 
-### Step 9.2: Obtain SSL Certificate
+### Step 9.3: Obtain SSL Certificate
 
 ```bash
 certbot --nginx -d backoffice.depotcamp.com
@@ -543,7 +663,7 @@ Congratulations! You have successfully enabled HTTPS!
 
 **✅ Checkpoint**: SSL certificate installed!
 
-### Step 9.3: Test HTTPS
+### Step 9.4: Test HTTPS
 
 Open your browser and go to:
 ```
@@ -557,7 +677,7 @@ https://backoffice.depotcamp.com
 
 **✅ Checkpoint**: SSL is working!
 
-### Step 9.4: Setup Auto-Renewal
+### Step 9.5: Setup Auto-Renewal
 
 ```bash
 systemctl enable certbot-renew.timer
@@ -644,9 +764,13 @@ Your backoffice is now live at:
 
 ---
 
-## 📝 IMPORTANT: AUTHORIZE DOMAIN IN FIREBASE
+## 📝 IMPORTANT: AUTHORIZE DOMAIN/IP IN FIREBASE
 
-### Step 11.3: Add Domain to Firebase
+### Step 11.3: Add Domain/IP to Firebase
+
+**⚠️ CRITICAL**: Firebase login will NOT work until you authorize your domain or IP address!
+
+#### For IP-Based Access (Testing):
 
 1. Go to: https://console.firebase.google.com
 2. Select your project: **"DepotCamp Prod"** (or depotcamp-prod)
@@ -654,8 +778,14 @@ Your backoffice is now live at:
 4. Click **"Settings"** tab
 5. Scroll to **"Authorized domains"**
 6. Click **"Add domain"**
-7. Enter: `backoffice.depotcamp.com`
+7. Enter: `87.106.23.135`
 8. Click **"Add"**
+
+#### For Domain-Based Access (Production):
+
+Repeat the above steps, but in step 7, enter: `backoffice.depotcamp.com`
+
+**You can have both IP and domain authorized** - this is recommended during deployment.
 
 **⚠️ Without this, Firebase login will NOT work!**
 
@@ -732,12 +862,43 @@ tail -30 /var/log/nginx/error.log
 
 ### Issue 2: Website Shows "403 Forbidden"
 
-**Cause**: File permissions incorrect
+**Cause**: SELinux blocking nginx (most common on AlmaLinux 9)
 
-**Fix**:
+**Fix (Primary - SELinux)**:
 ```bash
-chmod -R 755 /var/www/backoffice.depotcamp.com
+# Check SELinux status
+getenforce
+
+# If shows "Enforcing", this is the problem
+# Temporarily disable to test
+setenforce 0
+
+# Test
+curl -I http://87.106.23.135
+
+# If that works, fix SELinux properly
+chcon -R -t httpd_sys_content_t /var/www/backoffice.depotcamp.com/
+
+# Re-enable SELinux
+setenforce 1
+
+# Test again
+curl -I http://87.106.23.135
 ```
+
+**Fix (Secondary - Permissions)**:
+```bash
+chmod 755 /var/www/backoffice.depotcamp.com
+find /var/www/backoffice.depotcamp.com -type d -exec chmod 755 {} \;
+find /var/www/backoffice.depotcamp.com -type f -exec chmod 644 {} \;
+```
+
+**Check Error Logs**:
+```bash
+tail -30 /var/log/nginx/error.log
+```
+
+Look for: `Permission denied` - this confirms SELinux issue
 
 ---
 
@@ -840,6 +1001,30 @@ tail -50 /var/log/nginx/access.log
 nginx -t
 ```
 
+### Check SELinux Status
+```bash
+getenforce
+```
+
+### Fix SELinux for Nginx
+```bash
+setenforce 0  # Temporarily disable
+chcon -R -t httpd_sys_content_t /var/www/backoffice.depotcamp.com/
+setenforce 1  # Re-enable
+```
+
+### Test Website Access
+```bash
+# Via IP
+curl -I http://87.106.23.135
+
+# Via domain
+curl -I http://backoffice.depotcamp.com
+
+# With details
+curl -v http://87.106.23.135
+```
+
 ### Check SSL Certificate Status
 ```bash
 certbot certificates
@@ -855,6 +1040,11 @@ certbot renew
 firewall-cmd --list-all
 ```
 
+### Check DNS
+```bash
+dig backoffice.depotcamp.com
+```
+
 ### Check Disk Space
 ```bash
 df -h
@@ -863,6 +1053,15 @@ df -h
 ### View Website Files
 ```bash
 ls -lah /var/www/backoffice.depotcamp.com/
+```
+
+### Full Diagnostic (for troubleshooting)
+```bash
+echo "SELinux:" && getenforce
+echo "Nginx:" && systemctl status nginx --no-pager
+echo "Files:" && ls -la /var/www/backoffice.depotcamp.com/ | head -5
+echo "Config:" && grep -E "server_name|root" /etc/nginx/conf.d/backoffice.depotcamp.com.conf
+echo "Errors:" && tail -10 /var/log/nginx/error.log
 ```
 
 ---
@@ -948,12 +1147,22 @@ Print this and check off as you complete each part:
 2. ✅ Installed Nginx web server
 3. ✅ Configured firewall (ports 80, 443)
 4. ✅ Uploaded and deployed website files
-5. ✅ Configured Nginx for Flutter web app
-6. ✅ Installed SSL certificate (Let's Encrypt)
-7. ✅ Enabled automatic SSL renewal
-8. ✅ Verified everything works
+5. ✅ Fixed SELinux permissions (critical for AlmaLinux 9)
+6. ✅ Configured Nginx for Flutter web app
+7. ✅ Tested via IP address (87.106.23.135)
+8. ✅ Installed SSL certificate (Let's Encrypt) - if DNS ready
+9. ✅ Enabled automatic SSL renewal
+10. ✅ Verified everything works
 
-**Your website is now live at**: `https://backoffice.depotcamp.com` 🎉
+**Your website is accessible at**:
+- Via IP: `http://87.106.23.135` (always works)
+- Via Domain (if DNS configured): `https://backoffice.depotcamp.com` 🎉
+
+**Key Learnings for AlmaLinux 9:**
+- SELinux causes 403 errors - fix with `chcon -R -t httpd_sys_content_t /var/www/backoffice.depotcamp.com/`
+- Certbot requires EPEL repository - install with `dnf install epel-release -y` first
+- Always test via IP address before setting up SSL
+- Include IP address in nginx `server_name` directive for IP-based testing
 
 ---
 

@@ -40,7 +40,10 @@ dnf install nginx -y
 systemctl start nginx
 systemctl enable nginx
 
-# Configure firewall
+# Install and configure firewall
+dnf install firewalld -y
+systemctl start firewalld
+systemctl enable firewalld
 firewall-cmd --permanent --add-service=http
 firewall-cmd --permanent --add-service=https
 firewall-cmd --reload
@@ -48,6 +51,11 @@ firewall-cmd --reload
 # Create website directory
 mkdir -p /var/www/backoffice.depotcamp.com
 chmod 755 /var/www/backoffice.depotcamp.com
+
+# Fix SELinux for Nginx (CRITICAL on AlmaLinux 9)
+setenforce 0  # Temporarily disable
+chcon -R -t httpd_sys_content_t /var/www/backoffice.depotcamp.com/
+setenforce 1  # Re-enable with correct context
 ```
 
 ### Deploy Files
@@ -61,7 +69,12 @@ unzip backoffice-web.zip
 rm backoffice-web.zip
 
 # Set permissions
-chmod -R 755 /var/www/backoffice.depotcamp.com
+chmod 755 /var/www/backoffice.depotcamp.com
+find /var/www/backoffice.depotcamp.com -type d -exec chmod 755 {} \;
+find /var/www/backoffice.depotcamp.com -type f -exec chmod 644 {} \;
+
+# Fix SELinux (CRITICAL - prevents 403 errors)
+chcon -R -t httpd_sys_content_t /var/www/backoffice.depotcamp.com/
 ```
 
 ### Nginx Configuration
@@ -78,10 +91,13 @@ systemctl reload nginx
 
 ### SSL Certificate
 ```bash
+# Install EPEL repository (required for certbot on AlmaLinux 9)
+dnf install epel-release -y
+
 # Install certbot
 dnf install certbot python3-certbot-nginx -y
 
-# Get certificate
+# Get certificate (only after DNS is working!)
 certbot --nginx -d backoffice.depotcamp.com
 
 # Enable auto-renewal
@@ -152,14 +168,34 @@ nginx -t
 firewall-cmd --list-services
 ```
 
-### 403 Forbidden
+### 403 Forbidden (MOST COMMON ISSUE)
 ```bash
-chmod -R 755 /var/www/backoffice.depotcamp.com
+# Check SELinux status
+getenforce
+
+# If "Enforcing", this is likely the problem
+# Temporarily disable to test
+setenforce 0
+curl -I http://87.106.23.135
+
+# If that works, fix SELinux properly
+chcon -R -t httpd_sys_content_t /var/www/backoffice.depotcamp.com/
+setenforce 1
+
+# Also check permissions
+chmod 755 /var/www/backoffice.depotcamp.com
+find /var/www/backoffice.depotcamp.com -type d -exec chmod 755 {} \;
+find /var/www/backoffice.depotcamp.com -type f -exec chmod 644 {} \;
 ```
 
-### SELinux issues
+### View detailed error logs
 ```bash
-chcon -R -t httpd_sys_content_t /var/www/backoffice.depotcamp.com/
+tail -50 /var/log/nginx/error.log
+```
+
+### Test via IP address (before DNS)
+```bash
+curl -I http://87.106.23.135
 ```
 
 ### Check DNS
