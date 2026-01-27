@@ -1,5 +1,8 @@
 {
   "firestore": {
     "rules": "docs/generated/firestore-rules-FIXED-v2.rules"
+  },
+  "storage": {
+    "rules": "storage.rules"
   }
 }
