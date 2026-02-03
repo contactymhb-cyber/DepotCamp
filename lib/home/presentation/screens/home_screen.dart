@@ -863,7 +863,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
                         Text(
-                          "A tout moment, utilisez ce curseur pour ajuster votre prix net vendeur si nécessaire.",
+                          "À tout moment, utilisez ce curseur pour ajuster votre prix net vendeur si nécessaire.",
                           textAlign: TextAlign.start,
                           style: TextStyle(
                             fontFamily: "ArialRounded",
@@ -1028,7 +1028,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
                         // Moved footer note inside the container
                         Text(
-                          "Attention, votre paiement sera effectué en instantané dans les 24h sur votre compte bancaire.",
+                          "Attention, votre paiement sera effectué en instantané dans les 72h sur votre compte bancaire.",
                           textAlign: TextAlign.start,
                           style: TextStyle(
                             fontFamily: "ArialRounded",
