@@ -24,15 +24,14 @@ class MessageAttachmentWidget extends StatelessWidget {
     }
 
     final String messageType = message.type.trim().toLowerCase();
-    
+
     return GestureDetector(
       onTap: () {
         Navigator.push(
           context,
           MaterialPageRoute<void>(
-            builder: (BuildContext context) => FullScreenMediaViewer(
-              message: message,
-            ),
+            builder: (BuildContext context) =>
+                FullScreenMediaViewer(message: message),
           ),
         );
       },
@@ -69,9 +68,11 @@ class MessageAttachmentWidget extends StatelessWidget {
   Widget _buildFallbackAttachment() {
     // Try to detect type from URL
     final String urlLower = message.attachmentUrl!.toLowerCase();
-    
-    debugPrint("⚠️ Unknown attachment type: '${message.type}', detecting from URL");
-    
+
+    debugPrint(
+      "⚠️ Unknown attachment type: '${message.type}', detecting from URL",
+    );
+
     if (urlLower.contains(".jpg") ||
         urlLower.contains(".jpeg") ||
         urlLower.contains(".png") ||
@@ -90,39 +91,33 @@ class MessageAttachmentWidget extends StatelessWidget {
   }
 
   Widget _buildImageAttachment() => ClipRRect(
-        borderRadius: BorderRadius.circular(8.r),
-        child: ConstrainedBox(
-          constraints: BoxConstraints(
-            maxWidth: 200.w,
-            maxHeight: 300.h, // Maximum height to prevent extremely tall images
-          ),
-          child: CachedNetworkImage(
-            imageUrl: message.attachmentUrl!,
-            width: 200.w,
-            fit: BoxFit.cover,
-            // Set a fixed height to maintain consistent layout
-            height: 200.h,
-            placeholder: (BuildContext context, String url) => Container(
-              width: 200.w,
-              height: 200.h,
-              color: Colors.grey.shade200,
-              child: const Center(
-                child: CircularProgressIndicator(),
-              ),
-            ),
-            errorWidget: (BuildContext context, String url, Object error) =>
-                Container(
+    borderRadius: BorderRadius.circular(8.r),
+    child: ConstrainedBox(
+      constraints: BoxConstraints(
+        maxWidth: 200.w,
+        maxHeight: 300.h, // Maximum height to prevent extremely tall images
+      ),
+      child: CachedNetworkImage(
+        imageUrl: message.attachmentUrl!,
+        width: 200.w,
+        fit: BoxFit.cover,
+        // Set a fixed height to maintain consistent layout
+        height: 200.h,
+        placeholder: (BuildContext context, String url) => Container(
+          width: 200.w,
+          height: 200.h,
+          color: Colors.grey.shade200,
+          child: const Center(child: CircularProgressIndicator()),
+        ),
+        errorWidget: (BuildContext context, String url, Object error) =>
+            Container(
               width: 200.w,
               height: 200.h,
               color: Colors.grey.shade200,
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: <Widget>[
-                  Icon(
-                    Icons.error_outline,
-                    color: Colors.red,
-                    size: 40.sp,
-                  ),
+                  Icon(Icons.error_outline, color: Colors.red, size: 40.sp),
                   verticalSpace(8),
                   Text(
                     "Erreur de chargement",
@@ -134,39 +129,36 @@ class MessageAttachmentWidget extends StatelessWidget {
                 ],
               ),
             ),
-          ),
-        ),
-      );
+      ),
+    ),
+  );
 
   Widget _buildVideoAttachment() => Container(
-        width: 200.w,
-        height: 150.h,
-        decoration: BoxDecoration(
-          color: Colors.grey.shade900,
-          borderRadius: BorderRadius.circular(8.r),
-        ),
-        child: Stack(
-          alignment: Alignment.center,
-          children: <Widget>[
-            if (message.thumbnailUrl != null)
-              ClipRRect(
-                borderRadius: BorderRadius.circular(8.r),
-                child: CachedNetworkImage(
-                  imageUrl: message.thumbnailUrl!,
-                  width: 200.w,
-                  height: 150.h,
-                  fit: BoxFit.cover,
-                  placeholder: (BuildContext context, String url) => Container(
-                    color: Colors.grey.shade900,
-                    child: const Center(
-                      child: CircularProgressIndicator(
-                        color: Colors.white,
-                      ),
-                    ),
-                  ),
-                  errorWidget:
-                      (BuildContext context, String url, Object error) =>
-                          Container(
+    width: 200.w,
+    height: 150.h,
+    decoration: BoxDecoration(
+      color: Colors.grey.shade900,
+      borderRadius: BorderRadius.circular(8.r),
+    ),
+    child: Stack(
+      alignment: Alignment.center,
+      children: <Widget>[
+        if (message.thumbnailUrl != null)
+          ClipRRect(
+            borderRadius: BorderRadius.circular(8.r),
+            child: CachedNetworkImage(
+              imageUrl: message.thumbnailUrl!,
+              width: 200.w,
+              height: 150.h,
+              fit: BoxFit.cover,
+              placeholder: (BuildContext context, String url) => Container(
+                color: Colors.grey.shade900,
+                child: const Center(
+                  child: CircularProgressIndicator(color: Colors.white),
+                ),
+              ),
+              errorWidget: (BuildContext context, String url, Object error) =>
+                  Container(
                     color: Colors.grey.shade900,
                     child: const Icon(
                       Icons.videocam,
@@ -174,101 +166,93 @@ class MessageAttachmentWidget extends StatelessWidget {
                       color: Colors.white54,
                     ),
                   ),
-                ),
-              )
-            else
-              const Icon(
-                Icons.videocam,
-                size: 60,
-                color: Colors.white54,
-              ),
-            Container(
-              width: 50.w,
-              height: 50.w,
-              decoration: BoxDecoration(
-                color: Colors.black.withValues(alpha: 0.5),
-                shape: BoxShape.circle,
-              ),
-              child: const Icon(
-                Icons.play_arrow,
-                size: 35,
-                color: Colors.white,
-              ),
             ),
-          ],
+          )
+        else
+          const Icon(Icons.videocam, size: 60, color: Colors.white54),
+        Container(
+          width: 50.w,
+          height: 50.w,
+          decoration: BoxDecoration(
+            color: Colors.black.withValues(alpha: 0.5),
+            shape: BoxShape.circle,
+          ),
+          child: const Icon(Icons.play_arrow, size: 35, color: Colors.white),
         ),
-      );
+      ],
+    ),
+  );
 
   Widget _buildFileAttachment() => Container(
-        width: 200.w,
-        padding: EdgeInsets.all(12.w),
-        decoration: BoxDecoration(
-          color: isClientMessage
-              ? Colors.white.withValues(alpha: 0.2)
-              : Colors.grey.shade100,
-          borderRadius: BorderRadius.circular(8.r),
-          border: Border.all(
-            color: isClientMessage
-                ? Colors.white.withValues(alpha: 0.3)
-                : Colors.grey.shade300,
+    width: 200.w,
+    padding: EdgeInsets.all(12.w),
+    decoration: BoxDecoration(
+      color: isClientMessage
+          ? Colors.white.withValues(alpha: 0.2)
+          : Colors.grey.shade100,
+      borderRadius: BorderRadius.circular(8.r),
+      border: Border.all(
+        color: isClientMessage
+            ? Colors.white.withValues(alpha: 0.3)
+            : Colors.grey.shade300,
+      ),
+    ),
+    child: Row(
+      children: <Widget>[
+        Container(
+          width: 40.w,
+          height: 40.w,
+          decoration: BoxDecoration(
+            color: ColorsManager.mainBlueColor.withValues(alpha: 0.1),
+            borderRadius: BorderRadius.circular(8.r),
+          ),
+          child: Icon(
+            Icons.insert_drive_file,
+            color: ColorsManager.mainBlueColor,
+            size: 24.sp,
           ),
         ),
-        child: Row(
-          children: <Widget>[
-            Container(
-              width: 40.w,
-              height: 40.w,
-              decoration: BoxDecoration(
-                color: ColorsManager.mainBlueColor.withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(8.r),
+        horizontalSpace(12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Text(
+                message.attachmentFileName ?? "Fichier",
+                style: TextStyle(
+                  color: isClientMessage ? Colors.white : Colors.black87,
+                  fontSize: 14.sp,
+                  fontWeight: FontWeight.w500,
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
-              child: Icon(
-                Icons.insert_drive_file,
-                color: ColorsManager.mainBlueColor,
-                size: 24.sp,
-              ),
-            ),
-            horizontalSpace(12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Text(
-                    message.attachmentFileName ?? "Fichier",
-                    style: TextStyle(
-                      color: isClientMessage ? Colors.white : Colors.black87,
-                      fontSize: 14.sp,
-                      fontWeight: FontWeight.w500,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+              if (message.attachmentFileSize != null) ...<Widget>[
+                verticalSpace(4),
+                Text(
+                  AttachmentValidator.getFileSizeString(
+                    message.attachmentFileSize!,
                   ),
-                  if (message.attachmentFileSize != null) ...<Widget>[
-                    verticalSpace(4),
-                    Text(
-                      AttachmentValidator.getFileSizeString(
-                        message.attachmentFileSize!,
-                      ),
-                      style: TextStyle(
-                        color: isClientMessage
-                            ? Colors.white.withValues(alpha: 0.7)
-                            : Colors.grey.shade600,
-                        fontSize: 12.sp,
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-            horizontalSpace(8),
-            Icon(
-              Icons.download,
-              color: isClientMessage
-                  ? Colors.white.withValues(alpha: 0.7)
-                  : Colors.grey.shade600,
-              size: 20.sp,
-            ),
-          ],
+                  style: TextStyle(
+                    color: isClientMessage
+                        ? Colors.white.withValues(alpha: 0.7)
+                        : Colors.grey.shade600,
+                    fontSize: 12.sp,
+                  ),
+                ),
+              ],
+            ],
+          ),
         ),
-      );
+        horizontalSpace(8),
+        Icon(
+          Icons.download,
+          color: isClientMessage
+              ? Colors.white.withValues(alpha: 0.7)
+              : Colors.grey.shade600,
+          size: 20.sp,
+        ),
+      ],
+    ),
+  );
 }
