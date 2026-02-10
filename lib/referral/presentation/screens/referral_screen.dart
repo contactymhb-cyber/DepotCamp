@@ -67,415 +67,418 @@ class _ReferralScreenState extends State<ReferralScreen> {
     showDialog(
       context: context,
       builder: (BuildContext context) => Dialog(
-          backgroundColor: Colors.white,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20.r),
-          ),
-          child: Padding(
-            padding: EdgeInsets.all(24.w),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: <Widget>[
-                // Title
-                Text(
-                  "Plaque d'immatriculation",
-                  style: CustomTextStyles.font18MainBlueMedium.copyWith(
-                    fontWeight: FontWeightHelper.bold,
-                    fontSize: 20.sp,
-                  ),
+        backgroundColor: Colors.white,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20.r),
+        ),
+        child: Padding(
+          padding: EdgeInsets.all(24.w),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              // Title
+              Text(
+                "Plaque d'immatriculation",
+                style: CustomTextStyles.font18MainBlueMedium.copyWith(
+                  fontWeight: FontWeightHelper.bold,
+                  fontSize: 20.sp,
                 ),
+              ),
 
-                SizedBox(height: 16.h),
+              SizedBox(height: 16.h),
 
-                // Divider
-                Container(
-                  height: 1.h,
-                  color: ColorsManager.greyColor.withValues(alpha: 0.3),
+              // Divider
+              Container(
+                height: 1.h,
+                color: ColorsManager.greyColor.withValues(alpha: 0.3),
+              ),
+
+              verticalSpace(15),
+
+              // Instruction text
+              Text(
+                "Veuillez entrer la plaque d'immatriculation :",
+                textAlign: TextAlign.center,
+                style: CustomTextStyles.font16GreyMedium.copyWith(
+                  color: ColorsManager.darkGreyColor,
                 ),
+              ),
 
-                verticalSpace(15),
+              SizedBox(height: 16.h),
 
-                // Instruction text
-                Text(
-                  "Veuillez entrer la plaque d'immatriculation :",
+              // Input field
+              Form(
+                key: formKey,
+                child: TextFormField(
+                  controller: dialogController,
+                  autovalidateMode: AutovalidateMode.onUserInteraction,
+                  validator: validateVehiclePlateOptional,
                   textAlign: TextAlign.center,
-                  style: CustomTextStyles.font16GreyMedium.copyWith(
-                    color: ColorsManager.darkGreyColor,
+                  style: CustomTextStyles.font26DarkGreySemiBold.copyWith(
+                    color: Colors.black,
+                    fontSize: 22.sp,
+                    fontWeight: FontWeightHelper.bold,
                   ),
-                ),
-
-                SizedBox(height: 16.h),
-
-                // Input field
-                Form(
-                  key: formKey,
-                  child: TextFormField(
-                    controller: dialogController,
-                    autovalidateMode: AutovalidateMode.onUserInteraction,
-                    validator: validateVehiclePlateOptional,
-                    textAlign: TextAlign.center,
-                    style: CustomTextStyles.font26DarkGreySemiBold.copyWith(
-                      color: Colors.black,
+                  decoration: InputDecoration(
+                    hintText: "AB-123-CD",
+                    hintStyle: CustomTextStyles.font26DarkGreySemiBold.copyWith(
                       fontSize: 22.sp,
                       fontWeight: FontWeightHelper.bold,
+                      color: ColorsManager.greyColor.withValues(alpha: 0.5),
                     ),
-                    decoration: InputDecoration(
-                      hintText: "AB-123-CD",
-                      hintStyle: CustomTextStyles.font26DarkGreySemiBold
-                          .copyWith(
-                            fontSize: 22.sp,
-                            fontWeight: FontWeightHelper.bold,
-                            color: ColorsManager.greyColor.withValues(alpha: 0.5),
-                          ),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12.r),
-                        borderSide: BorderSide(
-                          color: ColorsManager.greyColor.withValues(alpha: 0.5),
-                        ),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12.r),
+                      borderSide: BorderSide(
+                        color: ColorsManager.greyColor.withValues(alpha: 0.5),
                       ),
-                      focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12.r),
-                        borderSide: const BorderSide(
-                          color: ColorsManager.mainBlueColor,
-                          width: 2,
-                        ),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12.r),
+                      borderSide: const BorderSide(
+                        color: ColorsManager.mainBlueColor,
+                        width: 2,
                       ),
-                      errorBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12.r),
-                        borderSide: const BorderSide(
-                          color: ColorsManager.redColor,
-                          width: 1.5,
-                        ),
+                    ),
+                    errorBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12.r),
+                      borderSide: const BorderSide(
+                        color: ColorsManager.redColor,
+                        width: 1.5,
                       ),
-                      focusedErrorBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12.r),
-                        borderSide: const BorderSide(
-                          color: ColorsManager.redColor,
-                          width: 2,
-                        ),
+                    ),
+                    focusedErrorBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12.r),
+                      borderSide: const BorderSide(
+                        color: ColorsManager.redColor,
+                        width: 2,
                       ),
                     ),
                   ),
                 ),
+              ),
 
-                SizedBox(height: 24.h),
+              SizedBox(height: 24.h),
 
-                // Buttons
-                Row(
-                  children: <Widget>[
-                    // Cancel button (red)
-                    Expanded(
-                      child: OutlinedButton(
-                        onPressed: () => Navigator.of(context).pop(),
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: ColorsManager.redColor,
-                          side: BorderSide(
-                            color: ColorsManager.redColor,
-                            width: 1.5.w,
-                          ),
-                          backgroundColor: Colors.white,
-                          padding: EdgeInsets.symmetric(vertical: 12.h),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(25.r),
-                          ),
+              // Buttons
+              Row(
+                children: <Widget>[
+                  // Cancel button (red)
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: () => Navigator.of(context).pop(),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: ColorsManager.redColor,
+                        side: BorderSide(
+                          color: ColorsManager.redColor,
+                          width: 1.5.w,
                         ),
-                        child: Text(
-                          "Annuler",
-                          style: CustomTextStyles.font16GreyMedium.copyWith(
-                            color: ColorsManager.redColor,
-                            fontWeight: FontWeightHelper.semiBold,
-                          ),
+                        backgroundColor: Colors.white,
+                        padding: EdgeInsets.symmetric(vertical: 12.h),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(25.r),
+                        ),
+                      ),
+                      child: Text(
+                        "Annuler",
+                        style: CustomTextStyles.font16GreyMedium.copyWith(
+                          color: ColorsManager.redColor,
+                          fontWeight: FontWeightHelper.semiBold,
                         ),
                       ),
                     ),
+                  ),
 
-                    SizedBox(width: 16.w),
+                  SizedBox(width: 16.w),
 
-                    // Confirm button (green)
-                    Expanded(
-                      child: ElevatedButton(
-                        onPressed: () {
-                          if (formKey.currentState!.validate()) {
-                            // Update the appropriate plate controller
-                            switch (plateNumber) {
-                              case 1:
-                                _plate1Controller.text = dialogController.text;
-                                break;
-                              case 2:
-                                _plate2Controller.text = dialogController.text;
-                                break;
-                              case 3:
-                                _plate3Controller.text = dialogController.text;
-                                break;
-                            }
-                            Navigator.of(context).pop();
-
-                            // Call API to update plates
-                            context.read<HomeCubit>().updateReferralPlates(<String>[
-                              _plate1Controller.text,
-                              _plate2Controller.text,
-                              _plate3Controller.text,
-                            ]);
+                  // Confirm button (green)
+                  Expanded(
+                    child: ElevatedButton(
+                      onPressed: () {
+                        if (formKey.currentState!.validate()) {
+                          // Update the appropriate plate controller
+                          switch (plateNumber) {
+                            case 1:
+                              _plate1Controller.text = dialogController.text;
+                              break;
+                            case 2:
+                              _plate2Controller.text = dialogController.text;
+                              break;
+                            case 3:
+                              _plate3Controller.text = dialogController.text;
+                              break;
                           }
-                        },
-                        style: ElevatedButton.styleFrom(
-                          padding: EdgeInsets.symmetric(vertical: 12.h),
-                          backgroundColor: ColorsManager.mainGreenColor,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(25.r),
-                          ),
-                          elevation: 0,
+                          Navigator.of(context).pop();
+
+                          // Call API to update plates
+                          context
+                              .read<HomeCubit>()
+                              .updateReferralPlates(<String>[
+                                _plate1Controller.text,
+                                _plate2Controller.text,
+                                _plate3Controller.text,
+                              ]);
+                        }
+                      },
+                      style: ElevatedButton.styleFrom(
+                        padding: EdgeInsets.symmetric(vertical: 12.h),
+                        backgroundColor: ColorsManager.mainGreenColor,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(25.r),
                         ),
-                        child: Text(
-                          "Confirmer",
-                          style: CustomTextStyles.font16GreyMedium.copyWith(
-                            color: Colors.white,
-                            fontWeight: FontWeightHelper.semiBold,
-                          ),
+                        elevation: 0,
+                      ),
+                      child: Text(
+                        "Confirmer",
+                        style: CustomTextStyles.font16GreyMedium.copyWith(
+                          color: Colors.white,
+                          fontWeight: FontWeightHelper.semiBold,
                         ),
                       ),
                     ),
-                  ],
-                ),
-              ],
-            ),
+                  ),
+                ],
+              ),
+            ],
           ),
         ),
+      ),
     );
   }
 
   @override
   Widget build(BuildContext context) => Scaffold(
-      backgroundColor: Colors.white,
-      body: BlocBuilder<HomeCubit, HomeState>(
-        builder: (BuildContext context, HomeState state) {
-          if (state.client != null) {
-            _plate1Controller.text = state.client!.referralPlate1 ?? "";
-            _plate2Controller.text = state.client!.referralPlate2 ?? "";
-            _plate3Controller.text = state.client!.referralPlate3 ?? "";
-            _platesCount =
-                (state.client!.referralPlate1 != null &&
-                        state.client!.referralPlate1!.isNotEmpty
-                    ? 1
-                    : 0) +
-                (state.client!.referralPlate2 != null &&
-                        state.client!.referralPlate2!.isNotEmpty
-                    ? 1
-                    : 0) +
-                (state.client!.referralPlate3 != null &&
-                        state.client!.referralPlate3!.isNotEmpty
-                    ? 1
-                    : 0);
-          }
-          return Stack(
-            children: <Widget>[
-              SingleChildScrollView(
-                child: Padding(
-                  padding: EdgeInsets.fromLTRB(24.w, 0.h, 24.w, 24.h),
-                  child: Column(
-                    children: <Widget>[
-                      const SizedBox(height: 50),
-                      // ==== Logo ====
-                      Image.asset(
-                        "assets/icons/logo.png",
-                        fit: BoxFit.contain,
-                        height: 150.h,
+    backgroundColor: Colors.white,
+    body: BlocBuilder<HomeCubit, HomeState>(
+      builder: (BuildContext context, HomeState state) {
+        if (state.client != null) {
+          _plate1Controller.text = state.client!.referralPlate1 ?? "";
+          _plate2Controller.text = state.client!.referralPlate2 ?? "";
+          _plate3Controller.text = state.client!.referralPlate3 ?? "";
+          _platesCount =
+              (state.client!.referralPlate1 != null &&
+                      state.client!.referralPlate1!.isNotEmpty
+                  ? 1
+                  : 0) +
+              (state.client!.referralPlate2 != null &&
+                      state.client!.referralPlate2!.isNotEmpty
+                  ? 1
+                  : 0) +
+              (state.client!.referralPlate3 != null &&
+                      state.client!.referralPlate3!.isNotEmpty
+                  ? 1
+                  : 0);
+        }
+        return Stack(
+          children: <Widget>[
+            SingleChildScrollView(
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(24.w, 0.h, 24.w, 24.h),
+                child: Column(
+                  children: <Widget>[
+                    const SizedBox(height: 50),
+                    // ==== Logo ====
+                    Image.asset(
+                      "assets/icons/logo.png",
+                      fit: BoxFit.contain,
+                      height: 150.h,
+                    ),
+
+                    verticalSpace(15),
+
+                    // ==== Title ====
+                    Text(
+                      "Offre de parrainage",
+                      style: CustomTextStyles.font28MainBlueBold,
+                      textAlign: TextAlign.center,
+                    ),
+
+                    verticalSpace(10),
+
+                    // ==== Description ====
+                    Text(
+                      "Chaque véhicule que vous nous confiez par recommandation et qui est vendu vous rapporte 500 € TTC.",
+                      style: CustomTextStyles.font14GreyRegular.copyWith(
+                        fontSize: 15.sp,
                       ),
+                      textAlign: TextAlign.start,
+                    ),
+                    const SizedBox(height: 16),
 
-                      verticalSpace(15),
-
-                      // ==== Title ====
-                      Text(
-                        "Offre de parrainage",
-                        style: CustomTextStyles.font28MainBlueBold,
-                        textAlign: TextAlign.center,
+                    // ==== Input container ====
+                    Container(
+                      width: double.infinity,
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(12),
                       ),
-
-                      verticalSpace(10),
-
-                      // ==== Description ====
-                      Text(
-                        "Bienvenue dans notre nouveau programme de parrainage. Une connaissance nous dépose son camping-car et nous le vendons ? Une prime de 500,00€ vous sera reversée. Vous pouvez parrainer autant de fois que vous le désirez.",
-                        style: CustomTextStyles.font14GreyRegular.copyWith(
-                          fontSize: 15.sp,
-                        ),
-                        textAlign: TextAlign.start,
-                      ),
-
-                      verticalSpace(15),
-
-                      // ==== Input container ====
-                      Container(
-                        width: double.infinity,
-                        padding: EdgeInsets.all(16.w),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(12),
-                          boxShadow: <BoxShadow>[
-                            BoxShadow(
-                              color: Colors.grey.withValues(alpha: 0.3),
-                              blurRadius: 5,
-                              offset: const Offset(0, 2),
+                      child: Column(
+                        children: <Widget>[
+                          // ==== Input title ====
+                          Text(
+                            "Inscrivez ici toutes les plaques d'immatriculation des véhicules potentiellement déposés.",
+                            style: CustomTextStyles.font14MainBlueBold.copyWith(
+                              fontSize: 16.sp,
+                              color: const Color(0xFF596B96),
                             ),
-                          ],
-                        ),
-                        child: Column(
-                          children: <Widget>[
-                            // ==== Input title ====
-                            Text(
-                              "Inscrivez ici toutes les plaques d'immatriculation des véhicules potentiellement déposés.",
-                              style: CustomTextStyles.font14MainBlueBold
-                                  .copyWith(fontSize: 16.sp),
-                              textAlign: TextAlign.start,
-                            ),
+                            textAlign: TextAlign.start,
+                          ),
 
-                            verticalSpace(15),
+                          verticalSpace(15),
 
-                            // ==== Plate inputs as clickable items ====
-                            Padding(
-                              padding: EdgeInsets.only(bottom: 12.h),
-                              child: PlateItemWidget(
-                                plateValue: _plate1Controller.text,
-                                onTap: () => _showPlateDialog(context, 1),
-                              ),
+                          // ==== Plate inputs as clickable items ====
+                          Padding(
+                            padding: EdgeInsets.only(bottom: 12.h),
+                            child: PlateItemWidget(
+                              plateValue: _plate1Controller.text,
+                              onTap: () => _showPlateDialog(context, 1),
                             ),
-                            Padding(
-                              padding: EdgeInsets.only(bottom: 12.h),
-                              child: PlateItemWidget(
-                                plateValue: _plate2Controller.text,
-                                onTap: () => _showPlateDialog(context, 2),
-                              ),
+                          ),
+                          Padding(
+                            padding: EdgeInsets.only(bottom: 12.h),
+                            child: PlateItemWidget(
+                              plateValue: _plate2Controller.text,
+                              onTap: () => _showPlateDialog(context, 2),
                             ),
-                            Padding(
-                              padding: EdgeInsets.only(bottom: 12.h),
-                              child: PlateItemWidget(
-                                plateValue: _plate3Controller.text,
-                                onTap: () => _showPlateDialog(context, 3),
-                              ),
+                          ),
+                          Padding(
+                            padding: EdgeInsets.only(bottom: 12.h),
+                            child: PlateItemWidget(
+                              plateValue: _plate3Controller.text,
+                              onTap: () => _showPlateDialog(context, 3),
                             ),
+                          ),
 
-                            // ==== Disclaimer ====
-                            Align(
-                              alignment: Alignment.centerLeft,
-                              child: Text(
-                                "*service gratuit",
-                                style: CustomTextStyles.font14GreyRegular
-                                    .copyWith(fontSize: 15.sp),
-                              ),
+                          // ==== Disclaimer ====
+                          Align(
+                            alignment: Alignment.centerLeft,
+                            child: Text(
+                              "*service gratuit",
+                              style: CustomTextStyles.font14GreyRegular
+                                  .copyWith(fontSize: 15.sp),
                             ),
+                          ),
+                          const SizedBox(height: 48),
 
-                            // ==== Amount ====
-                            Text(
-                              _rewardsAmount,
-                              style: CustomTextStyles.font28GreenBold
-                                  .copyWith(fontSize: 36.sp),
+                          // ==== Amount ====
+                          Text(
+                            "Gain potentiel",
+                            style: CustomTextStyles.font14MainBlueBold.copyWith(
+                              fontSize: 16.sp,
+                              fontWeight: FontWeight.w900,
+                              color: const Color(0xFF596B96),
                             ),
+                            textAlign: TextAlign.start,
+                          ),
+                          Text(
+                            _rewardsAmount,
+                            style: CustomTextStyles.font28GreenBold.copyWith(
+                              fontSize: 36.sp,
+                            ),
+                          ),
 
-                            verticalSpace(10),
+                          verticalSpace(10),
 
-                            // ==== Claim button ====
-                            Row(
-                              children: <Widget>[
-                                Expanded(
-                                  child: Container(
-                                    margin: EdgeInsets.symmetric(
-                                      horizontal: 25.w,
+                          // ==== Claim button ====
+                          Row(
+                            children: <Widget>[
+                              Expanded(
+                                child: Container(
+                                  margin: EdgeInsets.symmetric(
+                                    horizontal: 25.w,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    gradient: const LinearGradient(
+                                      begin: Alignment.topCenter,
+                                      end: Alignment.bottomCenter,
+                                      colors: <Color>[
+                                        Color(0xFFACDB7F), // light green
+                                        Color(
+                                          0xFFACDB7F,
+                                        ), // keep the same color a bit longer
+                                        Color(0xFF48B243), // dark green
+                                      ],
+                                      stops: <double>[
+                                        0.0,
+                                        0.5,
+                                        2.0,
+                                      ], // <- makes the "line" sharper
                                     ),
-                                    decoration: BoxDecoration(
-                                      gradient: const LinearGradient(
-                                        begin: Alignment.topCenter,
-                                        end: Alignment.bottomCenter,
-                                        colors: <Color>[
-                                          Color(0xFFACDB7F), // light green
-                                          Color(
-                                            0xFFACDB7F,
-                                          ), // keep the same color a bit longer
-                                          Color(0xFF48B243), // dark green
-                                        ],
-                                        stops: <double>[
-                                          0.0,
-                                          0.5,
-                                          2.0,
-                                        ], // <- makes the "line" sharper
+                                    color: Colors.grey[300],
+                                    borderRadius: BorderRadius.circular(50.r),
+                                  ),
+                                  child: TextButton(
+                                    style: TextButton.styleFrom(
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(
+                                          50.r,
+                                        ),
                                       ),
-                                      color: Colors.grey[300],
-                                      borderRadius: BorderRadius.circular(
-                                        50.r,
+                                      backgroundColor: Colors
+                                          .transparent, // Changed to transparent
+                                      foregroundColor: Colors.white,
+                                      padding: const EdgeInsets.symmetric(
+                                        vertical: 12,
+                                        horizontal: 24,
+                                      ),
+                                      textStyle: GoogleFonts.poppins(
+                                        fontSize: 16.sp,
+                                        fontWeight: FontWeight.bold,
+                                        color: Colors.white,
                                       ),
                                     ),
-                                    child: TextButton(
-                                      style: TextButton.styleFrom(
-                                        shape: RoundedRectangleBorder(
-                                          borderRadius: BorderRadius.circular(
-                                            50.r,
-                                          ),
-                                        ),
-                                        backgroundColor: Colors
-                                            .transparent, // Changed to transparent
-                                        foregroundColor: Colors.white,
-                                        padding: const EdgeInsets.symmetric(
-                                          vertical: 12,
-                                          horizontal: 24,
-                                        ),
-                                        textStyle: GoogleFonts.poppins(
-                                          fontSize: 16.sp,
-                                          fontWeight: FontWeight.bold,
-                                          color: Colors.white,
-                                        ),
-                                      ),
-                                      onPressed: () async {
-                                        await context
-                                            .read<HomeCubit>()
-                                            .updateReferralPlates(<String>[
-                                              _plate1Controller.text,
-                                              _plate2Controller.text,
-                                              _plate3Controller.text,
-                                            ]);
+                                    onPressed: () async {
+                                      await context
+                                          .read<HomeCubit>()
+                                          .updateReferralPlates(<String>[
+                                            _plate1Controller.text,
+                                            _plate2Controller.text,
+                                            _plate3Controller.text,
+                                          ]);
+                                    },
+                                    child: Builder(
+                                      builder: (BuildContext context) {
+                                        if (state.updatingReferrals) {
+                                          return const CircularProgressIndicator(
+                                            color: Colors.white,
+                                            strokeWidth: 2,
+                                            constraints:
+                                                BoxConstraints.tightFor(
+                                                  width: 24,
+                                                  height: 24,
+                                                ),
+                                          );
+                                        }
+                                        return const Text("Participer");
                                       },
-                                      child: Builder(
-                                        builder: (BuildContext context) {
-                                          if (state.updatingReferrals) {
-                                            return const CircularProgressIndicator(
-                                              color: Colors.white,
-                                              strokeWidth: 2,
-                                              constraints:
-                                                  BoxConstraints.tightFor(
-                                                    width: 24,
-                                                    height: 24,
-                                                  ),
-                                            );
-                                          }
-                                          return const Text("Enregistrer");
-                                        },
-                                      ),
                                     ),
                                   ),
                                 ),
-                              ],
-                            ),
-                          ],
-                        ),
+                              ),
+                            ],
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               ),
+            ),
 
-              // ==== People Image - Bottom Right ====
-              Positioned(
-                bottom: 10.h,
-                right: -30.w,
-                child: Image.asset(
-                  "assets/images/people.png",
-                  width: 150.w,
-                  height: 150.h,
-                ),
+            // ==== People Image - Bottom Right ====
+            Positioned(
+              bottom: 10.h,
+              right: -30.w,
+              child: Image.asset(
+                "assets/images/people.png",
+                width: 150.w,
+                height: 150.h,
               ),
-            ],
-          );
-        },
-      ),
-    );
+            ),
+          ],
+        );
+      },
+    ),
+  );
 }
 
 String? validateVehiclePlateFrance(String? value) {

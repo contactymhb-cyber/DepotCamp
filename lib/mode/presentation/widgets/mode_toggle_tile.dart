@@ -1,6 +1,7 @@
 import "package:depotcamp/app/presentation/theme/colors_manager.dart";
 import "package:depotcamp/app/presentation/theme/custom_text_styles.dart";
 import "package:depotcamp/core/presentation/helpers/spacing.dart";
+import "package:depotcamp/mode/presentation/widgets/custom_toggle_switch.dart";
 import "package:flutter/material.dart";
 import "package:flutter_screenutil/flutter_screenutil.dart";
 
@@ -28,7 +29,7 @@ class ModeToggleTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    padding: EdgeInsets.all(14.w),
+    padding: EdgeInsets.symmetric(vertical: 14.w),
     decoration: BoxDecoration(
       color: Colors.white,
       borderRadius: BorderRadius.circular(12.r),
@@ -56,17 +57,6 @@ class ModeToggleTile extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: <Widget>[
-                  Expanded(
-                    child: Text(
-                      title,
-                      style: CustomTextStyles.font14GreyMedium.copyWith(
-                        fontWeight: FontWeight.bold,
-                        color: ColorsManager.darkGreyColor,
-                        fontSize: 18.sp,
-                      ),
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
                   if (isUpdating)
                     Container(
                       padding: EdgeInsets.all(8.w),
@@ -88,38 +78,31 @@ class ModeToggleTile extends StatelessWidget {
                       ),
                     )
                   else
-                    Switch(
+                    CustomToggleSwitch(
                       value: value,
                       onChanged: onChanged,
-                      activeThumbColor: Colors.white,
-                      inactiveThumbColor: Colors.white,
-                      activeTrackColor: activeColor,
-                      inactiveTrackColor: ColorsManager.greyColor.withValues(
-                        alpha: 0.3,
-                      ),
-                      trackOutlineColor: WidgetStateProperty.all(
-                        Colors.transparent,
-                      ),
-                      thumbIcon: WidgetStateProperty.resolveWith<Icon?>((
-                        Set<WidgetState> states,
-                      ) {
-                        if (states.contains(WidgetState.selected)) {
-                          return const Icon(
-                            Icons.check,
-                            color: ColorsManager.mainGreenColor,
-                          );
-                        }
-                        return const Icon(
-                          Icons.close,
-                          color: ColorsManager.greyColor,
-                        );
-                      }),
+                      activeColor: activeColor,
                     ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      title,
+                      style: CustomTextStyles.font14GreyMedium.copyWith(
+                        fontWeight: FontWeight.bold,
+                        color: ColorsManager.darkGreyColor,
+                        fontSize: 18.sp,
+                      ),
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
                 ],
               ),
               Text(description, style: CustomTextStyles.font14GreyRegular),
               if (subDescription != null)
-                Text(subDescription!, style: CustomTextStyles.font14GreyRegular),
+                Text(
+                  subDescription!,
+                  style: CustomTextStyles.font14GreyRegular,
+                ),
             ],
           ),
         ),
