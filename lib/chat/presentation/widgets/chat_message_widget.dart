@@ -8,7 +8,7 @@ import "package:flutter/material.dart";
 /// Adjust these values to fine-tune the bubble shape and tail appearance
 class ChatBubbleConfig {
   /// Corner radius for the bubble (default: 20.0)
-  static const double cornerRadius = 32.0;
+  static const double cornerRadius = 24.0;
 
   /// Width of the tail base (default: 16.0)
   static const double tailWidth = 12.0;
@@ -53,77 +53,49 @@ class MessageWidget extends StatelessWidget {
         constraints: BoxConstraints(
           maxWidth: MediaQuery.of(context).size.width * 0.75,
         ),
-        child: isClientMessage
-            ? CustomPaint(
-                painter: ChatBubblePainter(
-                  color: ColorsManager.chatBlueColor,
-                  isClient: true,
-                  cornerRadius: ChatBubbleConfig.cornerRadius,
-                  tailWidth: ChatBubbleConfig.tailWidth,
-                  tailHeight: ChatBubbleConfig.tailHeight,
-                  tailStartOffset: ChatBubbleConfig.tailStartOffset,
-                  tailTipOffset: ChatBubbleConfig.tailTipOffset,
-                  tailCurveIntensity: ChatBubbleConfig.tailCurveIntensity,
-                ),
-                child: Container(
-                  padding: ChatBubbleConfig.bubblePadding,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: <Widget>[
-                      // Show attachment if present
-                      if (hasAttachment)
-                        MessageAttachmentWidget(
-                          message: message,
-                          isClientMessage: isClientMessage,
-                        ),
-
-                      // Show text if no attachment OR there's text accompanying the attachment
-                      if (!hasAttachment && message.message.isNotEmpty)
-                        Text(
-                          message.message,
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 14,
-                          ),
-                        ),
-                    ],
+        child: CustomPaint(
+          painter: ChatBubblePainter(
+            color: isClientMessage
+                ? ColorsManager.chatBlueColor
+                : const Color(0xFFE6E5EB), // #E6E5EB for support messages
+            isClient: isClientMessage,
+            cornerRadius: ChatBubbleConfig.cornerRadius,
+            tailWidth: ChatBubbleConfig.tailWidth,
+            tailHeight: ChatBubbleConfig.tailHeight,
+            tailStartOffset: ChatBubbleConfig.tailStartOffset,
+            tailTipOffset: ChatBubbleConfig.tailTipOffset,
+            tailCurveIntensity: ChatBubbleConfig.tailCurveIntensity,
+          ),
+          child: Container(
+            padding: ChatBubbleConfig.bubblePadding,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                // Show attachment if present
+                if (hasAttachment)
+                  MessageAttachmentWidget(
+                    message: message,
+                    isClientMessage: isClientMessage,
                   ),
-                ),
-              )
-            : Container(
-                padding: ChatBubbleConfig.bubblePadding,
-                decoration: const BoxDecoration(
-                  color: Color(0xFFE6E5EB), // #E6E5EB
-                  borderRadius: BorderRadius.only(
-                    topLeft: Radius.circular(12),
-                    topRight: Radius.circular(12),
-                    bottomLeft: Radius.zero,
-                    bottomRight: Radius.circular(12),
-                  ),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: <Widget>[
-                    // Show attachment if present
-                    if (hasAttachment)
-                      MessageAttachmentWidget(
-                        message: message,
-                        isClientMessage: isClientMessage,
-                      ),
 
-                    // Show text if no attachment OR there's text accompanying the attachment
-                    if (!hasAttachment && message.message.isNotEmpty)
-                      Text(
-                        message.message,
-                        style: const TextStyle(
-                          color: Color(0xFF767676), // #767676
-                          fontSize: 14,
-                        ),
-                      ),
-                  ],
-                ),
-              ),
+                // Show text if no attachment OR there's text accompanying the attachment
+                if (!hasAttachment && message.message.isNotEmpty)
+                  Text(
+                    message.message,
+                    style: TextStyle(
+                      color: isClientMessage
+                          ? Colors.white
+                          : const Color(
+                              0xFF767676,
+                            ), // #767676 for support messages
+                      fontSize: 14,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -186,14 +158,14 @@ class ChatBubblePainter extends CustomPainter {
       // Curve smoothly into tail (upper transition)
       path.quadraticBezierTo(
         size.width,
-        tailStart + (tailHeight * 0.3 * tailCurveIntensity) - 32,
+        tailStart + (tailHeight * 0.3 * tailCurveIntensity) - 24,
         size.width,
-        tailStart + (tailHeight * 0.2),
+        tailStart + (tailHeight * 0.2) + 10,
       );
 
       // Outer curve of tail (creates the pointy tip)
       path.quadraticBezierTo(
-        size.width,
+        size.width - 2,
         tailMid,
         size.width + tailTipOffset - 4,
         tailBottom - 6,
@@ -234,6 +206,81 @@ class ChatBubblePainter extends CustomPainter {
 
       // Top-left corner (smooth curve)
       path.quadraticBezierTo(0, 0, cornerRadius, 0);
+    } else {
+      // SUPPORT MESSAGE - Tail on the LEFT side (mirrored)
+      // Calculate tail control points
+      final double tailStart = size.height - tailStartOffset - tailHeight;
+      final double tailMid = size.height - tailStartOffset - (tailHeight / 2);
+      final double tailBottom = size.height - tailStartOffset;
+
+      // Top-right corner
+      path.moveTo(size.width - cornerRadius, 0);
+
+      // Top edge (going left)
+      path.lineTo(cornerRadius, 0);
+
+      // Top-left corner (smooth curve)
+      path.quadraticBezierTo(0, 0, 0, cornerRadius);
+
+      // Left edge until tail starts
+      path.lineTo(0, tailStart - 32);
+
+      // Curve smoothly into tail (upper transition)
+      path.quadraticBezierTo(
+        0,
+        tailStart + (tailHeight * 0.3 * tailCurveIntensity) - 24,
+        0,
+        tailStart + (tailHeight * 0.2) + 10,
+      );
+
+      // Outer curve of tail (creates the pointy tip)
+      path.quadraticBezierTo(
+        0,
+        tailMid - 2,
+        -tailTipOffset + 4,
+        tailBottom - 6,
+      );
+
+      // Tail tip point
+      path.quadraticBezierTo(
+        -tailTipOffset + 1,
+        tailBottom - 1,
+        -tailTipOffset - 3,
+        tailBottom + 1,
+      );
+
+      // Return from tip (inner curve of tail)
+      path.quadraticBezierTo(
+        -tailTipOffset + 10,
+        tailBottom - 5,
+        tailWidth * 0.3,
+        tailBottom - 5,
+      );
+
+      // Complete tail return and transition to bottom edge
+      path.quadraticBezierTo(
+        tailWidth - 10,
+        tailBottom - 3,
+        tailWidth + 2,
+        tailBottom,
+      );
+
+      // Bottom edge (going right)
+      path.lineTo(size.width - cornerRadius, tailBottom);
+
+      // Bottom-right corner (smooth curve)
+      path.quadraticBezierTo(
+        size.width,
+        tailBottom,
+        size.width,
+        tailBottom - cornerRadius,
+      );
+
+      // Right edge
+      path.lineTo(size.width, cornerRadius);
+
+      // Top-right corner (smooth curve)
+      path.quadraticBezierTo(size.width, 0, size.width - cornerRadius, 0);
     }
 
     path.close();
@@ -244,6 +291,7 @@ class ChatBubblePainter extends CustomPainter {
   bool shouldRepaint(covariant CustomPainter oldDelegate) {
     if (oldDelegate is ChatBubblePainter) {
       return color != oldDelegate.color ||
+          isClient != oldDelegate.isClient ||
           cornerRadius != oldDelegate.cornerRadius ||
           tailWidth != oldDelegate.tailWidth ||
           tailHeight != oldDelegate.tailHeight ||

@@ -340,6 +340,11 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     },
     builder: (BuildContext context, HomeState state) => Scaffold(
       backgroundColor: Colors.white,
+      persistentFooterDecoration: BoxDecoration(
+        color: Colors.transparent,
+        boxShadow: const <BoxShadow>[],
+        border: Border.all(color: Colors.transparent),
+      ),
       persistentFooterButtons: <Widget>[
         MessageInput(onSendMessage: context.read<HomeCubit>().sendMessage),
       ],

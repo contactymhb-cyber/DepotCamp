@@ -63,7 +63,7 @@ class _MessageInputState extends State<MessageInput> {
         key: _formKey,
         child: Container(
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: const Color(0xFFE6E5EB),
             borderRadius: BorderRadius.circular(25.r),
             border: Border.all(color: const Color(0xFFD1D5DB), width: 1.5),
           ),

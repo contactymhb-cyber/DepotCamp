@@ -40,10 +40,12 @@ Redesigned the chat message bubble shape for client (user) messages to include a
    - Blue background (`ColorsManager.chatBlueColor`) for client messages
    - White text color maintained
 
-4. **Non-Client Messages**
-   - Keep standard rounded rectangle shape (no tail)
-   - Grey background (`Color(0xFFE6E5EB)`)
-   - Rounded corners except bottom-left (remains sharp for directionality)
+4. **Support Messages (Non-Client)**
+   - Now also use custom bubble painter with tail
+   - **Tail points to the LEFT** (mirrored from client messages)
+   - Light grey/purple background (`Color(0xFFE6E5EB)`)
+   - Dark grey text (`Color(0xFF767676)`)
+   - Same smooth curves and proportions as client messages
 
 5. **Configuration System**
    - Added `ChatBubbleConfig` class with all customizable parameters
@@ -177,10 +179,10 @@ static const double tailCurveIntensity = 0.9;
 
 ### Colors
 ```dart
-Client messages: ColorsManager.chatBlueColor
-Non-client messages: Color(0xFFE6E5EB)
-Client text: Colors.white
-Non-client text: Color(0xFF767676)
+Client messages background: ColorsManager.chatBlueColor
+Client messages text: Colors.white
+Support messages background: Color(0xFFE6E5EB)
+Support messages text: Color(0xFF767676)
 ```
 
 ### Default Dimensions
@@ -195,19 +197,42 @@ Tail curve intensity: 0.6 (0.0-1.0 range)
 
 ---
 
+## Visual Differences
+
+### Client Messages (Right-aligned, Blue)
+- Background: Blue (`ColorsManager.chatBlueColor`)
+- Text: White
+- **Tail Position**: Bottom-right corner
+- **Tail Direction**: Points to the RIGHT →
+
+### Support Messages (Left-aligned, Grey)
+- Background: Light grey/purple (`Color(0xFFE6E5EB)`)
+- Text: Dark grey (`Color(0xFF767676)`)
+- **Tail Position**: Bottom-left corner
+- **Tail Direction**: Points to the LEFT ←
+
+Both message types share the same:
+- Corner radius (20px)
+- Tail dimensions and curves
+- Padding (16px all sides)
+- Smooth Bezier curve transitions
+
 ## Verification Steps
 
 1. ✅ Launch the app and navigate to the chat screen
 2. ✅ Send a message as client (user message)
-3. ✅ Verify the bubble has a smooth tail pointing to the right at bottom-right corner
-4. ✅ Verify the tail curves smoothly from the bubble body
-5. ✅ Verify text is properly contained within the bubble
-6. ✅ Test with messages of varying lengths (short, medium, long)
-7. ✅ Test with multi-line messages
-8. ✅ Verify messages with attachments display correctly
-9. ✅ Verify non-client messages maintain standard rounded rectangle shape
-10. ✅ Check for smooth rendering (no jagged edges)
-11. ✅ Run linter and confirm no errors
+3. ✅ Verify the client bubble has a smooth tail pointing to the right at bottom-right corner
+4. ✅ Verify client bubble is blue with white text
+5. ✅ Check support/admin messages
+6. ✅ Verify support bubble has a smooth tail pointing to the left at bottom-left corner
+7. ✅ Verify support bubble is grey with dark grey text
+8. ✅ Verify both tails curve smoothly from their respective bubble bodies
+9. ✅ Verify text is properly contained within bubbles
+10. ✅ Test with messages of varying lengths (short, medium, long) for both types
+11. ✅ Test with multi-line messages for both types
+12. ✅ Verify messages with attachments display correctly for both types
+13. ✅ Check for smooth rendering (no jagged edges)
+14. ✅ Run linter and confirm no errors
 
 ---
 
