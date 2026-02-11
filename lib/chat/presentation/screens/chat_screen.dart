@@ -368,7 +368,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                 const SliverToBoxAdapter(child: SizedBox(height: 50)),
                 SliverToBoxAdapter(
                   child: Image.asset(
-                    "assets/icons/logo-nobg.png",
+                    "assets/icons/logo-chat.png",
                     fit: BoxFit.contain,
                     height: 150.h,
                   ),

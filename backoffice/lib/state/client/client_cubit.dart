@@ -12,8 +12,6 @@ import 'package:depotcamp_backoffice/repository/client.dart';
 import 'package:depotcamp_backoffice/repository/notification.dart' as repo;
 import 'package:depotcamp_backoffice/repository/offer.dart' as repo;
 import 'package:depotcamp_backoffice/repository/scheduled_notification.dart' as repo;
-import 'package:depotcamp_backoffice/repository/price_gauge.dart';
-import 'package:depotcamp_backoffice/repository/price_level.dart';
 import 'package:depotcamp_backoffice/services/file_picker_service.dart';
 import 'package:depotcamp_backoffice/services/storage_service.dart';
 import 'package:depotcamp_backoffice/services/video_thumbnail_generator.dart';
@@ -37,14 +35,12 @@ class ClientCubit extends Cubit<ClientState> {
   StreamSubscription<List<Client>>? _subscriptionClients;
   StreamSubscription<List<repo.Notification>>? _subscriptionNotifications;
   StreamSubscription<List<ChatConversation>>? _chatsSubscription;
-  StreamSubscription? _priceGaugeSubscription;
 
   @override
   Future<void> close() async {
     await _subscriptionClients?.cancel();
     await _subscriptionNotifications?.cancel();
     await _chatsSubscription?.cancel();
-    await _priceGaugeSubscription?.cancel();
     await super.close();
   }
 
@@ -897,168 +893,6 @@ class ClientCubit extends Cubit<ClientState> {
       attachmentsBeingUploaded: state.attachmentsBeingUploaded
           .where((a) => a.id != attachmentId)
           .toList(),
-    ));
-  }
-
-  // ============================================================================
-  // PRICE GAUGE METHODS
-  // ============================================================================
-
-  /// Watch price gauge configuration from Firestore
-  void watchPriceGauge() {
-    _priceGaugeSubscription?.cancel();
-    _priceGaugeSubscription = _clientRepository.watchPriceGauge().listen(
-      (PriceGauge? gauge) {
-        debugPrint('Price gauge updated: $gauge');
-        emit(state.copyWith(priceGauge: gauge));
-      },
-      onError: (error) {
-        debugPrint('Error watching price gauge: $error');
-      },
-    );
-  }
-
-  /// Update boost percentage
-  void updateBoostPercentage(int percentage) {
-    if (state.priceGauge == null) return;
-    
-    final updatedGauge = state.priceGauge!.copyWith(
-      boostPercentage: percentage,
-    );
-    emit(state.copyWith(priceGauge: updatedGauge));
-  }
-
-  /// Update gauge minimum price
-  void updateGaugeMinPrice(int minPrice) {
-    if (state.priceGauge == null) return;
-    
-    final updatedGauge = state.priceGauge!.copyWith(
-      minPrice: minPrice,
-    );
-    emit(state.copyWith(priceGauge: updatedGauge));
-  }
-
-  /// Update gauge maximum price
-  void updateGaugeMaxPrice(int maxPrice) {
-    if (state.priceGauge == null) return;
-    
-    final updatedGauge = state.priceGauge!.copyWith(
-      maxPrice: maxPrice,
-    );
-    emit(state.copyWith(priceGauge: updatedGauge));
-  }
-
-  /// Update a specific price level
-  void updatePriceLevel(int index, PriceLevel level) {
-    if (state.priceGauge == null || index < 0 || index >= state.priceGauge!.levels.length) {
-      return;
-    }
-
-    final updatedLevels = List<PriceLevel>.from(state.priceGauge!.levels);
-    updatedLevels[index] = level;
-
-    final updatedGauge = state.priceGauge!.copyWith(levels: updatedLevels);
-    emit(state.copyWith(priceGauge: updatedGauge));
-  }
-
-  /// Save price gauge configuration to Firestore via API
-  Future<void> savePriceGauge(Environment environment) async {
-    if (state.priceGauge == null) {
-      emit(state.copyWith(
-        priceGaugeError: 'Aucune configuration de jauge de prix disponible',
-      ));
-      return;
-    }
-
-    // Get admin UID
-    final adminUid = _authRepository.currentUser?.uid;
-    if (adminUid == null) {
-      emit(state.copyWith(
-        priceGaugeError: 'Utilisateur non authentifié',
-      ));
-      return;
-    }
-
-    // Validate that all orders are unique and in range 1-6
-    final orders = state.priceGauge!.levels.map((l) => l.order).toList();
-    final uniqueOrders = orders.toSet();
-    
-    if (uniqueOrders.length != 6) {
-      emit(state.copyWith(
-        priceGaugeError: 'Chaque niveau doit avoir un ordre unique entre 1 et 6',
-      ));
-      return;
-    }
-    
-    for (final order in orders) {
-      if (order < 1 || order > 6) {
-        emit(state.copyWith(
-          priceGaugeError: 'L\'ordre doit être entre 1 et 6',
-        ));
-        return;
-      }
-    }
-
-    emit(state.copyWith(
-      savingPriceGauge: true,
-      priceGaugeError: null,
-      priceGaugeSavedSuccessfully: false,
-    ));
-
-    try {
-      // Sort levels by order before sending to API (API expects sequential order)
-      final sortedLevels = List<PriceLevel>.from(state.priceGauge!.levels)
-        ..sort((a, b) => a.order.compareTo(b.order));
-
-      debugPrint('Saving levels sorted by order: ${sortedLevels.map((l) => 'Order ${l.order}: ${l.name}(${l.minPrice}-${l.maxPrice})').join(', ')}');
-
-      final Either<String, String> result = await _clientRepository.updatePriceGauge(
-        environment: environment,
-        adminUid: adminUid,
-        boostPercentage: state.priceGauge!.boostPercentage,
-        levels: sortedLevels,
-        minPrice: state.priceGauge!.minPrice,
-        maxPrice: state.priceGauge!.maxPrice,
-      );
-
-      result.fold(
-        (String failure) {
-          debugPrint('Failed to save price gauge: $failure');
-          emit(state.copyWith(
-            savingPriceGauge: false,
-            priceGaugeError: failure,
-            priceGaugeSavedSuccessfully: false,
-          ));
-        },
-        (String success) {
-          debugPrint('Price gauge saved successfully: $success');
-          emit(state.copyWith(
-            savingPriceGauge: false,
-            priceGaugeError: null,
-            priceGaugeSavedSuccessfully: true,
-          ));
-        },
-      );
-    } catch (e) {
-      debugPrint('Exception saving price gauge: $e');
-      emit(state.copyWith(
-        savingPriceGauge: false,
-        priceGaugeError: 'Erreur inattendue: ${e.toString()}',
-        priceGaugeSavedSuccessfully: false,
-      ));
-    }
-  }
-
-  /// Reset price gauge saved flag
-  void resetPriceGaugeSavedFlag() {
-    emit(state.copyWith(priceGaugeSavedSuccessfully: false));
-  }
-
-  /// Clear price gauge alerts
-  void clearPriceGaugeAlerts() {
-    emit(state.copyWith(
-      priceGaugeError: null,
-      priceGaugeSavedSuccessfully: false,
     ));
   }
 

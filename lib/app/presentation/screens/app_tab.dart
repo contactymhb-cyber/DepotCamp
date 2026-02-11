@@ -2,15 +2,7 @@ import "package:auto_route/auto_route.dart";
 import "package:depotcamp/app/presentation/router/app_router.gr.dart";
 import "package:flutter/material.dart";
 
-enum AppTab {
-  home,
-  chat,
-  referral,
-  location,
-  mode,
-  notifications,
-  anomaly,
-}
+enum AppTab { home, chat, referral, location, mode, notifications, anomaly }
 
 extension MainTabExtensions on AppTab {
   String get iconAsset => switch (this) {
@@ -60,7 +52,8 @@ extension MainTabExtensions on AppTab {
     AppTab.location => const LocationRoute(),
     AppTab.mode => const ModeRoute(),
     AppTab.notifications => const NotificationsRoute(),
-    AppTab.anomaly => const AnomalyLandingRoute(), // Flat route, manual navigation to report
+    AppTab.anomaly =>
+      const AnomalyLandingRoute(), // Flat route, manual navigation to report
   };
 
   int get tabIndex => switch (this) {

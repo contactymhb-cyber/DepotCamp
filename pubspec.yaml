@@ -2,7 +2,7 @@ name: depotcamp
 description: "A new Flutter project."
 publish_to: "none"
 
-version: 1.9.5+195
+version: 1.9.6+196
 
 environment:
   sdk: ^3.8.1

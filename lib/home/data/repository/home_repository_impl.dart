@@ -7,7 +7,6 @@ import "package:depotcamp/home/data/datasource/home_source_api.dart";
 import "package:depotcamp/home/data/datasource/home_source_firestore.dart";
 import "package:depotcamp/home/domain/entities/chat_message.dart";
 import "package:depotcamp/home/domain/entities/chat_metadata.dart";
-import "package:depotcamp/home/domain/entities/price_gauge.dart";
 import "package:depotcamp/home/domain/repository/home_repository.dart";
 import "package:flutter/foundation.dart";
 
@@ -175,23 +174,4 @@ class HomeRepositoryImpl implements HomeRepository {
     }
   }
 
-  @override
-  Stream<PriceGauge?> watchPriceGauge() {
-    try {
-      return _sourceFirestore.watchPriceGauge();
-    } catch (e) {
-      debugPrint("Error watching price gauge: $e");
-      return Stream.value(null);
-    }
-  }
-
-  @override
-  Future<Either<Failure, String>> boostSellPrice(String uid) async {
-    try {
-      final String result = await _sourceApi.boostSellPrice(uid);
-      return Right(result);
-    } catch (e, st) {
-      return Left(UnknownFailure(message: e.toString(), stacktrace: st));
-    }
-  }
 }

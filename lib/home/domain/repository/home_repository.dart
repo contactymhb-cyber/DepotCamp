@@ -4,7 +4,6 @@ import "package:depotcamp/app/domain/entities/notification_entity.dart";
 import "package:depotcamp/core/domain/entities/failures.dart";
 import "package:depotcamp/home/domain/entities/chat_message.dart";
 import "package:depotcamp/home/domain/entities/chat_metadata.dart";
-import "package:depotcamp/home/domain/entities/price_gauge.dart";
 
 abstract class HomeRepository {
   Stream<Client?> watchClient(String uid);
@@ -61,8 +60,4 @@ abstract class HomeRepository {
     required String notificationId,
     required String clientUid,
   });
-
-  Stream<PriceGauge?> watchPriceGauge();
-
-  Future<Either<Failure, String>> boostSellPrice(String uid);
 }

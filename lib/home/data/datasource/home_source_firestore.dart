@@ -3,8 +3,6 @@ import "package:depotcamp/app/data/models/client_model.dart";
 import "package:depotcamp/app/data/models/notification_model.dart";
 import "package:depotcamp/home/data/models/chat_message_model.dart";
 import "package:depotcamp/home/data/models/chat_metadata_model.dart";
-import "package:depotcamp/home/data/models/price_gauge_model.dart";
-import "package:depotcamp/home/data/models/price_level_model.dart";
 import "package:flutter/foundation.dart";
 
 abstract class HomeSourceFirestore {
@@ -19,8 +17,6 @@ abstract class HomeSourceFirestore {
     required String clientEmail,
     String? vehicleStatus,
   });
-
-  Stream<PriceGaugeModel?> watchPriceGauge();
 }
 
 class HomeSourceFirestoreImpl implements HomeSourceFirestore {
@@ -174,63 +170,4 @@ class HomeSourceFirestoreImpl implements HomeSourceFirestore {
     }
   }
 
-  @override
-  Stream<PriceGaugeModel?> watchPriceGauge() {
-    try {
-      // Watch the main document and levels subcollection simultaneously
-      return _firestore
-          .collection("config")
-          .doc("priceGauge")
-          .snapshots()
-          .asyncMap((DocumentSnapshot<Map<String, dynamic>> docSnapshot) async {
-            if (!docSnapshot.exists || docSnapshot.data() == null) {
-              debugPrint("⚠️ Price gauge configuration not found");
-              return null;
-            }
-
-            try {
-              // Parse main document
-              final PriceGaugeModel gauge = PriceGaugeModel.fromJson(
-                docSnapshot.data()!,
-              );
-
-              // Fetch levels from subcollection
-              final QuerySnapshot<Map<String, dynamic>> levelsSnapshot =
-                  await _firestore
-                      .collection("config")
-                      .doc("priceGauge")
-                      .collection("levels")
-                      .orderBy("order")
-                      .get();
-
-              final List<PriceLevelModel> levels = levelsSnapshot.docs
-                  .map((QueryDocumentSnapshot<Map<String, dynamic>> doc) {
-                    try {
-                      return PriceLevelModel.fromJson(doc.data());
-                    } catch (e) {
-                      debugPrint("Error parsing level ${doc.id}: $e");
-                      return null;
-                    }
-                  })
-                  .whereType<PriceLevelModel>()
-                  .toList();
-
-              debugPrint("📊 Loaded ${levels.length} price levels");
-
-              // Return gauge with levels
-              return gauge.copyWithLevels(levels);
-            } catch (e) {
-              debugPrint("Error parsing price gauge: $e");
-              return null;
-            }
-          })
-          .handleError((error) {
-            debugPrint("Error watching price gauge: $error");
-            return null;
-          });
-    } catch (e) {
-      debugPrint("Error setting up price gauge stream: $e");
-      return Stream.value(null);
-    }
-  }
 }

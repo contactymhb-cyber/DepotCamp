@@ -48,13 +48,6 @@ class HeaderWidget extends StatelessWidget {
                         onTap: () =>
                             context.read<ClientCubit>().selectTab(1),
                       ),
-                      const SizedBox(width: 24),
-                      TabButton(
-                        label: 'Jauge de Prix',
-                        isSelected: state.selectedTabIndex == 2,
-                        onTap: () =>
-                            context.read<ClientCubit>().selectTab(2),
-                      ),
                       const Spacer(),
                       ElevatedButton(
                         onPressed: () => showDialog(

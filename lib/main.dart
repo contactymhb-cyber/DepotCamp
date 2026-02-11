@@ -6,9 +6,9 @@ import "package:depotcamp/app/presentation/notification_service.dart";
 import "package:depotcamp/app/presentation/screens/depot_camp_app.dart";
 import "package:depotcamp/app/presentation/services/analytics_service.dart";
 import "package:depotcamp/app/presentation/services/crashlytics_service.dart";
-import "package:depotcamp/app/presentation/theme/colors_manager.dart";
 import "package:depotcamp/app_dependency_tree.dart";
 import "package:firebase_analytics/firebase_analytics.dart";
+import "package:firebase_app_check/firebase_app_check.dart";
 import "package:firebase_auth/firebase_auth.dart";
 import "package:firebase_core/firebase_core.dart";
 import "package:firebase_crashlytics/firebase_crashlytics.dart";
@@ -42,6 +42,10 @@ Future<void> main() async {
       final FirebaseStorage firebaseStorage = FirebaseStorage.instanceFor(
         app: firebaseApp,
       );
+      final FirebaseAppCheck appCheck = FirebaseAppCheck.instanceFor(
+        app: firebaseApp,
+      );
+      await appCheck.activate();
 
       // Enable automatic data collection
       await firebaseApp.setAutomaticDataCollectionEnabled(true);

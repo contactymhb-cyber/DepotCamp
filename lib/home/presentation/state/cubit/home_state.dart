@@ -3,7 +3,6 @@ import "package:depotcamp/app/domain/entities/notification_entity.dart";
 import "package:depotcamp/chat/domain/entities/attachment_item.dart";
 import "package:depotcamp/home/domain/entities/chat_message.dart";
 import "package:depotcamp/home/domain/entities/chat_metadata.dart";
-import "package:depotcamp/home/domain/entities/price_gauge.dart";
 import "package:freezed_annotation/freezed_annotation.dart";
 
 part "home_state.freezed.dart";
@@ -26,8 +25,6 @@ abstract class HomeState with _$HomeState {
     @Default(false) bool loadingNotifications,
     @Default(<AttachmentItem>[]) List<AttachmentItem> attachmentsBeingUploaded,
     @Default(false) bool pickingAttachment,
-    @Default(null) PriceGauge? priceGauge,
-    @Default(false) bool boostingSellPrice,
   }) = _HomeState;
 
   const HomeState._();

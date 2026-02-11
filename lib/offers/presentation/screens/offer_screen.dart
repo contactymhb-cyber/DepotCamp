@@ -336,6 +336,7 @@ class _OfferScreenState extends State<OfferScreen> {
                                           child:
                                               const CircularProgressIndicator(
                                                 strokeWidth: 2,
+                                                color: Colors.white,
                                               ),
                                         )
                                       : Text(

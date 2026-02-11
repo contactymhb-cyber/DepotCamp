@@ -7,7 +7,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'client_details_content.dart';
 import 'empty_client_widget.dart';
 import 'group_notifications_content.dart';
-import 'price_gauge_content.dart';
 
 class MainContentWidget extends StatefulWidget {
   const MainContentWidget({super.key});
@@ -23,7 +22,6 @@ class _MainContentWidgetState extends State<MainContentWidget> {
     context.read<ClientCubit>().watchClients();
     context.read<ClientCubit>().watchNotifications();
     context.read<ClientCubit>().watchChats();
-    context.read<ClientCubit>().watchPriceGauge();
   }
 
   @override
@@ -59,10 +57,6 @@ class _MainContentWidgetState extends State<MainContentWidget> {
         // Tab 1: Notifications groupées
         else if (state.selectedTabIndex == 1) {
           return const GroupNotificationsContent();
-        }
-        // Tab 2: Jauge de Prix
-        else if (state.selectedTabIndex == 2) {
-          return const PriceGaugeContent();
         }
         // Default
         else {
