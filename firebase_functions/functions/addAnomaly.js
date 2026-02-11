@@ -7,6 +7,7 @@
  * @body {string} clientEmail - The email of the client
  * @body {string} title - The title of the anomaly
  * @body {string} imageUrl - The Firebase Storage URL of the anomaly image
+ * @body {string} severityLevel - The severity level (majeur, moyen, mineur)
  * @body {string} createdBy - The admin email who created the anomaly
  *
  * @returns {Object} Success response with anomaly ID
@@ -42,12 +43,24 @@ exports.addAnomaly = functions.https.onRequest(async (req, res) => {
 
   try {
     // Validate required fields
-    const {clientUid, clientEmail, title, imageUrl, createdBy} = req.body;
+    const {clientUid, clientEmail, title, imageUrl, severityLevel,
+      createdBy} = req.body;
 
-    if (!clientUid || !clientEmail || !title || !imageUrl) {
+    if (!clientUid || !clientEmail || !title || !imageUrl ||
+        !severityLevel) {
       return res.status(400).json({
         error: "Champs manquants",
-        details: "clientUid, clientEmail, title, imageUrl sont requis",
+        details: "clientUid, clientEmail, title, imageUrl, " +
+          "severityLevel sont requis",
+      });
+    }
+
+    // Validate severityLevel
+    const validSeverities = ["majeur", "moyen", "mineur"];
+    if (!validSeverities.includes(severityLevel)) {
+      return res.status(400).json({
+        error: "Niveau de sévérité invalide",
+        details: "severityLevel doit être: majeur, moyen ou mineur",
       });
     }
 
@@ -70,6 +83,7 @@ exports.addAnomaly = functions.https.onRequest(async (req, res) => {
       imageUrl,
       clientEmail,
       clientUid,
+      severityLevel,
       readByClient: false,
       createdAt: admin.firestore.FieldValue.serverTimestamp(),
       createdBy: createdBy || "Admin",

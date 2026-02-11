@@ -22,6 +22,7 @@ class DialogEditAnomaly extends StatefulWidget {
 class _DialogEditAnomalyState extends State<DialogEditAnomaly> {
   final _formKey = GlobalKey<FormState>();
   late TextEditingController _titleController;
+  late String _selectedSeverity;
   final _storageService = StorageService();
 
   Uint8List? _newImageBytes;
@@ -36,6 +37,7 @@ class _DialogEditAnomalyState extends State<DialogEditAnomaly> {
   void initState() {
     super.initState();
     _titleController = TextEditingController(text: widget.anomaly.title);
+    _selectedSeverity = widget.anomaly.severityLevel;
     _setupDragAndDrop();
   }
 
@@ -143,8 +145,9 @@ class _DialogEditAnomalyState extends State<DialogEditAnomaly> {
     // Check if there are changes
     final titleChanged = _titleController.text.trim() != widget.anomaly.title;
     final imageChanged = _newImageBytes != null;
+    final severityChanged = _selectedSeverity != widget.anomaly.severityLevel;
 
-    if (!titleChanged && !imageChanged && !_imageDeleted) {
+    if (!titleChanged && !imageChanged && !_imageDeleted && !severityChanged) {
       setState(() {
         _errorMessage = 'Aucune modification détectée';
       });
@@ -193,6 +196,7 @@ class _DialogEditAnomalyState extends State<DialogEditAnomaly> {
               anomalyId: widget.anomaly.id,
               title: titleChanged ? _titleController.text.trim() : null,
               imageUrl: newImageUrl,
+              severityLevel: severityChanged ? _selectedSeverity : null,
             );
 
         // Close dialog
@@ -250,6 +254,85 @@ class _DialogEditAnomalyState extends State<DialogEditAnomaly> {
                     }
                     return null;
                   },
+                ),
+                const SizedBox(height: 16),
+
+                // Severity level dropdown
+                const Text(
+                  'Niveau de sévérité',
+                  style: TextStyle(fontWeight: FontWeight.w600),
+                ),
+                const SizedBox(height: 8),
+                DropdownButtonFormField<String>(
+                  value: _selectedSeverity,
+                  decoration: InputDecoration(
+                    border: const OutlineInputBorder(),
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 12,
+                    ),
+                    filled: true,
+                    fillColor: _getSeverityColor(_selectedSeverity).withOpacity(0.1),
+                  ),
+                  items: const [
+                    DropdownMenuItem(
+                      value: 'majeur',
+                      child: Row(
+                        children: [
+                          Icon(Icons.warning_rounded, color: Color(0xFFDE6868), size: 20),
+                          SizedBox(width: 8),
+                          Text(
+                            'MAJEUR',
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              color: Color(0xFFDE6868),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    DropdownMenuItem(
+                      value: 'moyen',
+                      child: Row(
+                        children: [
+                          Icon(Icons.error_outline, color: Color(0xFFEFC552), size: 20),
+                          SizedBox(width: 8),
+                          Text(
+                            'MOYEN',
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              color: Color(0xFFEFC552),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    DropdownMenuItem(
+                      value: 'mineur',
+                      child: Row(
+                        children: [
+                          Icon(Icons.info_outline, color: Color(0xFF90C072), size: 20),
+                          SizedBox(width: 8),
+                          Text(
+                            'MINEUR',
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              color: Color(0xFF90C072),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                  onChanged: _isUploading
+                      ? null
+                      : (String? newValue) {
+                          if (newValue != null) {
+                            setState(() {
+                              _selectedSeverity = newValue;
+                            });
+                          }
+                        },
                 ),
                 const SizedBox(height: 16),
 
@@ -457,6 +540,19 @@ class _DialogEditAnomalyState extends State<DialogEditAnomaly> {
         ),
       ],
     );
+  }
+
+  Color _getSeverityColor(String severity) {
+    switch (severity) {
+      case 'majeur':
+        return const Color(0xFFDE6868);
+      case 'moyen':
+        return const Color(0xFFEFC552);
+      case 'mineur':
+        return const Color(0xFF90C072);
+      default:
+        return Colors.grey;
+    }
   }
 }
 

@@ -1116,6 +1116,7 @@ class ClientCubit extends Cubit<ClientState> {
     required Environment environment,
     required String title,
     required String imageUrl,
+    required String severityLevel,
   }) async {
     final selectedClient = state.selectedClient;
     if (selectedClient == null) {
@@ -1150,6 +1151,7 @@ class ClientCubit extends Cubit<ClientState> {
         clientEmail: selectedClient.email,
         title: title,
         imageUrl: imageUrl,
+        severityLevel: severityLevel,
         createdBy: adminEmail,
       );
 
@@ -1189,8 +1191,9 @@ class ClientCubit extends Cubit<ClientState> {
     required String anomalyId,
     String? title,
     String? imageUrl,
+    String? severityLevel,
   }) async {
-    if (title == null && imageUrl == null) {
+    if (title == null && imageUrl == null && severityLevel == null) {
       emit(state.copyWith(
         anomalyError: 'Au moins un champ doit être fourni',
       ));
@@ -1209,6 +1212,7 @@ class ClientCubit extends Cubit<ClientState> {
         anomalyId: anomalyId,
         title: title,
         imageUrl: imageUrl,
+        severityLevel: severityLevel,
       );
 
       result.fold(

@@ -5,6 +5,7 @@ class Anomaly {
   final String clientEmail;
   final String clientUid;
   final bool readByClient;
+  final String severityLevel; // French: "majeur", "moyen", "mineur"
   final DateTime createdAt;
   final String createdBy;
   final DateTime? updatedAt;
@@ -16,6 +17,7 @@ class Anomaly {
     required this.clientEmail,
     required this.clientUid,
     required this.readByClient,
+    this.severityLevel = 'mineur', // Default to minor
     required this.createdAt,
     required this.createdBy,
     this.updatedAt,
@@ -29,6 +31,7 @@ class Anomaly {
       clientEmail: json['clientEmail'] as String,
       clientUid: json['clientUid'] as String,
       readByClient: json['readByClient'] as bool? ?? false,
+      severityLevel: json['severityLevel'] as String? ?? 'mineur',
       createdAt: json['createdAt'] != null
           ? DateTime.parse(json['createdAt'] as String)
           : DateTime.now(),
@@ -47,6 +50,7 @@ class Anomaly {
       'clientEmail': clientEmail,
       'clientUid': clientUid,
       'readByClient': readByClient,
+      'severityLevel': severityLevel,
       'createdAt': createdAt.toIso8601String(),
       'createdBy': createdBy,
       'updatedAt': updatedAt?.toIso8601String(),
@@ -60,6 +64,7 @@ class Anomaly {
     String? clientEmail,
     String? clientUid,
     bool? readByClient,
+    String? severityLevel,
     DateTime? createdAt,
     String? createdBy,
     DateTime? updatedAt,
@@ -71,6 +76,7 @@ class Anomaly {
       clientEmail: clientEmail ?? this.clientEmail,
       clientUid: clientUid ?? this.clientUid,
       readByClient: readByClient ?? this.readByClient,
+      severityLevel: severityLevel ?? this.severityLevel,
       createdAt: createdAt ?? this.createdAt,
       createdBy: createdBy ?? this.createdBy,
       updatedAt: updatedAt ?? this.updatedAt,
@@ -79,7 +85,7 @@ class Anomaly {
 
   @override
   String toString() {
-    return 'Anomaly{id: $id, title: $title, clientEmail: $clientEmail, readByClient: $readByClient, createdAt: $createdAt}';
+    return 'Anomaly{id: $id, title: $title, clientEmail: $clientEmail, readByClient: $readByClient, severityLevel: $severityLevel, createdAt: $createdAt}';
   }
 }
 

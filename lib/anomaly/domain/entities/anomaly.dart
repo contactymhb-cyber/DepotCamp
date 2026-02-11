@@ -1,3 +1,4 @@
+import "package:depotcamp/anomaly/domain/entities/anomaly_severity.dart";
 import "package:equatable/equatable.dart";
 
 /// Represents a vehicle anomaly detected by the workshop
@@ -8,6 +9,7 @@ class Anomaly extends Equatable {
   final String clientEmail;
   final String clientUid;
   final bool readByClient;
+  final AnomalySeverity severityLevel;
   final DateTime createdAt;
   final String? createdBy;
   final DateTime? updatedAt;
@@ -19,6 +21,7 @@ class Anomaly extends Equatable {
     required this.clientEmail,
     required this.clientUid,
     required this.readByClient,
+    this.severityLevel = AnomalySeverity.mineur,
     required this.createdAt,
     this.createdBy,
     this.updatedAt,
@@ -35,6 +38,7 @@ class Anomaly extends Equatable {
         clientEmail,
         clientUid,
         readByClient,
+        severityLevel,
         createdAt,
         createdBy,
         updatedAt,

@@ -1534,6 +1534,7 @@ class ClientRepository {
     required String clientEmail,
     required String title,
     required String imageUrl,
+    required String severityLevel,
     String? createdBy,
   }) async {
     try {
@@ -1544,6 +1545,7 @@ class ClientRepository {
           'clientEmail': clientEmail,
           'title': title,
           'imageUrl': imageUrl,
+          'severityLevel': severityLevel,
           'createdBy': createdBy,
         },
         options: Options(
@@ -1591,15 +1593,17 @@ class ClientRepository {
     required String anomalyId,
     String? title,
     String? imageUrl,
+    String? severityLevel,
   }) async {
     try {
-      if (title == null && imageUrl == null) {
+      if (title == null && imageUrl == null && severityLevel == null) {
         return const Left('Au moins un champ doit être fourni');
       }
 
       final Map<String, dynamic> data = {'anomalyId': anomalyId};
       if (title != null) data['title'] = title;
       if (imageUrl != null) data['imageUrl'] = imageUrl;
+      if (severityLevel != null) data['severityLevel'] = severityLevel;
 
       final Response<Map<String, dynamic>> response = await _dio.post(
         environment.apiUpdateAnomaly,

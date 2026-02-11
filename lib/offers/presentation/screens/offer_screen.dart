@@ -8,6 +8,7 @@ import "package:depotcamp/offers/presentation/state/cubit/offer_state.dart";
 import "package:flutter/material.dart";
 import "package:flutter_bloc/flutter_bloc.dart";
 import "package:flutter_screenutil/flutter_screenutil.dart";
+import "package:google_fonts/google_fonts.dart";
 
 @RoutePage()
 class OfferScreen extends StatefulWidget {
@@ -202,90 +203,95 @@ class _OfferScreenState extends State<OfferScreen> {
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: <Widget>[
-                            // Illustration (handshake in circle)
-                            Container(
-                              padding: const EdgeInsets.all(6),
-                              decoration: BoxDecoration(
-                                color: Colors.black.withAlpha(100),
-                                shape: BoxShape.circle,
-                              ),
-                              child: Container(
-                                padding: const EdgeInsets.all(10),
-                                decoration: BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  border: Border.all(
-                                    color: Colors.white,
-                                    width: 4,
+                            // Price in dark badge with "Nouvelle offre!" inside (Custom bubble shape)
+                            Stack(
+                              clipBehavior: Clip.none,
+                              children: <Widget>[
+                                CustomPaint(
+                                  painter: _OfferBubblePainter(),
+                                  child: Container(
+                                    padding: EdgeInsets.only(
+                                      left: 32.w,
+                                      right: 32.w,
+                                      top: 20.h,
+                                      bottom:
+                                          32.h, // Extra padding for the tail
+                                    ),
+                                    child: Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: <Widget>[
+                                        // "Nouvelle offre !" text
+                                        Text(
+                                          "Nouvelle offre !",
+                                          style: GoogleFonts.oswald(
+                                            fontSize: 24.sp,
+                                            fontWeight: FontWeight.w400,
+                                            color: Colors.white,
+                                          ),
+                                        ),
+                                        SizedBox(height: 8.h),
+                                        // Price
+                                        Text(
+                                          "${offer.price.toStringAsFixed(0)}€",
+                                          style: GoogleFonts.poppins(
+                                            fontSize: 48.sp,
+                                            fontWeight: FontWeight.bold,
+                                            color: Colors.white,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
                                   ),
                                 ),
-                                child: Image.asset(
-                                  "assets/icons/handshake.png",
-                                  width: 56.w,
-                                  height: 56.w,
-                                  fit: BoxFit.contain,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(height: 12),
-                            // Price in dark badge with "Nouvelle offre!" inside (Custom bubble shape)
-                            CustomPaint(
-                              painter: _OfferBubblePainter(),
-                              child: Container(
-                                padding: EdgeInsets.only(
-                                  left: 32.w,
-                                  right: 32.w,
-                                  top: 20.h,
-                                  bottom: 32.h, // Extra padding for the tail
-                                ),
-                                child: Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: <Widget>[
-                                    // "Nouvelle offre !" text
-                                    Text(
-                                      "Nouvelle offre !",
-                                      style: TextStyle(
-                                        fontSize: 24.sp,
-                                        fontFamily: "ArialRounded",
-                                        fontWeight: FontWeight.w900,
-                                        color: Colors.white,
+                                // Illustration (handshake in circle)
+                                Positioned(
+                                  top: -74,
+                                  left: 0,
+                                  right: 0,
+                                  child: Container(
+                                    padding: const EdgeInsets.all(6),
+                                    decoration: BoxDecoration(
+                                      color: Colors.black.withAlpha(100),
+                                      shape: BoxShape.circle,
+                                    ),
+                                    child: Container(
+                                      padding: const EdgeInsets.all(10),
+                                      decoration: BoxDecoration(
+                                        shape: BoxShape.circle,
+                                        border: Border.all(
+                                          color: Colors.white,
+                                          width: 4,
+                                        ),
+                                      ),
+                                      child: Image.asset(
+                                        "assets/icons/handshake.png",
+                                        width: 56.w,
+                                        height: 56.w,
+                                        fit: BoxFit.contain,
                                       ),
                                     ),
-                                    SizedBox(height: 8.h),
-                                    // Price
-                                    Text(
-                                      "${offer.price.toStringAsFixed(0)}€",
-                                      style: TextStyle(
-                                        fontSize: 48.sp,
-                                        fontWeight: FontWeight.bold,
-                                        color: Colors.white,
-                                      ),
-                                    ),
-                                  ],
+                                  ),
                                 ),
-                              ),
+                              ],
                             ),
 
                             SizedBox(height: 16.h),
 
                             // Timer
-                            Container(
-                              margin: const EdgeInsets.only(left: 32),
-                              child: Text(
-                                "Plus que ${_formatDuration(timeRemaining)} pour accepter.",
-                                textAlign: TextAlign.center,
-                                style: TextStyle(
-                                  fontSize: 20.sp,
-                                  fontWeight: FontWeight.w600,
-                                  fontFamily: "ArialRounded",
-                                  color: Colors.white,
-                                  shadows: const <Shadow>[
-                                    Shadow(
-                                      color: Colors.black26,
-                                      blurRadius: 4,
-                                      offset: Offset(0, 1),
-                                    ),
-                                  ],
-                                ),
+                            Text(
+                              "Plus que ${_formatDuration(timeRemaining)} pour accepter.",
+                              textAlign: TextAlign.center,
+                              style: GoogleFonts.oswald(
+                                fontSize: 16.sp,
+                                fontWeight: FontWeight.w600,
+                                color: Colors.white,
+                                shadows: const <Shadow>[
+                                  Shadow(
+                                    color: Colors.black26,
+                                    blurRadius: 4,
+                                    offset: Offset(0, 1),
+                                  ),
+                                ],
                               ),
                             ),
                           ],
@@ -334,10 +340,9 @@ class _OfferScreenState extends State<OfferScreen> {
                                         )
                                       : Text(
                                           "Je décline",
-                                          style: TextStyle(
+                                          style: GoogleFonts.oswald(
                                             fontSize: 26.sp,
-                                            fontFamily: "ArialRounded",
-                                            fontWeight: FontWeight.w900,
+                                            fontWeight: FontWeight.w500,
                                             color: const Color(0xFF8B8B8B),
                                           ),
                                         ),
@@ -378,10 +383,9 @@ class _OfferScreenState extends State<OfferScreen> {
                                         )
                                       : Text(
                                           "J'accepte !",
-                                          style: TextStyle(
+                                          style: GoogleFonts.oswald(
                                             fontSize: 26.sp,
-                                            fontFamily: "ArialRounded",
-                                            fontWeight: FontWeight.w900,
+                                            fontWeight: FontWeight.w500,
                                             color: const Color(0xFF7FA859),
                                           ),
                                         ),

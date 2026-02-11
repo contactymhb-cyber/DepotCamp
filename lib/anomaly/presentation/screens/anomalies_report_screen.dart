@@ -182,9 +182,6 @@ class _AnomaliesReportScreenState extends State<AnomaliesReportScreen> {
                   ),
                 ),
 
-                // Divider (always visible)
-                Divider(height: 1, color: Colors.grey.shade300),
-
                 // Content area (anomalies list)
                 if (_displayedAnomalies.isEmpty)
                   Container(
@@ -194,12 +191,25 @@ class _AnomaliesReportScreenState extends State<AnomaliesReportScreen> {
                 else
                   Column(
                     children: <Widget>[
+                      Container(
+                        height: 4,
+                        margin: const EdgeInsets.symmetric(horizontal: 48),
+                        color: const Color(0xFFEAEAEA),
+                      ),
                       // Anomalies list
-                      ListView.builder(
+                      ListView.separated(
                         shrinkWrap: true,
                         physics: const NeverScrollableScrollPhysics(),
-                        padding: EdgeInsets.only(top: 16.h),
+                        padding: EdgeInsets.zero,
                         itemCount: _displayedAnomalies.length,
+                        separatorBuilder: (BuildContext context, int index) =>
+                            Container(
+                              height: 4,
+                              margin: const EdgeInsets.symmetric(
+                                horizontal: 48,
+                              ),
+                              color: const Color(0xFFEAEAEA),
+                            ),
                         itemBuilder: (BuildContext context, int index) {
                           final Anomaly anomaly = _displayedAnomalies[index];
                           return AnomalyItemWidget(

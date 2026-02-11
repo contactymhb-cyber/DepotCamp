@@ -6,6 +6,7 @@
  * @body {string} anomalyId - The ID of the anomaly to update
  * @body {string} title - The new title (optional)
  * @body {string} imageUrl - The new image URL (optional)
+ * @body {string} severityLevel - The new severity level (optional)
  *
  * @returns {Object} Success response
  */
@@ -40,7 +41,7 @@ exports.updateAnomaly = functions.https.onRequest(async (req, res) => {
 
   try {
     // Validate required fields
-    const {anomalyId, title, imageUrl} = req.body;
+    const {anomalyId, title, imageUrl, severityLevel} = req.body;
 
     if (!anomalyId) {
       return res.status(400).json({
@@ -49,11 +50,22 @@ exports.updateAnomaly = functions.https.onRequest(async (req, res) => {
       });
     }
 
-    if (!title && !imageUrl) {
+    if (!title && !imageUrl && !severityLevel) {
       return res.status(400).json({
         error: "Données insuffisantes",
-        details: "Au moins title ou imageUrl doit être fourni",
+        details: "Au moins title, imageUrl ou severityLevel doit être fourni",
       });
+    }
+
+    // Validate severityLevel if provided
+    if (severityLevel) {
+      const validSeverities = ["majeur", "moyen", "mineur"];
+      if (!validSeverities.includes(severityLevel)) {
+        return res.status(400).json({
+          error: "Niveau de sévérité invalide",
+          details: "severityLevel doit être: majeur, moyen ou mineur",
+        });
+      }
     }
 
     // Get existing anomaly
@@ -80,6 +92,10 @@ exports.updateAnomaly = functions.https.onRequest(async (req, res) => {
 
     if (imageUrl) {
       updateData.imageUrl = imageUrl;
+    }
+
+    if (severityLevel) {
+      updateData.severityLevel = severityLevel;
     }
 
     // Update anomaly

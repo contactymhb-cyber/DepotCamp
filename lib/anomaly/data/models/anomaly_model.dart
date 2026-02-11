@@ -1,5 +1,6 @@
 import "package:cloud_firestore/cloud_firestore.dart";
 import "package:depotcamp/anomaly/domain/entities/anomaly.dart";
+import "package:depotcamp/anomaly/domain/entities/anomaly_severity.dart";
 
 class AnomalyModel extends Anomaly {
   const AnomalyModel({
@@ -9,6 +10,7 @@ class AnomalyModel extends Anomaly {
     required super.clientEmail,
     required super.clientUid,
     required super.readByClient,
+    super.severityLevel = AnomalySeverity.mineur,
     required super.createdAt,
     super.createdBy,
     super.updatedAt,
@@ -25,6 +27,7 @@ class AnomalyModel extends Anomaly {
       clientEmail: data["clientEmail"] as String,
       clientUid: data["clientUid"] as String,
       readByClient: data["readByClient"] as bool? ?? false,
+      severityLevel: AnomalySeverity.fromValue(data["severityLevel"] as String?),
       createdAt: (data["createdAt"] as Timestamp).toDate(),
       createdBy: data["createdBy"] as String?,
       updatedAt: data["updatedAt"] != null
@@ -41,6 +44,7 @@ class AnomalyModel extends Anomaly {
       clientEmail: json["clientEmail"] as String,
       clientUid: json["clientUid"] as String,
       readByClient: json["readByClient"] as bool? ?? false,
+      severityLevel: AnomalySeverity.fromValue(json["severityLevel"] as String?),
       createdAt: DateTime.parse(json["createdAt"] as String),
       createdBy: json["createdBy"] as String?,
       updatedAt: json["updatedAt"] != null
@@ -56,6 +60,7 @@ class AnomalyModel extends Anomaly {
         "clientEmail": clientEmail,
         "clientUid": clientUid,
         "readByClient": readByClient,
+        "severityLevel": severityLevel.value,
         "createdAt": createdAt.toIso8601String(),
         "createdBy": createdBy,
         "updatedAt": updatedAt?.toIso8601String(),

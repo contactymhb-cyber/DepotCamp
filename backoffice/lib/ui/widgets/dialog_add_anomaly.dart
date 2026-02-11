@@ -27,6 +27,7 @@ class _DialogAddAnomalyState extends State<DialogAddAnomaly> {
   
   Uint8List? _imageBytes;
   String? _imageName;
+  String _selectedSeverity = 'mineur'; // Default to minor
   bool _isUploading = false;
   double _uploadProgress = 0.0;
   String? _errorMessage;
@@ -179,6 +180,7 @@ class _DialogAddAnomalyState extends State<DialogAddAnomaly> {
               environment: context.read<Environment>(),
               title: _titleController.text.trim(),
               imageUrl: imageUrl,
+              severityLevel: _selectedSeverity,
             );
 
         // Close dialog
@@ -233,6 +235,91 @@ class _DialogAddAnomalyState extends State<DialogAddAnomaly> {
                     }
                     if (value.trim().length < 3) {
                       return 'Le titre doit contenir au moins 3 caractères';
+                    }
+                    return null;
+                  },
+                ),
+                const SizedBox(height: 16),
+
+                // Severity level dropdown
+                const Text(
+                  'Niveau de sévérité *',
+                  style: TextStyle(fontWeight: FontWeight.w600),
+                ),
+                const SizedBox(height: 8),
+                DropdownButtonFormField<String>(
+                  value: _selectedSeverity,
+                  decoration: InputDecoration(
+                    border: const OutlineInputBorder(),
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 12,
+                    ),
+                    filled: true,
+                    fillColor: _getSeverityColor(_selectedSeverity).withOpacity(0.1),
+                  ),
+                  items: const [
+                    DropdownMenuItem(
+                      value: 'majeur',
+                      child: Row(
+                        children: [
+                          Icon(Icons.warning_rounded, color: Color(0xFFDE6868), size: 20),
+                          SizedBox(width: 8),
+                          Text(
+                            'MAJEUR',
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              color: Color(0xFFDE6868),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    DropdownMenuItem(
+                      value: 'moyen',
+                      child: Row(
+                        children: [
+                          Icon(Icons.error_outline, color: Color(0xFFEFC552), size: 20),
+                          SizedBox(width: 8),
+                          Text(
+                            'MOYEN',
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              color: Color(0xFFEFC552),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    DropdownMenuItem(
+                      value: 'mineur',
+                      child: Row(
+                        children: [
+                          Icon(Icons.info_outline, color: Color(0xFF90C072), size: 20),
+                          SizedBox(width: 8),
+                          Text(
+                            'MINEUR',
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              color: Color(0xFF90C072),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                  onChanged: _isUploading
+                      ? null
+                      : (String? newValue) {
+                          if (newValue != null) {
+                            setState(() {
+                              _selectedSeverity = newValue;
+                            });
+                          }
+                        },
+                  validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return 'Veuillez sélectionner un niveau de sévérité';
                     }
                     return null;
                   },
@@ -398,6 +485,19 @@ class _DialogAddAnomalyState extends State<DialogAddAnomaly> {
         ),
       ],
     );
+  }
+
+  Color _getSeverityColor(String severity) {
+    switch (severity) {
+      case 'majeur':
+        return const Color(0xFFDE6868);
+      case 'moyen':
+        return const Color(0xFFEFC552);
+      case 'mineur':
+        return const Color(0xFF90C072);
+      default:
+        return Colors.grey;
+    }
   }
 }
 
