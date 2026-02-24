@@ -9,8 +9,8 @@ Il existe **deux versions** :
 
 | Version | Utilisation | URL |
 |---------|-------------|-----|
-| **Production (PROD)** | Version officielle — données réelles de vos clients | https://bymycamp.fr/backoffice/ |
-| **Développement (DEV)** | Version de test — données de test uniquement | https://bymycamp.fr/backoffice-dev/ |
+| **Production (PROD)** | Version officielle — données réelles de vos clients | http://87.106.23.135/backoffice/ |
+| **Développement (DEV)** | Version de test — données de test uniquement | http://87.106.23.135/backoffice-dev/ |
 
 > ⚠️ **Important :** Utilisez toujours la version **PROD** pour gérer vos vraies données.  
 > La version **DEV** est réservée aux tests techniques.
@@ -21,7 +21,7 @@ Il existe **deux versions** :
 
 ### 🟢 Version PRODUCTION
 
-**URL :** [https://bymycamp.fr/backoffice/](https://bymycamp.fr/backoffice/)
+**URL :** [http://87.106.23.135/backoffice/](http://87.106.23.135/backoffice/)
 
 | Champ | Valeur |
 |-------|--------|
@@ -32,7 +32,7 @@ Il existe **deux versions** :
 
 ### 🔵 Version DÉVELOPPEMENT (DEV)
 
-**URL :** [https://bymycamp.fr/backoffice-dev/](https://bymycamp.fr/backoffice-dev/)
+**URL :** [http://87.106.23.135/backoffice-dev/](http://87.106.23.135/backoffice-dev/)
 
 | Champ | Valeur |
 |-------|--------|
