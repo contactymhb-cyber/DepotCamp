@@ -1,4 +1,7 @@
 {
+  "functions": {
+    "source": "firebase_functions/functions"
+  },
   "firestore": {
     "rules": "docs/generated/firestore-rules-FIXED-v2.rules"
   },
