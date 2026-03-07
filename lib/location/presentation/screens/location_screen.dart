@@ -52,7 +52,7 @@ class _LocationScreenState extends State<LocationScreen> {
             child: Text(
               "Dans cette fonctionnalité, vous êtes au courant en temps"
               " (quasi) réel de la localisation de votre véhicule. "
-              "Un accident, un passage au contrôle technique ? "
+              "Une vidange, un passage au contrôle technique ? "
               "Nous mettons à jour automatiquement la situation "
               "géographique de votre véhicule !",
               style: CustomTextStyles.font14GreyRegular.copyWith(

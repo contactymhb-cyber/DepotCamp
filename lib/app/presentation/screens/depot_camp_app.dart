@@ -1,6 +1,8 @@
 import "package:depotcamp/anomaly/presentation/state/cubit/anomaly_cubit.dart";
+import "package:depotcamp/app/domain/usecases/get_app_config.dart";
 import "package:depotcamp/app/presentation/router/app_router.dart";
 import "package:depotcamp/app/presentation/services/analytics_service.dart";
+import "package:depotcamp/app/presentation/state/app_config_cubit.dart";
 import "package:depotcamp/app/presentation/theme/colors_manager.dart";
 import "package:depotcamp/app_dependency_tree.dart";
 import "package:depotcamp/home/presentation/state/cubit/home_cubit.dart";
@@ -154,6 +156,11 @@ class _DepotCampAppState extends State<DepotCampApp> {
         ),
         BlocProvider<OfferCubit>(
           create: (BuildContext context) => getIt<OfferCubit>(),
+        ),
+        BlocProvider<AppConfigCubit>(
+          create: (BuildContext context) => AppConfigCubit(
+            useCaseGetAppConfig: getIt<UseCaseGetAppConfig>(),
+          ),
         ),
       ],
       child: ScreenUtilInit(

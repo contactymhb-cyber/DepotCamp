@@ -385,7 +385,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: <Widget>[
                             Text(
-                              "Papototons un peu :)",
+                              "Papotons un peu :)",
                               style: CustomTextStyles.font28MainBlueBold
                                   .copyWith(
                                     color: const Color(0xFF596B96),

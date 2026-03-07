@@ -1,4 +1,5 @@
 import "package:dartz/dartz.dart";
+import "package:depotcamp/app/domain/entities/app_config.dart";
 import "package:depotcamp/app/domain/entities/app_version.dart";
 import "package:depotcamp/core/domain/entities/failures.dart";
 
@@ -11,4 +12,6 @@ abstract class AppRepository {
   });
 
   Future<Either<Failure, AppVersion>> getAppVersion();
+
+  Future<Either<Failure, AppConfig>> getAppConfig();
 }

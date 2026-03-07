@@ -1,5 +1,6 @@
 import "package:auto_route/auto_route.dart";
 import "package:depotcamp/app/presentation/router/app_router.gr.dart";
+import "package:depotcamp/app/presentation/state/app_config_cubit.dart";
 import "package:depotcamp/app_dependency_tree.dart";
 import "package:depotcamp/login/presentation/state/cubit/auth_cubit.dart";
 import "package:depotcamp/offers/domain/entities/offer.dart";
@@ -26,14 +27,19 @@ class _SplashScreenState extends State<SplashScreen> {
     // Run after first frame
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       final AuthCubit authCubit = context.read<AuthCubit>();
+      final AppConfigCubit appConfigCubit = context.read<AppConfigCubit>();
 
-      // Delay for splash animation
-      await Future.delayed(const Duration(seconds: 3));
+      // Load app config (fetch drawer image URL) concurrently with the splash delay
+      await Future.wait<void>(<Future<void>>[
+        Future<void>.delayed(const Duration(seconds: 3)),
+        appConfigCubit.loadAppConfig(),
+      ]);
 
       // Check authentication
       authCubit.checkAuth();
     });
   }
+
 
   @override
   Widget build(BuildContext context) => Scaffold(

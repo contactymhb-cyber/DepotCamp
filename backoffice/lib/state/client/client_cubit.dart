@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:developer' as developer;
 
 import 'package:dartz/dartz.dart';
-import 'package:depotcamp_backoffice/environment.dart';
 import 'package:depotcamp_backoffice/repository/admin_repository.dart';
 import 'package:depotcamp_backoffice/repository/anomaly.dart' as repo;
 import 'package:depotcamp_backoffice/repository/attachment_item.dart';
@@ -11,7 +10,8 @@ import 'package:depotcamp_backoffice/repository/chat_conversation.dart';
 import 'package:depotcamp_backoffice/repository/client.dart';
 import 'package:depotcamp_backoffice/repository/notification.dart' as repo;
 import 'package:depotcamp_backoffice/repository/offer.dart' as repo;
-import 'package:depotcamp_backoffice/repository/scheduled_notification.dart' as repo;
+import 'package:depotcamp_backoffice/repository/scheduled_notification.dart'
+    as repo;
 import 'package:depotcamp_backoffice/services/file_picker_service.dart';
 import 'package:depotcamp_backoffice/services/storage_service.dart';
 import 'package:depotcamp_backoffice/services/video_thumbnail_generator.dart';
@@ -22,6 +22,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:uuid/uuid.dart';
 
+import '../../environment.dart';
 import 'client_state.dart';
 
 class ClientCubit extends Cubit<ClientState> {
@@ -41,6 +42,7 @@ class ClientCubit extends Cubit<ClientState> {
     await _subscriptionClients?.cancel();
     await _subscriptionNotifications?.cancel();
     await _chatsSubscription?.cancel();
+    await _appConfigSubscription?.cancel();
     await super.close();
   }
 
@@ -118,18 +120,20 @@ class ClientCubit extends Cubit<ClientState> {
         selectedTabIndex: 0,
       ),
     );
-    
+
     // Immediately mark chat as read when selecting a client with unread messages
-    if (selectedChat != null && 
+    if (selectedChat != null &&
         selectedChat.metadata.unreadCountForSupport > 0) {
       // Small delay to ensure UI has updated
       await Future.delayed(const Duration(milliseconds: 100));
-      
+
       // Get environment from the context where this is called
       // This will be called from the UI, so environment should be available
       try {
         // The mark as read will be called from the UI layer with proper environment
-        debugPrint('Client selected with ${selectedChat.metadata.unreadCountForSupport} unread messages');
+        debugPrint(
+          'Client selected with ${selectedChat.metadata.unreadCountForSupport} unread messages',
+        );
       } catch (e) {
         debugPrint('Error in selectClient: $e');
       }
@@ -189,7 +193,8 @@ class ClientCubit extends Cubit<ClientState> {
       isModeTestEtancheite:
           isModeTestEtancheite ?? state.selectedClient!.isModeTestEtancheite,
       lockNonScheduledVisitors:
-          lockNonScheduledVisitors ?? state.selectedClient!.lockNonScheduledVisitors,
+          lockNonScheduledVisitors ??
+          state.selectedClient!.lockNonScheduledVisitors,
       referralPlate1: referralPlate1 ?? state.selectedClient!.referralPlate1,
       referralPlate2: referralPlate2 ?? state.selectedClient!.referralPlate2,
       referralPlate3: referralPlate3 ?? state.selectedClient!.referralPlate3,
@@ -430,11 +435,15 @@ class ClientCubit extends Cubit<ClientState> {
 
     // Skip if already read (no unread messages)
     if (unreadCount == 0) {
-      debugPrint('markChatAsReadBySupport: Chat already read (0 unread messages)');
+      debugPrint(
+        'markChatAsReadBySupport: Chat already read (0 unread messages)',
+      );
       return;
     }
 
-    debugPrint('markChatAsReadBySupport: Marking chat $clientUid as read ($unreadCount unread messages)');
+    debugPrint(
+      'markChatAsReadBySupport: Marking chat $clientUid as read ($unreadCount unread messages)',
+    );
 
     try {
       final Either<String, String> result = await _clientRepository
@@ -466,7 +475,9 @@ class ClientCubit extends Cubit<ClientState> {
     required Environment environment,
   }) async {
     // Prevent concurrent sends or sending without a selected client
-    if (state.selectedClient == null || message.isEmpty || state.sendingChatMessage) {
+    if (state.selectedClient == null ||
+        message.isEmpty ||
+        state.sendingChatMessage) {
       return;
     }
     emit(state.copyWith(sendingChatMessage: true));
@@ -474,7 +485,9 @@ class ClientCubit extends Cubit<ClientState> {
       final result = await _clientRepository.sendMessage(
         environment: environment,
         isSenderClient: false,
-        clientUid: state.selectedClient!.id, // Use selectedClient.id instead of selectedChat
+        clientUid: state
+            .selectedClient!
+            .id, // Use selectedClient.id instead of selectedChat
         message: message,
       );
       result.fold(
@@ -522,12 +535,15 @@ class ClientCubit extends Cubit<ClientState> {
   /// Pick files and show preview dialog
   Future<void> pickAndShowAttachmentPreview(BuildContext context) async {
     debugPrint('=== pickAndShowAttachmentPreview called ===');
-    
+
     if (state.selectedClient == null || state.selectedChat == null) {
       debugPrint('No client or chat selected');
-      emit(state.copyWith(
-        alertFailure: 'Veuillez sélectionner un client pour envoyer des fichiers',
-      ));
+      emit(
+        state.copyWith(
+          alertFailure:
+              'Veuillez sélectionner un client pour envoyer des fichiers',
+        ),
+      );
       return;
     }
 
@@ -551,11 +567,16 @@ class ClientCubit extends Cubit<ClientState> {
       }
 
       if (attachments.isEmpty) {
-        debugPrint('No valid attachments created - all files were filtered out');
-        emit(state.copyWith(
-          alertFailure: 'Aucun fichier valide. Vérifiez la console pour plus de détails.',
-        ));
-        
+        debugPrint(
+          'No valid attachments created - all files were filtered out',
+        );
+        emit(
+          state.copyWith(
+            alertFailure:
+                'Aucun fichier valide. Vérifiez la console pour plus de détails.',
+          ),
+        );
+
         // Show debug dialog
         if (context.mounted) {
           showDialog(
@@ -581,7 +602,9 @@ class ClientCubit extends Cubit<ClientState> {
         return;
       }
 
-      debugPrint('Files selected: ${attachments.map((a) => a.fileName).join(", ")}');
+      debugPrint(
+        'Files selected: ${attachments.map((a) => a.fileName).join(", ")}',
+      );
       debugPrint('Context mounted: ${context.mounted}');
 
       // Show preview dialog
@@ -602,15 +625,15 @@ class ClientCubit extends Cubit<ClientState> {
         debugPrint('Preview dialog closed');
       } else {
         debugPrint('Context not mounted, cannot show dialog');
-        emit(state.copyWith(
-          alertFailure: 'Erreur: contexte non disponible',
-        ));
+        emit(state.copyWith(alertFailure: 'Erreur: contexte non disponible'));
       }
     } catch (e, stackTrace) {
-      emit(state.copyWith(
-        pickingAttachment: false,
-        alertFailure: 'Erreur lors de la sélection des fichiers: $e',
-      ));
+      emit(
+        state.copyWith(
+          pickingAttachment: false,
+          alertFailure: 'Erreur lors de la sélection des fichiers: $e',
+        ),
+      );
       debugPrint('Error picking attachment: $e');
       debugPrint('Stack trace: $stackTrace');
     }
@@ -629,21 +652,20 @@ class ClientCubit extends Cubit<ClientState> {
 
     for (int i = 0; i < attachments.length; i++) {
       final attachment = attachments[i];
-      
+
       try {
         // For single attachment, use the caption. For multiple, no caption
         final messageCaption = attachments.length == 1 ? caption : null;
-        
+
         // Add to uploading list with caption
-        emit(state.copyWith(
-          attachmentsBeingUploaded: [
-            ...state.attachmentsBeingUploaded,
-            attachment.copyWith(
-              isUploading: true,
-              caption: messageCaption,
-            ),
-          ],
-        ));
+        emit(
+          state.copyWith(
+            attachmentsBeingUploaded: [
+              ...state.attachmentsBeingUploaded,
+              attachment.copyWith(isUploading: true, caption: messageCaption),
+            ],
+          ),
+        );
 
         // Upload file to Firebase Storage
         final result = await _uploadAttachment(
@@ -674,11 +696,13 @@ class ClientCubit extends Cubit<ClientState> {
         );
 
         // Remove from uploading list
-        emit(state.copyWith(
-          attachmentsBeingUploaded: state.attachmentsBeingUploaded
-              .where((a) => a.id != attachment.id)
-              .toList(),
-        ));
+        emit(
+          state.copyWith(
+            attachmentsBeingUploaded: state.attachmentsBeingUploaded
+                .where((a) => a.id != attachment.id)
+                .toList(),
+          ),
+        );
       } catch (e) {
         debugPrint('Error sending attachment: $e');
         _updateAttachmentProgress(
@@ -769,8 +793,7 @@ class ClientCubit extends Cubit<ClientState> {
       }
 
       // Upload thumbnail
-      final remotePath =
-          'chats/$clientUid/$messageId/thumbnail_$messageId.jpg';
+      final remotePath = 'chats/$clientUid/$messageId/thumbnail_$messageId.jpg';
       final thumbnailUrl = await _storageService.uploadFile(
         localPath: thumbnailPath,
         remotePath: remotePath,
@@ -795,11 +818,10 @@ class ClientCubit extends Cubit<ClientState> {
   ) async {
     try {
       debugPrint('Generating thumbnail from web video...');
-      
+
       // Generate thumbnail from video bytes
-      final thumbnailBytes = await VideoThumbnailGenerator.generateThumbnailFromBytes(
-        videoBytes,
-      );
+      final thumbnailBytes =
+          await VideoThumbnailGenerator.generateThumbnailFromBytes(videoBytes);
 
       if (thumbnailBytes == null) {
         debugPrint('Failed to generate thumbnail');
@@ -809,8 +831,7 @@ class ClientCubit extends Cubit<ClientState> {
       debugPrint('Thumbnail generated: ${thumbnailBytes.length} bytes');
 
       // Upload thumbnail
-      final remotePath =
-          'chats/$clientUid/$messageId/thumbnail_$messageId.jpg';
+      final remotePath = 'chats/$clientUid/$messageId/thumbnail_$messageId.jpg';
       final thumbnailUrl = await _storageService.uploadBytes(
         bytes: thumbnailBytes,
         remotePath: remotePath,
@@ -841,7 +862,9 @@ class ClientCubit extends Cubit<ClientState> {
     final result = await _clientRepository.sendMessage(
       environment: environment,
       isSenderClient: false,
-      clientUid: state.selectedClient!.id, // Use selectedClient.id instead of selectedChat
+      clientUid: state
+          .selectedClient!
+          .id, // Use selectedClient.id instead of selectedChat
       message: caption ?? '',
       type: type,
       attachmentUrl: attachmentUrl,
@@ -888,12 +911,14 @@ class ClientCubit extends Cubit<ClientState> {
   /// Cancel attachment upload
   void cancelAttachmentUpload(String attachmentId) {
     _storageService.cancelUpload(attachmentId);
-    
-    emit(state.copyWith(
-      attachmentsBeingUploaded: state.attachmentsBeingUploaded
-          .where((a) => a.id != attachmentId)
-          .toList(),
-    ));
+
+    emit(
+      state.copyWith(
+        attachmentsBeingUploaded: state.attachmentsBeingUploaded
+            .where((a) => a.id != attachmentId)
+            .toList(),
+      ),
+    );
   }
 
   // ==================== ANOMALY METHODS ====================
@@ -906,10 +931,7 @@ class ClientCubit extends Cubit<ClientState> {
       return;
     }
 
-    emit(state.copyWith(
-      loadingAnomalies: true,
-      anomalyError: null,
-    ));
+    emit(state.copyWith(loadingAnomalies: true, anomalyError: null));
 
     try {
       final result = await _clientRepository.getClientAnomalies(
@@ -920,28 +942,34 @@ class ClientCubit extends Cubit<ClientState> {
       result.fold(
         (String failure) {
           debugPrint('Failed to fetch anomalies: $failure');
-          emit(state.copyWith(
-            loadingAnomalies: false,
-            anomalyError: failure,
-            anomalies: [],
-          ));
+          emit(
+            state.copyWith(
+              loadingAnomalies: false,
+              anomalyError: failure,
+              anomalies: [],
+            ),
+          );
         },
         (List<repo.Anomaly> anomalies) {
           debugPrint('Fetched ${anomalies.length} anomalies');
-          emit(state.copyWith(
-            loadingAnomalies: false,
-            anomalyError: null,
-            anomalies: anomalies,
-          ));
+          emit(
+            state.copyWith(
+              loadingAnomalies: false,
+              anomalyError: null,
+              anomalies: anomalies,
+            ),
+          );
         },
       );
     } catch (e) {
       debugPrint('Exception fetching anomalies: $e');
-      emit(state.copyWith(
-        loadingAnomalies: false,
-        anomalyError: 'Erreur inattendue: ${e.toString()}',
-        anomalies: [],
-      ));
+      emit(
+        state.copyWith(
+          loadingAnomalies: false,
+          anomalyError: 'Erreur inattendue: ${e.toString()}',
+          anomalies: [],
+        ),
+      );
     }
   }
 
@@ -955,25 +983,28 @@ class ClientCubit extends Cubit<ClientState> {
     final selectedClient = state.selectedClient;
     if (selectedClient == null) {
       debugPrint('Cannot add anomaly: No client selected');
-      emit(state.copyWith(
-        anomalyError: 'Aucun client sélectionné',
-      ));
+      emit(state.copyWith(anomalyError: 'Aucun client sélectionné'));
       return;
     }
 
     // Check if client has reached max anomalies
     if (state.anomalies.length >= 20) {
-      emit(state.copyWith(
-        anomalyError: 'Le client a atteint la limite maximale de 20 anomalies',
-      ));
+      emit(
+        state.copyWith(
+          anomalyError:
+              'Le client a atteint la limite maximale de 20 anomalies',
+        ),
+      );
       return;
     }
 
-    emit(state.copyWith(
-      addingAnomaly: true,
-      anomalyError: null,
-      anomalyOperationSuccess: false,
-    ));
+    emit(
+      state.copyWith(
+        addingAnomaly: true,
+        anomalyError: null,
+        anomalyOperationSuccess: false,
+      ),
+    );
 
     try {
       // Get current admin email
@@ -992,30 +1023,36 @@ class ClientCubit extends Cubit<ClientState> {
       result.fold(
         (String failure) {
           debugPrint('Failed to add anomaly: $failure');
-          emit(state.copyWith(
-            addingAnomaly: false,
-            anomalyError: failure,
-            anomalyOperationSuccess: false,
-          ));
+          emit(
+            state.copyWith(
+              addingAnomaly: false,
+              anomalyError: failure,
+              anomalyOperationSuccess: false,
+            ),
+          );
         },
         (String success) {
           debugPrint('Anomaly added successfully: $success');
-          emit(state.copyWith(
-            addingAnomaly: false,
-            anomalyError: null,
-            anomalyOperationSuccess: true,
-          ));
+          emit(
+            state.copyWith(
+              addingAnomaly: false,
+              anomalyError: null,
+              anomalyOperationSuccess: true,
+            ),
+          );
           // Refresh anomalies list
           fetchAnomalies(environment);
         },
       );
     } catch (e) {
       debugPrint('Exception adding anomaly: $e');
-      emit(state.copyWith(
-        addingAnomaly: false,
-        anomalyError: 'Erreur inattendue: ${e.toString()}',
-        anomalyOperationSuccess: false,
-      ));
+      emit(
+        state.copyWith(
+          addingAnomaly: false,
+          anomalyError: 'Erreur inattendue: ${e.toString()}',
+          anomalyOperationSuccess: false,
+        ),
+      );
     }
   }
 
@@ -1028,17 +1065,17 @@ class ClientCubit extends Cubit<ClientState> {
     String? severityLevel,
   }) async {
     if (title == null && imageUrl == null && severityLevel == null) {
-      emit(state.copyWith(
-        anomalyError: 'Au moins un champ doit être fourni',
-      ));
+      emit(state.copyWith(anomalyError: 'Au moins un champ doit être fourni'));
       return;
     }
 
-    emit(state.copyWith(
-      updatingAnomaly: true,
-      anomalyError: null,
-      anomalyOperationSuccess: false,
-    ));
+    emit(
+      state.copyWith(
+        updatingAnomaly: true,
+        anomalyError: null,
+        anomalyOperationSuccess: false,
+      ),
+    );
 
     try {
       final result = await _clientRepository.updateAnomaly(
@@ -1052,30 +1089,36 @@ class ClientCubit extends Cubit<ClientState> {
       result.fold(
         (String failure) {
           debugPrint('Failed to update anomaly: $failure');
-          emit(state.copyWith(
-            updatingAnomaly: false,
-            anomalyError: failure,
-            anomalyOperationSuccess: false,
-          ));
+          emit(
+            state.copyWith(
+              updatingAnomaly: false,
+              anomalyError: failure,
+              anomalyOperationSuccess: false,
+            ),
+          );
         },
         (String success) {
           debugPrint('Anomaly updated successfully: $success');
-          emit(state.copyWith(
-            updatingAnomaly: false,
-            anomalyError: null,
-            anomalyOperationSuccess: true,
-          ));
+          emit(
+            state.copyWith(
+              updatingAnomaly: false,
+              anomalyError: null,
+              anomalyOperationSuccess: true,
+            ),
+          );
           // Refresh anomalies list
           fetchAnomalies(environment);
         },
       );
     } catch (e) {
       debugPrint('Exception updating anomaly: $e');
-      emit(state.copyWith(
-        updatingAnomaly: false,
-        anomalyError: 'Erreur inattendue: ${e.toString()}',
-        anomalyOperationSuccess: false,
-      ));
+      emit(
+        state.copyWith(
+          updatingAnomaly: false,
+          anomalyError: 'Erreur inattendue: ${e.toString()}',
+          anomalyOperationSuccess: false,
+        ),
+      );
     }
   }
 
@@ -1084,11 +1127,13 @@ class ClientCubit extends Cubit<ClientState> {
     required Environment environment,
     required String anomalyId,
   }) async {
-    emit(state.copyWith(
-      deletingAnomaly: true,
-      anomalyError: null,
-      anomalyOperationSuccess: false,
-    ));
+    emit(
+      state.copyWith(
+        deletingAnomaly: true,
+        anomalyError: null,
+        anomalyOperationSuccess: false,
+      ),
+    );
 
     try {
       final result = await _clientRepository.deleteAnomaly(
@@ -1099,39 +1144,42 @@ class ClientCubit extends Cubit<ClientState> {
       result.fold(
         (String failure) {
           debugPrint('Failed to delete anomaly: $failure');
-          emit(state.copyWith(
-            deletingAnomaly: false,
-            anomalyError: failure,
-            anomalyOperationSuccess: false,
-          ));
+          emit(
+            state.copyWith(
+              deletingAnomaly: false,
+              anomalyError: failure,
+              anomalyOperationSuccess: false,
+            ),
+          );
         },
         (String success) {
           debugPrint('Anomaly deleted successfully: $success');
-          emit(state.copyWith(
-            deletingAnomaly: false,
-            anomalyError: null,
-            anomalyOperationSuccess: true,
-          ));
+          emit(
+            state.copyWith(
+              deletingAnomaly: false,
+              anomalyError: null,
+              anomalyOperationSuccess: true,
+            ),
+          );
           // Refresh anomalies list
           fetchAnomalies(environment);
         },
       );
     } catch (e) {
       debugPrint('Exception deleting anomaly: $e');
-      emit(state.copyWith(
-        deletingAnomaly: false,
-        anomalyError: 'Erreur inattendue: ${e.toString()}',
-        anomalyOperationSuccess: false,
-      ));
+      emit(
+        state.copyWith(
+          deletingAnomaly: false,
+          anomalyError: 'Erreur inattendue: ${e.toString()}',
+          anomalyOperationSuccess: false,
+        ),
+      );
     }
   }
 
   /// Clear anomaly operation flags
   void clearAnomalyOperationFlags() {
-    emit(state.copyWith(
-      anomalyError: null,
-      anomalyOperationSuccess: false,
-    ));
+    emit(state.copyWith(anomalyError: null, anomalyOperationSuccess: false));
   }
 
   // ==================== OFFER METHODS ====================
@@ -1144,10 +1192,7 @@ class ClientCubit extends Cubit<ClientState> {
       return;
     }
 
-    emit(state.copyWith(
-      loadingOffers: true,
-      offerError: null,
-    ));
+    emit(state.copyWith(loadingOffers: true, offerError: null));
 
     try {
       final result = await _clientRepository.getAllClientOffers(
@@ -1158,28 +1203,34 @@ class ClientCubit extends Cubit<ClientState> {
       result.fold(
         (String failure) {
           debugPrint('Failed to fetch offers: $failure');
-          emit(state.copyWith(
-            loadingOffers: false,
-            offerError: failure,
-            offers: [],
-          ));
+          emit(
+            state.copyWith(
+              loadingOffers: false,
+              offerError: failure,
+              offers: [],
+            ),
+          );
         },
         (List<repo.Offer> offers) {
           debugPrint('Fetched ${offers.length} offers');
-          emit(state.copyWith(
-            loadingOffers: false,
-            offerError: null,
-            offers: offers,
-          ));
+          emit(
+            state.copyWith(
+              loadingOffers: false,
+              offerError: null,
+              offers: offers,
+            ),
+          );
         },
       );
     } catch (e) {
       debugPrint('Exception fetching offers: $e');
-      emit(state.copyWith(
-        loadingOffers: false,
-        offerError: 'Erreur inattendue: ${e.toString()}',
-        offers: [],
-      ));
+      emit(
+        state.copyWith(
+          loadingOffers: false,
+          offerError: 'Erreur inattendue: ${e.toString()}',
+          offers: [],
+        ),
+      );
     }
   }
 
@@ -1194,9 +1245,7 @@ class ClientCubit extends Cubit<ClientState> {
     final selectedClient = state.selectedClient;
     if (selectedClient == null) {
       debugPrint('Cannot create offer: No client selected');
-      emit(state.copyWith(
-        offerError: 'Aucun client sélectionné',
-      ));
+      emit(state.copyWith(offerError: 'Aucun client sélectionné'));
       return;
     }
 
@@ -1204,19 +1253,23 @@ class ClientCubit extends Cubit<ClientState> {
     final activePendingCount = state.offers
         .where((offer) => offer.status == 'pending' || offer.status == 'active')
         .length;
-    
+
     if (activePendingCount >= 6) {
-      emit(state.copyWith(
-        offerError: 'Le client a déjà 6 offres actives/en attente',
-      ));
+      emit(
+        state.copyWith(
+          offerError: 'Le client a déjà 6 offres actives/en attente',
+        ),
+      );
       return;
     }
 
-    emit(state.copyWith(
-      creatingOffer: true,
-      offerError: null,
-      offerOperationSuccess: false,
-    ));
+    emit(
+      state.copyWith(
+        creatingOffer: true,
+        offerError: null,
+        offerOperationSuccess: false,
+      ),
+    );
 
     try {
       final result = await _clientRepository.createOffer(
@@ -1231,30 +1284,36 @@ class ClientCubit extends Cubit<ClientState> {
       result.fold(
         (String failure) {
           debugPrint('Failed to create offer: $failure');
-          emit(state.copyWith(
-            creatingOffer: false,
-            offerError: failure,
-            offerOperationSuccess: false,
-          ));
+          emit(
+            state.copyWith(
+              creatingOffer: false,
+              offerError: failure,
+              offerOperationSuccess: false,
+            ),
+          );
         },
         (String offerId) {
           debugPrint('Offer created successfully: $offerId');
-          emit(state.copyWith(
-            creatingOffer: false,
-            offerError: null,
-            offerOperationSuccess: true,
-          ));
+          emit(
+            state.copyWith(
+              creatingOffer: false,
+              offerError: null,
+              offerOperationSuccess: true,
+            ),
+          );
           // Refresh offers list
           fetchOffers(environment);
         },
       );
     } catch (e) {
       debugPrint('Exception creating offer: $e');
-      emit(state.copyWith(
-        creatingOffer: false,
-        offerError: 'Erreur inattendue: ${e.toString()}',
-        offerOperationSuccess: false,
-      ));
+      emit(
+        state.copyWith(
+          creatingOffer: false,
+          offerError: 'Erreur inattendue: ${e.toString()}',
+          offerOperationSuccess: false,
+        ),
+      );
     }
   }
 
@@ -1274,11 +1333,13 @@ class ClientCubit extends Cubit<ClientState> {
       return;
     }
 
-    emit(state.copyWith(
-      creatingOffer: true,
-      offerError: null,
-      offerOperationSuccess: false,
-    ));
+    emit(
+      state.copyWith(
+        creatingOffer: true,
+        offerError: null,
+        offerOperationSuccess: false,
+      ),
+    );
 
     try {
       final result = await _clientRepository.updateOffer(
@@ -1294,30 +1355,36 @@ class ClientCubit extends Cubit<ClientState> {
       result.fold(
         (String failure) {
           debugPrint('Failed to update offer: $failure');
-          emit(state.copyWith(
-            creatingOffer: false,
-            offerError: failure,
-            offerOperationSuccess: false,
-          ));
+          emit(
+            state.copyWith(
+              creatingOffer: false,
+              offerError: failure,
+              offerOperationSuccess: false,
+            ),
+          );
         },
         (String offerId) {
           debugPrint('Offer updated successfully: $offerId');
-          emit(state.copyWith(
-            creatingOffer: false,
-            offerError: null,
-            offerOperationSuccess: true,
-          ));
+          emit(
+            state.copyWith(
+              creatingOffer: false,
+              offerError: null,
+              offerOperationSuccess: true,
+            ),
+          );
           // Refresh offers list
           fetchOffers(environment);
         },
       );
     } catch (e) {
       debugPrint('Exception updating offer: $e');
-      emit(state.copyWith(
-        creatingOffer: false,
-        offerError: 'Erreur inattendue: ${e.toString()}',
-        offerOperationSuccess: false,
-      ));
+      emit(
+        state.copyWith(
+          creatingOffer: false,
+          offerError: 'Erreur inattendue: ${e.toString()}',
+          offerOperationSuccess: false,
+        ),
+      );
     }
   }
 
@@ -1329,17 +1396,17 @@ class ClientCubit extends Cubit<ClientState> {
     final selectedClient = state.selectedClient;
     if (selectedClient == null) {
       debugPrint('Cannot activate offer: No client selected');
-      emit(state.copyWith(
-        offerError: 'Aucun client sélectionné',
-      ));
+      emit(state.copyWith(offerError: 'Aucun client sélectionné'));
       return;
     }
 
-    emit(state.copyWith(
-      activatingOffer: true,
-      offerError: null,
-      offerOperationSuccess: false,
-    ));
+    emit(
+      state.copyWith(
+        activatingOffer: true,
+        offerError: null,
+        offerOperationSuccess: false,
+      ),
+    );
 
     try {
       final result = await _clientRepository.activateOffer(
@@ -1351,39 +1418,42 @@ class ClientCubit extends Cubit<ClientState> {
       result.fold(
         (String failure) {
           debugPrint('Failed to activate offer: $failure');
-          emit(state.copyWith(
-            activatingOffer: false,
-            offerError: failure,
-            offerOperationSuccess: false,
-          ));
+          emit(
+            state.copyWith(
+              activatingOffer: false,
+              offerError: failure,
+              offerOperationSuccess: false,
+            ),
+          );
         },
         (String success) {
           debugPrint('Offer activated successfully: $success');
-          emit(state.copyWith(
-            activatingOffer: false,
-            offerError: null,
-            offerOperationSuccess: true,
-          ));
+          emit(
+            state.copyWith(
+              activatingOffer: false,
+              offerError: null,
+              offerOperationSuccess: true,
+            ),
+          );
           // Refresh offers list
           fetchOffers(environment);
         },
       );
     } catch (e) {
       debugPrint('Exception activating offer: $e');
-      emit(state.copyWith(
-        activatingOffer: false,
-        offerError: 'Erreur inattendue: ${e.toString()}',
-        offerOperationSuccess: false,
-      ));
+      emit(
+        state.copyWith(
+          activatingOffer: false,
+          offerError: 'Erreur inattendue: ${e.toString()}',
+          offerOperationSuccess: false,
+        ),
+      );
     }
   }
 
   /// Clear offer operation flags
   void clearOfferOperationFlags() {
-    emit(state.copyWith(
-      offerError: null,
-      offerOperationSuccess: false,
-    ));
+    emit(state.copyWith(offerError: null, offerOperationSuccess: false));
   }
 
   // ==================== SCHEDULED NOTIFICATION METHODS ====================
@@ -1396,10 +1466,12 @@ class ClientCubit extends Cubit<ClientState> {
       return;
     }
 
-    emit(state.copyWith(
-      loadingScheduledNotifications: true,
-      scheduledNotificationError: null,
-    ));
+    emit(
+      state.copyWith(
+        loadingScheduledNotifications: true,
+        scheduledNotificationError: null,
+      ),
+    );
 
     try {
       final result = await _clientRepository.getClientScheduledNotifications(
@@ -1410,28 +1482,34 @@ class ClientCubit extends Cubit<ClientState> {
       result.fold(
         (String failure) {
           debugPrint('Failed to fetch scheduled notifications: $failure');
-          emit(state.copyWith(
-            loadingScheduledNotifications: false,
-            scheduledNotificationError: failure,
-            scheduledNotifications: [],
-          ));
+          emit(
+            state.copyWith(
+              loadingScheduledNotifications: false,
+              scheduledNotificationError: failure,
+              scheduledNotifications: [],
+            ),
+          );
         },
         (List<repo.ScheduledNotification> notifications) {
           debugPrint('Fetched ${notifications.length} scheduled notifications');
-          emit(state.copyWith(
-            loadingScheduledNotifications: false,
-            scheduledNotificationError: null,
-            scheduledNotifications: notifications,
-          ));
+          emit(
+            state.copyWith(
+              loadingScheduledNotifications: false,
+              scheduledNotificationError: null,
+              scheduledNotifications: notifications,
+            ),
+          );
         },
       );
     } catch (e) {
       debugPrint('Exception fetching scheduled notifications: $e');
-      emit(state.copyWith(
-        loadingScheduledNotifications: false,
-        scheduledNotificationError: 'Erreur inattendue: ${e.toString()}',
-        scheduledNotifications: [],
-      ));
+      emit(
+        state.copyWith(
+          loadingScheduledNotifications: false,
+          scheduledNotificationError: 'Erreur inattendue: ${e.toString()}',
+          scheduledNotifications: [],
+        ),
+      );
     }
   }
 
@@ -1446,9 +1524,9 @@ class ClientCubit extends Cubit<ClientState> {
     final selectedClient = state.selectedClient;
     if (selectedClient == null) {
       debugPrint('Cannot create scheduled notification: No client selected');
-      emit(state.copyWith(
-        scheduledNotificationError: 'Aucun client sélectionné',
-      ));
+      emit(
+        state.copyWith(scheduledNotificationError: 'Aucun client sélectionné'),
+      );
       return;
     }
 
@@ -1458,18 +1536,22 @@ class ClientCubit extends Cubit<ClientState> {
         .length;
 
     if (pendingCount >= 4) {
-      emit(state.copyWith(
-        scheduledNotificationError:
-            'Le client a déjà 4 notifications en attente',
-      ));
+      emit(
+        state.copyWith(
+          scheduledNotificationError:
+              'Le client a déjà 4 notifications en attente',
+        ),
+      );
       return;
     }
 
-    emit(state.copyWith(
-      creatingScheduledNotification: true,
-      scheduledNotificationError: null,
-      scheduledNotificationOperationSuccess: false,
-    ));
+    emit(
+      state.copyWith(
+        creatingScheduledNotification: true,
+        scheduledNotificationError: null,
+        scheduledNotificationOperationSuccess: false,
+      ),
+    );
 
     try {
       final result = await _clientRepository.createScheduledNotification(
@@ -1484,31 +1566,38 @@ class ClientCubit extends Cubit<ClientState> {
       result.fold(
         (String failure) {
           debugPrint('Failed to create scheduled notification: $failure');
-          emit(state.copyWith(
-            creatingScheduledNotification: false,
-            scheduledNotificationError: failure,
-            scheduledNotificationOperationSuccess: false,
-          ));
+          emit(
+            state.copyWith(
+              creatingScheduledNotification: false,
+              scheduledNotificationError: failure,
+              scheduledNotificationOperationSuccess: false,
+            ),
+          );
         },
         (String notificationId) {
           debugPrint(
-              'Scheduled notification created successfully: $notificationId');
-          emit(state.copyWith(
-            creatingScheduledNotification: false,
-            scheduledNotificationError: null,
-            scheduledNotificationOperationSuccess: true,
-          ));
+            'Scheduled notification created successfully: $notificationId',
+          );
+          emit(
+            state.copyWith(
+              creatingScheduledNotification: false,
+              scheduledNotificationError: null,
+              scheduledNotificationOperationSuccess: true,
+            ),
+          );
           // Refresh notifications list
           fetchScheduledNotifications(environment);
         },
       );
     } catch (e) {
       debugPrint('Exception creating scheduled notification: $e');
-      emit(state.copyWith(
-        creatingScheduledNotification: false,
-        scheduledNotificationError: 'Erreur inattendue: ${e.toString()}',
-        scheduledNotificationOperationSuccess: false,
-      ));
+      emit(
+        state.copyWith(
+          creatingScheduledNotification: false,
+          scheduledNotificationError: 'Erreur inattendue: ${e.toString()}',
+          scheduledNotificationOperationSuccess: false,
+        ),
+      );
     }
   }
 
@@ -1524,17 +1613,19 @@ class ClientCubit extends Cubit<ClientState> {
     final selectedClient = state.selectedClient;
     if (selectedClient == null) {
       debugPrint('Cannot update scheduled notification: No client selected');
-      emit(state.copyWith(
-        scheduledNotificationError: 'Aucun client sélectionné',
-      ));
+      emit(
+        state.copyWith(scheduledNotificationError: 'Aucun client sélectionné'),
+      );
       return;
     }
 
-    emit(state.copyWith(
-      updatingScheduledNotification: true,
-      scheduledNotificationError: null,
-      scheduledNotificationOperationSuccess: false,
-    ));
+    emit(
+      state.copyWith(
+        updatingScheduledNotification: true,
+        scheduledNotificationError: null,
+        scheduledNotificationOperationSuccess: false,
+      ),
+    );
 
     try {
       final result = await _clientRepository.updateScheduledNotification(
@@ -1550,30 +1641,36 @@ class ClientCubit extends Cubit<ClientState> {
       result.fold(
         (String failure) {
           debugPrint('Failed to update scheduled notification: $failure');
-          emit(state.copyWith(
-            updatingScheduledNotification: false,
-            scheduledNotificationError: failure,
-            scheduledNotificationOperationSuccess: false,
-          ));
+          emit(
+            state.copyWith(
+              updatingScheduledNotification: false,
+              scheduledNotificationError: failure,
+              scheduledNotificationOperationSuccess: false,
+            ),
+          );
         },
         (String success) {
           debugPrint('Scheduled notification updated successfully: $success');
-          emit(state.copyWith(
-            updatingScheduledNotification: false,
-            scheduledNotificationError: null,
-            scheduledNotificationOperationSuccess: true,
-          ));
+          emit(
+            state.copyWith(
+              updatingScheduledNotification: false,
+              scheduledNotificationError: null,
+              scheduledNotificationOperationSuccess: true,
+            ),
+          );
           // Refresh notifications list
           fetchScheduledNotifications(environment);
         },
       );
     } catch (e) {
       debugPrint('Exception updating scheduled notification: $e');
-      emit(state.copyWith(
-        updatingScheduledNotification: false,
-        scheduledNotificationError: 'Erreur inattendue: ${e.toString()}',
-        scheduledNotificationOperationSuccess: false,
-      ));
+      emit(
+        state.copyWith(
+          updatingScheduledNotification: false,
+          scheduledNotificationError: 'Erreur inattendue: ${e.toString()}',
+          scheduledNotificationOperationSuccess: false,
+        ),
+      );
     }
   }
 
@@ -1585,17 +1682,19 @@ class ClientCubit extends Cubit<ClientState> {
     final selectedClient = state.selectedClient;
     if (selectedClient == null) {
       debugPrint('Cannot cancel scheduled notification: No client selected');
-      emit(state.copyWith(
-        scheduledNotificationError: 'Aucun client sélectionné',
-      ));
+      emit(
+        state.copyWith(scheduledNotificationError: 'Aucun client sélectionné'),
+      );
       return;
     }
 
-    emit(state.copyWith(
-      cancellingScheduledNotification: true,
-      scheduledNotificationError: null,
-      scheduledNotificationOperationSuccess: false,
-    ));
+    emit(
+      state.copyWith(
+        cancellingScheduledNotification: true,
+        scheduledNotificationError: null,
+        scheduledNotificationOperationSuccess: false,
+      ),
+    );
 
     try {
       final result = await _clientRepository.cancelScheduledNotification(
@@ -1607,30 +1706,36 @@ class ClientCubit extends Cubit<ClientState> {
       result.fold(
         (String failure) {
           debugPrint('Failed to cancel scheduled notification: $failure');
-          emit(state.copyWith(
-            cancellingScheduledNotification: false,
-            scheduledNotificationError: failure,
-            scheduledNotificationOperationSuccess: false,
-          ));
+          emit(
+            state.copyWith(
+              cancellingScheduledNotification: false,
+              scheduledNotificationError: failure,
+              scheduledNotificationOperationSuccess: false,
+            ),
+          );
         },
         (String success) {
           debugPrint('Scheduled notification cancelled successfully: $success');
-          emit(state.copyWith(
-            cancellingScheduledNotification: false,
-            scheduledNotificationError: null,
-            scheduledNotificationOperationSuccess: true,
-          ));
+          emit(
+            state.copyWith(
+              cancellingScheduledNotification: false,
+              scheduledNotificationError: null,
+              scheduledNotificationOperationSuccess: true,
+            ),
+          );
           // Refresh notifications list
           fetchScheduledNotifications(environment);
         },
       );
     } catch (e) {
       debugPrint('Exception cancelling scheduled notification: $e');
-      emit(state.copyWith(
-        cancellingScheduledNotification: false,
-        scheduledNotificationError: 'Erreur inattendue: ${e.toString()}',
-        scheduledNotificationOperationSuccess: false,
-      ));
+      emit(
+        state.copyWith(
+          cancellingScheduledNotification: false,
+          scheduledNotificationError: 'Erreur inattendue: ${e.toString()}',
+          scheduledNotificationOperationSuccess: false,
+        ),
+      );
     }
   }
 
@@ -1642,17 +1747,19 @@ class ClientCubit extends Cubit<ClientState> {
     final selectedClient = state.selectedClient;
     if (selectedClient == null) {
       debugPrint('Cannot delete scheduled notification: No client selected');
-      emit(state.copyWith(
-        scheduledNotificationError: 'Aucun client sélectionné',
-      ));
+      emit(
+        state.copyWith(scheduledNotificationError: 'Aucun client sélectionné'),
+      );
       return;
     }
 
-    emit(state.copyWith(
-      deletingScheduledNotification: true,
-      scheduledNotificationError: null,
-      scheduledNotificationOperationSuccess: false,
-    ));
+    emit(
+      state.copyWith(
+        deletingScheduledNotification: true,
+        scheduledNotificationError: null,
+        scheduledNotificationOperationSuccess: false,
+      ),
+    );
 
     try {
       final result = await _clientRepository.deleteScheduledNotification(
@@ -1664,38 +1771,127 @@ class ClientCubit extends Cubit<ClientState> {
       result.fold(
         (String failure) {
           debugPrint('Failed to delete scheduled notification: $failure');
-          emit(state.copyWith(
-            deletingScheduledNotification: false,
-            scheduledNotificationError: failure,
-            scheduledNotificationOperationSuccess: false,
-          ));
+          emit(
+            state.copyWith(
+              deletingScheduledNotification: false,
+              scheduledNotificationError: failure,
+              scheduledNotificationOperationSuccess: false,
+            ),
+          );
         },
         (String success) {
           debugPrint('Scheduled notification deleted successfully: $success');
-          emit(state.copyWith(
-            deletingScheduledNotification: false,
-            scheduledNotificationError: null,
-            scheduledNotificationOperationSuccess: true,
-          ));
+          emit(
+            state.copyWith(
+              deletingScheduledNotification: false,
+              scheduledNotificationError: null,
+              scheduledNotificationOperationSuccess: true,
+            ),
+          );
           // Refresh notifications list
           fetchScheduledNotifications(environment);
         },
       );
     } catch (e) {
       debugPrint('Exception deleting scheduled notification: $e');
-      emit(state.copyWith(
-        deletingScheduledNotification: false,
-        scheduledNotificationError: 'Erreur inattendue: ${e.toString()}',
-        scheduledNotificationOperationSuccess: false,
-      ));
+      emit(
+        state.copyWith(
+          deletingScheduledNotification: false,
+          scheduledNotificationError: 'Erreur inattendue: ${e.toString()}',
+          scheduledNotificationOperationSuccess: false,
+        ),
+      );
     }
   }
 
   /// Clear scheduled notification operation flags
   void clearScheduledNotificationOperationFlags() {
-    emit(state.copyWith(
-      scheduledNotificationError: null,
-      scheduledNotificationOperationSuccess: false,
-    ));
+    emit(
+      state.copyWith(
+        scheduledNotificationError: null,
+        scheduledNotificationOperationSuccess: false,
+      ),
+    );
+  }
+
+  // ========== App Config Methods ==========
+
+  StreamSubscription<dynamic>? _appConfigSubscription;
+
+  /// Watch the app_config/general Firestore document for real-time updates.
+  void watchAppConfig() {
+    _appConfigSubscription?.cancel();
+    _appConfigSubscription = _clientRepository.watchAppConfig().listen(
+      (config) {
+        emit(state.copyWith(drawerImageUrl: config.drawerImageUrl));
+      },
+      onError: (Object error) {
+        developer.log('watchAppConfig error: $error');
+      },
+    );
+  }
+
+  /// Upload a new drawer image (bytes) to Firebase Storage and update Firestore.
+  Future<void> uploadDrawerImage({
+    required Uint8List bytes,
+    required String mimeType,
+    required Environment environment,
+  }) async {
+    emit(state.copyWith(uploadingDrawerImage: true, appConfigError: null));
+
+    final result = await _clientRepository.uploadDrawerImage(
+      bytes: bytes,
+      mimeType: mimeType,
+      environment: environment,
+    );
+
+    result.fold(
+      (String failure) {
+        developer.log('uploadDrawerImage failure: $failure');
+        emit(
+          state.copyWith(
+            uploadingDrawerImage: false,
+            appConfigError: failure,
+            alertFailure: failure,
+          ),
+        );
+      },
+      (String url) {
+        emit(
+          state.copyWith(
+            uploadingDrawerImage: false,
+            drawerImageUrl: url,
+            alertSuccess: 'Image mise \u00e0 jour avec succ\u00e8s',
+          ),
+        );
+      },
+    );
+  }
+
+  /// Delete the drawer image by setting the URL to null via the repository.
+  Future<void> deleteDrawerImage({required Environment environment}) async {
+    emit(state.copyWith(uploadingDrawerImage: true, appConfigError: null));
+
+    final result = await _clientRepository.deleteDrawerImage(environment: environment);
+
+    result.fold(
+      (String failure) {
+        developer.log('deleteDrawerImage failure: $failure');
+        emit(
+          state.copyWith(
+            uploadingDrawerImage: false,
+            appConfigError: failure,
+          ),
+        );
+      },
+      (_) {
+        emit(
+          state.copyWith(
+            uploadingDrawerImage: false,
+            appConfigError: null,
+          ),
+        );
+      },
+    );
   }
 }

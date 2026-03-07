@@ -45,7 +45,14 @@ class ModeToggleTile extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
         // Icon
-        Image.asset(icon, width: 100.w, height: 100.w),
+        SizedBox(
+          width: 100.w,
+          height: 100.w,
+          child: Padding(
+            padding: EdgeInsets.all(icon.endsWith("/padlock.png") ? 12 : 0),
+            child: Center(child: Image.asset(icon, fit: BoxFit.contain)),
+          ),
+        ),
 
         horizontalSpace(12),
 

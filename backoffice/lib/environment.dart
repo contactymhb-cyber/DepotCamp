@@ -103,4 +103,6 @@ extension EnvironmentExtensions on Environment {
 
   String get apiDeleteScheduledNotification =>
       '$_baseUrl/deleteScheduledNotification';
+
+  String get apiUpdateAppConfig => '$_baseUrl/updateAppConfig';
 }

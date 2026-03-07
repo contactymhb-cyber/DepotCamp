@@ -35,29 +35,45 @@ class HeaderWidget extends StatelessWidget {
                 builder: (context, state) {
                   return Row(
                     children: [
-                      TabButton(
-                        label: 'Comptes clients',
-                        isSelected: state.selectedTabIndex == 0,
-                        onTap: () =>
-                            context.read<ClientCubit>().selectTab(0),
+                      Expanded(
+                        child: SingleChildScrollView(
+                          scrollDirection: Axis.horizontal,
+                          child: Row(
+                            children: [
+                              TabButton(
+                                label: 'Comptes clients',
+                                isSelected: state.selectedTabIndex == 0,
+                                onTap: () =>
+                                    context.read<ClientCubit>().selectTab(0),
+                              ),
+                              const SizedBox(width: 24),
+                              TabButton(
+                                label: 'Notifications groupées',
+                                isSelected: state.selectedTabIndex == 1,
+                                onTap: () =>
+                                    context.read<ClientCubit>().selectTab(1),
+                              ),
+                              const SizedBox(width: 24),
+                              TabButton(
+                                label: 'Paramètres',
+                                isSelected: state.selectedTabIndex == 2,
+                                onTap: () =>
+                                    context.read<ClientCubit>().selectTab(2),
+                              ),
+                            ],
+                          ),
+                        ),
                       ),
-                      const SizedBox(width: 24),
-                      TabButton(
-                        label: 'Notifications groupées',
-                        isSelected: state.selectedTabIndex == 1,
-                        onTap: () =>
-                            context.read<ClientCubit>().selectTab(1),
-                      ),
-                      const Spacer(),
+                      const SizedBox(width: 12),
                       ElevatedButton(
                         onPressed: () => showDialog(
                           context: context,
                           builder: (context) => DialogCreateClient(),
                         ),
-                        child: Text("Ajouter un client"),
+                        child: const Text("Ajouter un client"),
                       ),
                       const SizedBox(width: 12),
-                      UserMenuButton(),
+                      const UserMenuButton(),
                     ],
                   );
                 },

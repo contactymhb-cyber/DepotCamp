@@ -53,5 +53,9 @@ abstract class ClientState with _$ClientState {
     @Default(false) bool deletingScheduledNotification,
     @Default(null) String? scheduledNotificationError,
     @Default(false) bool scheduledNotificationOperationSuccess,
+    // App Config
+    @Default(null) String? drawerImageUrl,
+    @Default(false) bool uploadingDrawerImage,
+    @Default(null) String? appConfigError,
   }) = _ClientState;
 }

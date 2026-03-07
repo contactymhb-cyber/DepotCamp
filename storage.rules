@@ -109,6 +109,29 @@ service firebase.storage {
     }
     
     // ============================================
+    // App Config Storage Rules
+    // ============================================
+    // Path: app_config/{filename}
+    //
+    // Used for: App-level configuration assets uploaded by admins
+    // (e.g. drawer background image, branding images)
+    //
+    // Access Control:
+    // - Admins: Can upload and delete config images
+    // - Public: Can read (allows the mobile app to fetch images without auth)
+    //
+    match /app_config/{filename} {
+      // Admins can create/update config images (must be within size limit)
+      allow create, update: if isAdmin() && isValidFileSize();
+      
+      // Admins can delete config images
+      allow delete: if isAdmin();
+      
+      // Public read access so the mobile app can load images without auth
+      allow get, list: if true;
+    }
+    
+    // ============================================
     // Default Deny Rule
     // ============================================
     // Deny all access to any other storage paths not explicitly defined above

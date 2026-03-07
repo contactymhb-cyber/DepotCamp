@@ -1,16 +1,19 @@
 import 'dart:async';
 import 'dart:developer' as developer;
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:dartz/dartz.dart';
 import 'package:depotcamp_backoffice/environment.dart';
 import 'package:dio/dio.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/foundation.dart';
 import 'package:rxdart/rxdart.dart' hide Notification;
 
 import 'anomaly.dart';
+import 'app_config.dart';
 import 'chat_conversation.dart';
 import 'chat_message.dart';
 import 'chat_metadata.dart';
@@ -23,14 +26,17 @@ class ClientRepository {
   final Dio _dio;
   final FirebaseFirestore _firestore;
   final FirebaseAuth _auth;
+  final FirebaseStorage _storage;
 
   ClientRepository({
     required Dio dio,
     required FirebaseFirestore firestore,
     required FirebaseAuth auth,
+    FirebaseStorage? storage,
   }) : _dio = dio,
        _auth = auth,
-       _firestore = firestore;
+       _firestore = firestore,
+       _storage = storage ?? FirebaseStorage.instance;
 
   Future<Either<String, List<Client>>> getAllClients(
     Environment environment,
@@ -2087,4 +2093,134 @@ class ClientRepository {
       return Left('Erreur inattendue: ${e.toString()}');
     }
   }
+
+  // ============================================================
+  // App Config
+  // ============================================================
+
+  /// Streams the app config document from Firestore.
+  Stream<AppConfig> watchAppConfig() {
+    return _firestore
+        .collection('app_config')
+        .doc('general')
+        .snapshots()
+        .map((snapshot) {
+          if (!snapshot.exists || snapshot.data() == null) {
+            return const AppConfig();
+          }
+          return AppConfig.fromJson(snapshot.data()!);
+        })
+        .handleError((Object error) {
+          developer.log('Error watching app config: $error');
+          return const AppConfig();
+        });
+  }
+
+  /// Uploads drawer image bytes to Firebase Storage and then calls
+  /// updateAppConfig Cloud Function to update Firestore.
+  Future<Either<String, String>> uploadDrawerImage({
+    required Uint8List bytes,
+    required String mimeType,
+    required Environment environment,
+  }) async {
+    // 1. Get the current admin auth token
+    final User? user = _auth.currentUser;
+    if (user == null) {
+      return const Left('Non authentifié');
+    }
+
+    final String? idToken = await user.getIdToken();
+    if (idToken == null) {
+      return const Left('Impossible de récupérer le token d\'authentification');
+    }
+
+    try {
+      // 2. Upload image to Firebase Storage
+      final Reference storageRef =
+          _storage.ref().child('app_config/drawer_image');
+
+      final SettableMetadata metadata = SettableMetadata(
+        contentType: mimeType,
+      );
+
+      final UploadTask uploadTask = storageRef.putData(bytes, metadata);
+      final TaskSnapshot snapshot = await uploadTask;
+      final String downloadUrl = await snapshot.ref.getDownloadURL();
+
+      // 3. Call updateAppConfig function to store URL in Firestore
+      final response = await _dio.post(
+        environment.apiUpdateAppConfig,
+        data: {'drawerImageUrl': downloadUrl},
+        options: Options(
+          headers: {'Authorization': 'Bearer $idToken'},
+          validateStatus: (status) => status != null && status < 600,
+        ),
+      );
+
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        return Right(downloadUrl);
+      }
+
+      if (response.data is Map<String, dynamic>) {
+        final String error = (response.data as Map<String, dynamic>)['error']
+                ?.toString() ??
+            'Erreur lors de la mise à jour de la configuration';
+        return Left(error);
+      }
+      return Left('Erreur inattendue (Code: ${response.statusCode})');
+    } on FirebaseException catch (e) {
+      developer.log('Firebase Storage error: $e');
+      return Left('Erreur de stockage Firebase: ${e.message ?? e.code}');
+    } on DioException catch (e) {
+      developer.log('Dio error uploading drawer image: $e');
+      return Left('Erreur réseau: ${e.message ?? "Erreur inconnue"}');
+    } catch (e) {
+      return Left('Erreur inattendue: ${e.toString()}');
+    }
+  }
+
+  /// Deletes the drawer image from Firestore by calling updateAppConfig with null.
+  Future<Either<String, void>> deleteDrawerImage({
+    required Environment environment,
+  }) async {
+    final User? user = _auth.currentUser;
+    if (user == null) {
+      return const Left('Non authentifié');
+    }
+
+    final String? idToken = await user.getIdToken();
+    if (idToken == null) {
+      return const Left('Impossible de récupérer le token d\'authentification');
+    }
+
+    try {
+      final response = await _dio.post(
+        environment.apiUpdateAppConfig,
+        data: {'drawerImageUrl': null},
+        options: Options(
+          headers: {'Authorization': 'Bearer $idToken'},
+          validateStatus: (status) => status != null && status < 600,
+        ),
+      );
+
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        return const Right(null);
+      }
+
+      if (response.data is Map<String, dynamic>) {
+        final String error = (response.data as Map<String, dynamic>)['error']
+                ?.toString() ??
+            'Erreur lors de la suppression de l\'image';
+        return Left(error);
+      }
+      return Left('Erreur inattendue (Code: ${response.statusCode})');
+    } on DioException catch (e) {
+      developer.log('Dio error deleting drawer image: $e');
+      return Left('Erreur réseau: ${e.message ?? "Erreur inconnue"}');
+    } catch (e) {
+      developer.log('Unexpected error deleting drawer image: $e');
+      return Left('Erreur inattendue: ${e.toString()}');
+    }
+  }
 }
+

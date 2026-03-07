@@ -44,13 +44,13 @@ android {
     productFlavors {
         create("dev") {
             applicationId = "com.depotcamp.app.dev"
-            resValue("string", "app_name", "DepotCamp DEV")
+            resValue("string", "app_name", "Dépôt Camp DEV")
             dimension = "environment"
             versionNameSuffix = "-dev"
         }
         create("prod") {
             applicationId = "com.depotcamp.app"
-            resValue("string", "app_name", "DepotCamp")
+            resValue("string", "app_name", "Dépôt Camp")
             dimension = "environment"
         }
     }

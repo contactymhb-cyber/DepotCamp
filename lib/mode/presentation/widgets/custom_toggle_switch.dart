@@ -24,7 +24,7 @@ class CustomToggleSwitch extends StatelessWidget {
     onTap: () => onChanged(!value),
     child: AnimatedContainer(
       duration: const Duration(milliseconds: 200),
-      width: 90.w,
+      width: 50.w,
       height: 32.h,
       decoration: BoxDecoration(
         color: value ? activeColor : inactiveColor,
@@ -32,30 +32,11 @@ class CustomToggleSwitch extends StatelessWidget {
       ),
       child: Stack(
         children: <Widget>[
-          // Text label
-          Positioned.fill(
-            child: Align(
-              alignment: value ? Alignment.centerLeft : Alignment.centerRight,
-              child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: 12.w),
-                child: Text(
-                  value ? "ENVOYEE" : "OFF",
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 10.sp,
-                    fontWeight: FontWeight.w900,
-                    letterSpacing: 0.5,
-                  ),
-                ),
-              ),
-            ),
-          ),
-
           // Animated thumb (white circle)
           AnimatedPositioned(
             duration: const Duration(milliseconds: 200),
             curve: Curves.easeInOut,
-            left: value ? 64.w : 4.w,
+            left: value ? 22.w : 4.w,
             top: 4.h,
             child: Container(
               width: 24.w,

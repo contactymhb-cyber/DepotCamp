@@ -59,6 +59,7 @@ const {autoCancelScheduledNotification} =
 require("./autoCancelScheduledNotification");
 const {migrateAnomalySeverityLevels} =
 require("./migrateAnomalySeverityLevels");
+const {updateAppConfig} = require("./updateAppConfig");
 
 
 // Export functions
@@ -114,3 +115,4 @@ checkScheduledNotificationsScheduler;
 exports.triggerScheduledNotification = triggerScheduledNotification;
 exports.autoCancelScheduledNotification = autoCancelScheduledNotification;
 exports.migrateAnomalySeverityLevels = migrateAnomalySeverityLevels;
+exports.updateAppConfig = updateAppConfig;

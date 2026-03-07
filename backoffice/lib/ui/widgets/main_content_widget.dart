@@ -4,6 +4,7 @@ import 'package:depotcamp_backoffice/ui/dialogs/dialog_create_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import 'app_settings_content.dart';
 import 'client_details_content.dart';
 import 'empty_client_widget.dart';
 import 'group_notifications_content.dart';
@@ -22,6 +23,7 @@ class _MainContentWidgetState extends State<MainContentWidget> {
     context.read<ClientCubit>().watchClients();
     context.read<ClientCubit>().watchNotifications();
     context.read<ClientCubit>().watchChats();
+    context.read<ClientCubit>().watchAppConfig();
   }
 
   @override
@@ -57,6 +59,10 @@ class _MainContentWidgetState extends State<MainContentWidget> {
         // Tab 1: Notifications groupées
         else if (state.selectedTabIndex == 1) {
           return const GroupNotificationsContent();
+        }
+        // Tab 2: Paramètres
+        else if (state.selectedTabIndex == 2) {
+          return const AppSettingsContent();
         }
         // Default
         else {

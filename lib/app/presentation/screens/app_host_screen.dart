@@ -7,6 +7,8 @@ import "package:depotcamp/app/domain/usecases/get_app_version.dart";
 import "package:depotcamp/app/presentation/notification_service.dart";
 import "package:depotcamp/app/presentation/router/app_router.gr.dart";
 import "package:depotcamp/app/presentation/screens/app_tab.dart";
+import "package:depotcamp/app/presentation/state/app_config_cubit.dart";
+import "package:depotcamp/app/presentation/state/app_config_state.dart";
 import "package:depotcamp/app/presentation/theme/colors_manager.dart";
 import "package:depotcamp/app/presentation/theme/custom_text_styles.dart";
 import "package:depotcamp/app/presentation/theme/font_weight_helper.dart";
@@ -94,25 +96,67 @@ class _AppHostScreenState extends State<AppHostScreen> {
     child: Stack(
       fit: StackFit.expand,
       children: <Widget>[
-        // Background image
-        Image.asset(
-          "assets/icons/drawer_image.png",
-          fit: BoxFit.cover,
-          errorBuilder:
-              (BuildContext context, Object error, StackTrace? stackTrace) =>
-                  Container(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                        colors: <Color>[
-                          Colors.orange.shade300,
-                          Colors.orange.shade500,
-                          Colors.brown.shade400,
-                        ],
-                      ),
-                    ),
-                  ),
+        // Background image: remote from Firestore if available, else local asset
+        BlocBuilder<AppConfigCubit, AppConfigState>(
+          builder: (BuildContext context, AppConfigState state) {
+            final String? remoteUrl = state.config.drawerImageUrl;
+
+            if (remoteUrl != null && remoteUrl.isNotEmpty) {
+              // Show remote image from backoffice
+              return Image.network(
+                remoteUrl,
+                fit: BoxFit.cover,
+                loadingBuilder:
+                    (
+                      BuildContext context,
+                      Widget child,
+                      ImageChunkEvent? loadingProgress,
+                    ) {
+                      if (loadingProgress == null) return child;
+                      // Show local asset while the remote image is loading
+                      return Image.asset(
+                        "assets/icons/drawer_image.png",
+                        fit: BoxFit.cover,
+                        errorBuilder:
+                            (
+                              BuildContext context,
+                              Object error,
+                              StackTrace? stackTrace,
+                            ) => _buildDrawerGradientFallback(),
+                      );
+                    },
+                errorBuilder:
+                    (
+                      BuildContext context,
+                      Object error,
+                      StackTrace? stackTrace,
+                    ) =>
+                        // Fallback to local asset on remote load error
+                        Image.asset(
+                          "assets/icons/drawer_image.png",
+                          fit: BoxFit.cover,
+                          errorBuilder:
+                              (
+                                BuildContext context,
+                                Object error,
+                                StackTrace? stackTrace,
+                              ) => _buildDrawerGradientFallback(),
+                        ),
+              );
+            }
+
+            // No remote URL yet — use local asset
+            return Image.asset(
+              "assets/icons/drawer_image.png",
+              fit: BoxFit.cover,
+              errorBuilder:
+                  (
+                    BuildContext context,
+                    Object error,
+                    StackTrace? stackTrace,
+                  ) => _buildDrawerGradientFallback(),
+            );
+          },
         ),
         // Overlay gradient for better text readability
         Container(
@@ -173,6 +217,22 @@ class _AppHostScreenState extends State<AppHostScreen> {
           ),
         ),
       ],
+    ),
+  );
+
+  /// Gradient used as the last-resort background when both the remote image
+  /// and the local asset fail to load.
+  Widget _buildDrawerGradientFallback() => Container(
+    decoration: BoxDecoration(
+      gradient: LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: <Color>[
+          Colors.orange.shade300,
+          Colors.orange.shade500,
+          Colors.brown.shade400,
+        ],
+      ),
     ),
   );
 
