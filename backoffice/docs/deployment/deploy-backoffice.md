@@ -21,14 +21,14 @@ The first step is to generate the optimized web files on your local machine. You
 ### For the DEV version 🔵
 Build the project using the development entry point:
 ```bash
-flutter build web -t lib/main_dev.dart --web-renderer html --base-href "/backoffice-dev/"
+flutter build web -t lib/main_dev.dart --base-href "/backoffice-dev/"
 ```
 *Note: The `--base-href` flag is crucial to tell the application that it is hosted in a subfolder.*
 
 ### For the PROD version 🟢
 Build the project using the production entry point:
 ```bash
-flutter build web -t lib/main_prod.dart --web-renderer html --base-href "/backoffice/"
+flutter build web -t lib/main_prod.dart --base-href "/backoffice/"
 ```
 
 ---
@@ -39,13 +39,13 @@ Once the build is complete, the generated files are located in the `build/web/` 
 
 ### Example transfer for the DEV version:
 1. **Compress the folder (from your local machine):**
-   ```bash
-   cd build/web
-   zip -r ../../backoffice-dev.zip *
-   cd ../../
+   ```powershell
+   cd build\web
+   Compress-Archive -Path .\* -DestinationPath ..\..\backoffice-dev.zip -Force
+   cd ..\..\
    ```
 2. **Transfer via SCP to the server:**
-   ```bash
+   ```powershell
    scp backoffice-dev.zip root@87.106.23.135:/var/www/
    ```
 
@@ -84,6 +84,13 @@ chmod -R 755 /var/www/bymycamp/backoffice-dev/
 setenforce 0
 chcon -R -t httpd_sys_content_t /var/www/bymycamp/backoffice-dev/
 setenforce 1
+
+# 5. Test Nginx configuration and Restart
+nginx -t
+systemctl restart nginx
+
+# 6. Verify website from server
+curl -I http://87.106.23.135/backoffice-dev/
 ```
 
 ### PROD Deployment 🟢
@@ -103,6 +110,13 @@ chmod -R 755 /var/www/bymycamp/backoffice/
 setenforce 0
 chcon -R -t httpd_sys_content_t /var/www/bymycamp/backoffice/
 setenforce 1
+
+# 5. Test Nginx configuration and Restart
+nginx -t
+systemctl restart nginx
+
+# 6. Verify website from server
+curl -I http://87.106.23.135/backoffice/
 ```
 
 ---

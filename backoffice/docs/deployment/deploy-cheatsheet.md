@@ -7,14 +7,14 @@ This cheat-sheet compiles only the necessary commands to compile, compress, tran
 ## 🔵 Deployment: DEV Version
 
 ### 🖥️ Local step (On your computer)
-```bash
+```powershell
 # 1. Compile the DEV version
-flutter build web -t lib/main_dev.dart --web-renderer html --base-href "/backoffice-dev/"
+flutter build web -t lib/main_dev.dart --base-href "/backoffice-dev/"
 
 # 2. Compress the files
-cd build/web
-zip -r ../../backoffice-dev.zip *
-cd ../../
+cd build\web
+Compress-Archive -Path .\* -DestinationPath ..\..\backoffice-dev.zip -Force
+cd ..\..\
 
 # 3. Transfer to the server
 scp backoffice-dev.zip root@87.106.23.135:/var/www/
@@ -37,6 +37,13 @@ chmod -R 755 /var/www/bymycamp/backoffice-dev/
 setenforce 0
 chcon -R -t httpd_sys_content_t /var/www/bymycamp/backoffice-dev/
 setenforce 1
+
+# 5. Test Nginx configuration and Restart
+nginx -t
+systemctl restart nginx
+
+# 6. Verify website from server
+curl -I http://87.106.23.135/backoffice-dev/
 ```
 
 ---
@@ -44,14 +51,14 @@ setenforce 1
 ## 🟢 Deployment: PROD Version
 
 ### 🖥️ Local step (On your computer)
-```bash
+```powershell
 # 1. Compile the PROD version
-flutter build web -t lib/main_prod.dart --web-renderer html --base-href "/backoffice/"
+flutter build web -t lib/main_prod.dart --base-href "/backoffice/"
 
 # 2. Compress the files
-cd build/web
-zip -r ../../backoffice-prod.zip *
-cd ../../
+cd build\web
+Compress-Archive -Path .\* -DestinationPath ..\..\backoffice-prod.zip -Force
+cd ..\..\
 
 # 3. Transfer to the server
 scp backoffice-prod.zip root@87.106.23.135:/var/www/
@@ -74,6 +81,13 @@ chmod -R 755 /var/www/bymycamp/backoffice/
 setenforce 0
 chcon -R -t httpd_sys_content_t /var/www/bymycamp/backoffice/
 setenforce 1
+
+# 5. Test Nginx configuration and Restart
+nginx -t
+systemctl restart nginx
+
+# 6. Verify website from server
+curl -I http://87.106.23.135/backoffice/
 ```
 
 ---
