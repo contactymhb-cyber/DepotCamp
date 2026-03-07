@@ -13,11 +13,12 @@ flutter build web -t lib/main_dev.dart --base-href "/backoffice-dev/"
 
 # 2. Compress the files
 cd build\web
-Compress-Archive -Path .\* -DestinationPath ..\..\backoffice-dev.zip -Force
+mkdir ..\..\artifacts -ErrorAction SilentlyContinue
+Compress-Archive -Path .\* -DestinationPath ..\..\artifacts\backoffice-dev.zip -Force
 cd ..\..\
 
 # 3. Transfer to the server
-scp backoffice-dev.zip root@87.106.23.135:/var/www/
+scp artifacts\backoffice-dev.zip root@87.106.23.135:/var/www/
 ```
 
 ### 🌍 Server step (SSH connected as `root@87.106.23.135`)
@@ -57,11 +58,12 @@ flutter build web -t lib/main_prod.dart --base-href "/backoffice/"
 
 # 2. Compress the files
 cd build\web
-Compress-Archive -Path .\* -DestinationPath ..\..\backoffice-prod.zip -Force
+mkdir ..\..\artifacts -ErrorAction SilentlyContinue
+Compress-Archive -Path .\* -DestinationPath ..\..\artifacts\backoffice-prod.zip -Force
 cd ..\..\
 
 # 3. Transfer to the server
-scp backoffice-prod.zip root@87.106.23.135:/var/www/
+scp artifacts\backoffice-prod.zip root@87.106.23.135:/var/www/
 ```
 
 ### 🌍 Server step (SSH connected as `root@87.106.23.135`)

@@ -41,12 +41,13 @@ Once the build is complete, the generated files are located in the `build/web/` 
 1. **Compress the folder (from your local machine):**
    ```powershell
    cd build\web
-   Compress-Archive -Path .\* -DestinationPath ..\..\backoffice-dev.zip -Force
+   mkdir ..\..\artifacts -ErrorAction SilentlyContinue
+   Compress-Archive -Path .\* -DestinationPath ..\..\artifacts\backoffice-dev.zip -Force
    cd ..\..\
    ```
 2. **Transfer via SCP to the server:**
    ```powershell
-   scp backoffice-dev.zip root@87.106.23.135:/var/www/
+   scp artifacts\backoffice-dev.zip root@87.106.23.135:/var/www/
    ```
 
 *(Repeat the same operation but name the file `backoffice-prod.zip` for the production version after building PROD).*
