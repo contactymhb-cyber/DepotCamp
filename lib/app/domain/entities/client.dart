@@ -19,6 +19,7 @@ class Client {
   final String? referralPlate1;
   final String? referralPlate2;
   final String? referralPlate3;
+  final double? marketPrice;
 
   const Client({
     required this.id,
@@ -41,6 +42,7 @@ class Client {
     required this.referralPlate1,
     required this.referralPlate2,
     required this.referralPlate3,
+    required this.marketPrice,
   });
 
   Client copyWith({
@@ -64,6 +66,7 @@ class Client {
     String? referralPlate1,
     String? referralPlate2,
     String? referralPlate3,
+    double? marketPrice,
   }) => Client(
       id: id ?? this.id,
       firstName: firstName ?? this.firstName,
@@ -85,6 +88,7 @@ class Client {
       referralPlate1: referralPlate1 ?? this.referralPlate1,
       referralPlate2: referralPlate2 ?? this.referralPlate2,
       referralPlate3: referralPlate3 ?? this.referralPlate3,
+      marketPrice: marketPrice ?? this.marketPrice,
     );
 
   String get fullName => "$firstName $lastName".toUpperCase();

@@ -22,6 +22,7 @@ class ClientModel extends Client {
     required super.referralPlate1,
     required super.referralPlate2,
     required super.referralPlate3,
+    required super.marketPrice,
   });
 
   factory ClientModel.fromJson(Map<String, dynamic> json) => ClientModel(
@@ -49,5 +50,8 @@ class ClientModel extends Client {
       referralPlate1: json["referralPlate1"] as String?,
       referralPlate2: json["referralPlate2"] as String?,
       referralPlate3: json["referralPlate3"] as String?,
+      marketPrice: json["marketPrice"] == null
+          ? null
+          : num.tryParse(json["marketPrice"].toString())?.toDouble(),
     );
 }

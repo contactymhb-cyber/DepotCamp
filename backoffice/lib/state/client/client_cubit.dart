@@ -159,6 +159,7 @@ class ClientCubit extends Cubit<ClientState> {
     String? referralPlate1,
     String? referralPlate2,
     String? referralPlate3,
+    String? marketPrice,
   }) async {
     if (state.selectedClient == null) {
       emit(state.copyWith(alertFailure: 'Aucun client sélectionné'));
@@ -198,6 +199,9 @@ class ClientCubit extends Cubit<ClientState> {
       referralPlate1: referralPlate1 ?? state.selectedClient!.referralPlate1,
       referralPlate2: referralPlate2 ?? state.selectedClient!.referralPlate2,
       referralPlate3: referralPlate3 ?? state.selectedClient!.referralPlate3,
+      marketPrice: marketPrice != null
+          ? double.tryParse(marketPrice) ?? state.selectedClient!.marketPrice
+          : state.selectedClient!.marketPrice,
     );
 
     final updatedClients = state.clients
@@ -228,6 +232,7 @@ class ClientCubit extends Cubit<ClientState> {
       referralPlate1: referralPlate1,
       referralPlate2: referralPlate2,
       referralPlate3: referralPlate3,
+      marketPrice: marketPrice,
     );
 
     result.fold((String failure) {

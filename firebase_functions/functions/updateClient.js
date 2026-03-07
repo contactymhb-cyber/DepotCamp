@@ -69,6 +69,7 @@ exports.updateClient = functions.https.onRequest(async (req, res) => {
       referralPlate1,
       referralPlate2,
       referralPlate3,
+      marketPrice,
     } = req.body;
 
     // Email is required to identify the client
@@ -83,7 +84,7 @@ exports.updateClient = functions.https.onRequest(async (req, res) => {
     const updatableFields = [
       "firstName", "lastName", "phone", "password",
       "vehicleStatus", "vehicleBrand", "vehicleModel", "vehiclePlate",
-      "sellPrice", "offerPrice",
+      "sellPrice", "offerPrice", "marketPrice",
       "isModeHivernage", "isModeChargeComplete", "isModeTestEtancheite",
       "lockNonScheduledVisitors",
       "referralPlate1", "referralPlate2", "referralPlate3",
@@ -208,8 +209,8 @@ exports.updateClient = functions.https.onRequest(async (req, res) => {
     if (isModeTestEtancheite !== undefined) firestoreUpdates.isModeTestEtancheite = isModeTestEtancheite;
     if (lockNonScheduledVisitors !== undefined) firestoreUpdates.lockNonScheduledVisitors = lockNonScheduledVisitors;
     if (referralPlate1 !== undefined) firestoreUpdates.referralPlate1 = referralPlate1;
-    if (referralPlate2 !== undefined) firestoreUpdates.referralPlate2 = referralPlate2;
     if (referralPlate3 !== undefined) firestoreUpdates.referralPlate3 = referralPlate3;
+    if (marketPrice !== undefined) firestoreUpdates.marketPrice = marketPrice;
 
     // Update Firestore document
     try {

@@ -37,6 +37,7 @@ class ClientInformation extends StatelessWidget {
                   PricingSection(
                     sellPrice: client.sellPrice.toString(),
                     offerPrice: client.immediateSellPrice.toString(),
+                    marketPrice: client.marketPrice?.toString(),
                     onUpdateOfferPrice: (double newPrice) async {
                       await context
                           .read<ClientCubit>()

@@ -485,7 +485,10 @@ class _HomeScreenState extends State<HomeScreen> {
 
                               // Market price text at bottom of card
                               Text(
-                                "D'après notre réseau d'experts et de concessionnaires, le prix du marché pour votre véhicule est de ${client.sellPrice != null ? client.sellPrice!.toStringAsFixed(0) : '37 000'} euros.",
+                                "D'après notre réseau d'experts et de "
+                                "concessionnaires, le prix du marché pour "
+                                "votre véhicule est de "
+                                "${client.marketPrice != null ? client.marketPrice!.toStringAsFixed(0) : (client.sellPrice != null ? client.sellPrice!.toStringAsFixed(0) : '37 000')} euros.",
                                 textAlign: TextAlign.center,
                                 style: GoogleFonts.poppins(
                                   fontSize: 16.sp,

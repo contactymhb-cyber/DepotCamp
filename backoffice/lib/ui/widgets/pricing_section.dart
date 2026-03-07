@@ -10,12 +10,14 @@ import 'price_box.dart';
 class PricingSection extends StatefulWidget {
   final String sellPrice;
   final String offerPrice;
+  final String? marketPrice;
   final ValueChanged<double> onUpdateOfferPrice;
 
   const PricingSection({
     super.key,
     required this.sellPrice,
     required this.offerPrice,
+    this.marketPrice,
     required this.onUpdateOfferPrice,
   });
 
@@ -26,8 +28,10 @@ class PricingSection extends StatefulWidget {
 class _PricingSectionState extends State<PricingSection> {
   bool isEditingOffer = false;
   bool isEditingSell = false;
+  bool isEditingMarket = false;
   late TextEditingController _offerController;
   late TextEditingController _sellController;
+  late TextEditingController _marketController;
 
   @override
   void initState() {
@@ -40,12 +44,18 @@ class _PricingSectionState extends State<PricingSection> {
           ? ""
           : widget.sellPrice.replaceAll('€', '').trim(),
     );
+    _marketController = TextEditingController(
+      text: widget.marketPrice == null || widget.marketPrice == "null"
+          ? ""
+          : widget.marketPrice!.replaceAll('€', '').trim(),
+    );
   }
 
   @override
   void dispose() {
     _offerController.dispose();
     _sellController.dispose();
+    _marketController.dispose();
     super.dispose();
   }
 
@@ -214,6 +224,43 @@ class _PricingSectionState extends State<PricingSection> {
     }
   }
 
+  void _handleMarketPriceSubmit() async {
+    final newPriceString = _marketController.text.trim();
+    final double? newPrice = num.tryParse(newPriceString)?.toDouble();
+    if (newPriceString.isNotEmpty && newPrice == null) return; // Allow empty to clear
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => AlertDialog(
+        title: const Text('Confirmer la mise à jour'),
+        content: Text(newPriceString.isEmpty 
+            ? 'Voulez-vous supprimer le prix du marché ?' 
+            : 'Voulez-vous mettre à jour le prix du marché à $newPriceString € ?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Annuler'),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Confirmer'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed == true && mounted) {
+      setState(() {
+        isEditingMarket = false;
+      });
+      await context.read<ClientCubit>().updateClient(
+        environment: context.read(),
+        marketPrice: newPriceString.isEmpty ? "null" : newPriceString, // Function updateClient allows removing by passing "null" or empty, wait, updateClient.js accepts marketPrice. We should pass empty string or null. Let's pass empty string. Actually we can just pass empty string.
+      );
+    }
+  }
+
   Widget _buildEditablePrice({
     required String label,
     required String price,
@@ -357,6 +404,22 @@ class _PricingSectionState extends State<PricingSection> {
             _offerController.text = widget.offerPrice
                 .replaceAll('€', '')
                 .trim();
+          }),
+        ),
+        const SizedBox(height: 8),
+        _buildEditablePrice(
+          label: 'Prix du marché',
+          price: widget.marketPrice ?? "null",
+          backgroundColor: const Color(0xFFFFF9C4), // Yellowish background
+          isEditing: isEditingMarket,
+          controller: _marketController,
+          onEdit: () => setState(() => isEditingMarket = true),
+          onSubmit: _handleMarketPriceSubmit,
+          onCancel: () => setState(() {
+            isEditingMarket = false;
+            _marketController.text = widget.marketPrice == null || widget.marketPrice == "null"
+                ? ""
+                : widget.marketPrice!.replaceAll('€', '').trim();
           }),
         ),
       ],

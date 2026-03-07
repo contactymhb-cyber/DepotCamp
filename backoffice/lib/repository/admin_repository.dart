@@ -665,6 +665,7 @@ class ClientRepository {
     String? referralPlate1,
     String? referralPlate2,
     String? referralPlate3,
+    String? marketPrice,
   }) async {
     try {
       // Build data object with only non-null values
@@ -693,6 +694,7 @@ class ClientRepository {
       if (referralPlate1 != null) data['referralPlate1'] = referralPlate1;
       if (referralPlate2 != null) data['referralPlate2'] = referralPlate2;
       if (referralPlate3 != null) data['referralPlate3'] = referralPlate3;
+      if (marketPrice != null) data['marketPrice'] = marketPrice;
 
       // Check if at least one field to update is provided
       if (data.length == 1) {
