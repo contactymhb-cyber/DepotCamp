@@ -46,6 +46,21 @@ class OfferActionSuccess extends OfferState {
   List<Object?> get props => <Object?>[message];
 }
 
+class OfferActionError extends OfferState {
+  final String message;
+  final Offer offer;
+  final Duration timeRemaining;
+
+  const OfferActionError({
+    required this.message,
+    required this.offer,
+    required this.timeRemaining,
+  });
+
+  @override
+  List<Object?> get props => <Object?>[message, offer, timeRemaining];
+}
+
 class OfferError extends OfferState {
   final String message;
 

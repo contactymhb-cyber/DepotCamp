@@ -117,6 +117,8 @@ class _OfferScreenState extends State<OfferScreen> {
                       }
                     });
                   }
+                } else if (state is OfferActionError) {
+                  showErrorSnackbar(context, state.message);
                 }
               },
               child: BlocBuilder<OfferCubit, OfferState>(
@@ -127,10 +129,22 @@ class _OfferScreenState extends State<OfferScreen> {
 
                   if (state is OfferError) {
                     return Center(
-                      child: Padding(
+                      child: Container(
+                        margin: EdgeInsets.symmetric(horizontal: 24.w),
                         padding: EdgeInsets.all(24.w),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(16.r),
+                          boxShadow: const <BoxShadow>[
+                            BoxShadow(
+                              color: Colors.black12,
+                              blurRadius: 10,
+                              offset: Offset(0, 4),
+                            ),
+                          ],
+                        ),
                         child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
+                          mainAxisSize: MainAxisSize.min,
                           children: <Widget>[
                             Icon(
                               Icons.error_outline,
@@ -143,7 +157,30 @@ class _OfferScreenState extends State<OfferScreen> {
                               textAlign: TextAlign.center,
                               style: TextStyle(
                                 fontSize: 16.sp,
-                                color: Colors.grey[700],
+                                color: Colors.grey[800],
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                            SizedBox(height: 24.h),
+                            SizedBox(
+                              width: double.infinity,
+                              height: 50.h,
+                              child: ElevatedButton(
+                                onPressed: () => context.read<OfferCubit>().loadActiveOffer(),
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: const Color(0xFF7FA859),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(50.r),
+                                  ),
+                                ),
+                                child: Text(
+                                  "RÉESSAYER",
+                                  style: GoogleFonts.oswald(
+                                    fontSize: 18.sp,
+                                    fontWeight: FontWeight.w500,
+                                    color: Colors.white,
+                                  ),
+                                ),
                               ),
                             ),
                           ],
@@ -154,17 +191,18 @@ class _OfferScreenState extends State<OfferScreen> {
 
                   if (state is! OfferLoaded &&
                       state is! OfferAccepting &&
-                      state is! OfferRejecting) {
+                      state is! OfferRejecting &&
+                      state is! OfferActionError) {
                     return const Center(child: CircularProgressIndicator());
                   }
 
                   // Get offer data from current state or previous state
                   final Offer? offer = state is OfferLoaded
                       ? state.offer
-                      : null;
+                      : (state is OfferActionError ? state.offer : null);
                   final Duration timeRemaining = state is OfferLoaded
                       ? state.timeRemaining
-                      : Duration.zero;
+                      : (state is OfferActionError ? state.timeRemaining : Duration.zero);
 
                   if (offer == null) {
                     return const Center(child: CircularProgressIndicator());

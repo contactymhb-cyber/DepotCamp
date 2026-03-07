@@ -120,7 +120,7 @@ class OfferCubit extends Cubit<OfferState> {
           _currentOffer!.offerId,
           _currentOffer!.price,
         );
-      } else if (state is OfferLoaded) {
+      } else if (state is OfferLoaded || state is OfferActionError) {
         emit(OfferLoaded(
           offer: _currentOffer!,
           timeRemaining: timeRemaining,
@@ -151,9 +151,20 @@ class OfferCubit extends Cubit<OfferState> {
             StackTrace.current,
             reason: "Accept offer failed",
           );
-          emit(OfferError(message: failure));
-          // Reload offer state after error
-          Future.delayed(const Duration(seconds: 2), loadActiveOffer);
+          final Duration timeRemaining = _currentOffer?.expiresAt != null
+              ? _currentOffer!.expiresAt!.difference(DateTime.now())
+              : Duration.zero;
+          
+          if (_currentOffer != null) {
+            emit(OfferActionError(
+              message: failure,
+              offer: _currentOffer!,
+              timeRemaining: timeRemaining,
+            ));
+          } else {
+            emit(OfferError(message: failure));
+            Future.delayed(const Duration(seconds: 2), loadActiveOffer);
+          }
         },
         (String success) {
           _countdownTimer?.cancel();
@@ -171,9 +182,20 @@ class OfferCubit extends Cubit<OfferState> {
         st,
         reason: "Accept offer exception",
       );
-      emit(OfferError(message: "Erreur inattendue: $e"));
-      // Reload offer state after error
-      Future.delayed(const Duration(seconds: 2), loadActiveOffer);
+      final Duration timeRemaining = _currentOffer?.expiresAt != null
+          ? _currentOffer!.expiresAt!.difference(DateTime.now())
+          : Duration.zero;
+      
+      if (_currentOffer != null) {
+        emit(OfferActionError(
+          message: "Erreur inattendue: $e",
+          offer: _currentOffer!,
+          timeRemaining: timeRemaining,
+        ));
+      } else {
+        emit(OfferError(message: "Erreur inattendue: $e"));
+        Future.delayed(const Duration(seconds: 2), loadActiveOffer);
+      }
     }
   }
 
@@ -199,9 +221,20 @@ class OfferCubit extends Cubit<OfferState> {
             StackTrace.current,
             reason: "Reject offer failed",
           );
-          emit(OfferError(message: failure));
-          // Reload offer state after error
-          Future.delayed(const Duration(seconds: 2), loadActiveOffer);
+          final Duration timeRemaining = _currentOffer?.expiresAt != null
+              ? _currentOffer!.expiresAt!.difference(DateTime.now())
+              : Duration.zero;
+
+          if (_currentOffer != null) {
+            emit(OfferActionError(
+              message: failure,
+              offer: _currentOffer!,
+              timeRemaining: timeRemaining,
+            ));
+          } else {
+            emit(OfferError(message: failure));
+            Future.delayed(const Duration(seconds: 2), loadActiveOffer);
+          }
         },
         (String success) {
           _countdownTimer?.cancel();
@@ -219,9 +252,20 @@ class OfferCubit extends Cubit<OfferState> {
         st,
         reason: "Reject offer exception",
       );
-      emit(OfferError(message: "Erreur inattendue: $e"));
-      // Reload offer state after error
-      Future.delayed(const Duration(seconds: 2), loadActiveOffer);
+      final Duration timeRemaining = _currentOffer?.expiresAt != null
+          ? _currentOffer!.expiresAt!.difference(DateTime.now())
+          : Duration.zero;
+
+      if (_currentOffer != null) {
+        emit(OfferActionError(
+          message: "Erreur inattendue: $e",
+          offer: _currentOffer!,
+          timeRemaining: timeRemaining,
+        ));
+      } else {
+        emit(OfferError(message: "Erreur inattendue: $e"));
+        Future.delayed(const Duration(seconds: 2), loadActiveOffer);
+      }
     }
   }
 
