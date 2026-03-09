@@ -7,7 +7,7 @@ const transporter = nodemailer.createTransport({
   secure: true, // true for 465, false for other ports
   auth: {
     user: "noreply@bymycamp.fr",
-    pass: "Depotcamp1988???!!",
+    pass: "Bymycampnoreply750254%",
   },
 });
 
